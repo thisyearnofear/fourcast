@@ -297,8 +297,15 @@ async function polymarketLookups(params, fetchImpl, push, fail) {
   }
   if (params.condition_id) {
     await tryOne(`condition ${clip(params.condition_id, 20)}`, async () => {
-      const rows = await fetchJson(`${GAMMA}/markets?condition_ids=${encodeURIComponent(params.condition_id)}`, 'polymarket', fetchImpl);
-      for (const m of Array.isArray(rows) ? rows.slice(0, 3) : []) push(polyCandidate(m));
+      // Gamma's condition_ids filter defaults to open markets only; closed=true
+      // selects only closed ones. Query both so a named *settled* market (the
+      // settlement reader's primary case) is found as well as an open one.
+      const cid = encodeURIComponent(params.condition_id);
+      const [openRows, closedRows] = await Promise.all([
+        fetchJson(`${GAMMA}/markets?condition_ids=${cid}`, 'polymarket', fetchImpl),
+        fetchJson(`${GAMMA}/markets?condition_ids=${cid}&closed=true`, 'polymarket', fetchImpl),
+      ]);
+      for (const m of [...(Array.isArray(openRows) ? openRows : []), ...(Array.isArray(closedRows) ? closedRows : [])].slice(0, 3)) push(polyCandidate(m));
     });
   }
   const slug = params.slug || slugFromUrl(params.market_url);
