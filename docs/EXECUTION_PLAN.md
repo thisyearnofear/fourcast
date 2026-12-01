@@ -19,7 +19,7 @@ If you are a dev reading this cold, in order:
 
 Total Recall, NEAR, and Dev3pack are closed or submitted. Two events still have live value; the product-consolidation lane is now explicit rather than implicit.
 
-1. **Telegraph H2, through 2026-12-01T23:59:00Z.** Submit the smallest defensible Providers packet: a settlement reader for a named Polymarket or Kalshi market (`EVENT_OUTCOME_RESOLUTION`), one replayable verification path, the honest signed-vs-proof distinction, and the catalogue blocker stated plainly. Season II registration is **6309** on Ethereum Sepolia, indexed by the node at 2026-12-01 21:08 UTC with validation queued; no catalogue claim is made until validation passes and the slug appears in `/api/miners`.
+1. **Telegraph H2, through the extended 2026-12-03T23:59:00Z development deadline.** Registration **6309** is validated (`3/5`, exactly the threshold), active, routable, catalogue-visible, and has one escrow-paid machine-to-machine Engine receipt (`0x20e49a5a0ff2fbaeeca638dcd7f544615c931f103a8cf1f21ff230ea20ad306d`). The remaining Providers work is recall improvement, video annotation/re-recording, independent app consumption, and final-form submission when Telegraph releases the form.
 2. **Delphi Evidence Mining, through 2026-12-11T17:00:00Z.** Numerical podium eligibility is met (11 judged across 10 markets at the 2026-12-01 00:38 UTC sync), but judgement bounty remains $0 because all accepts were `below_minimum`. Sync the queued Japan capex outcome before creating more evidence; only clearly material event-driven evidence justifies another submission.
 3. **Evidence/accountability consolidation.** `decision-evidence-timeline/v1` is implemented as an API object on the TxLINE verify route. The next product-hardening step is independent settlement-effect verification, followed by optional x402 and memory linkage when run-level identifiers exist. Capability status is tracked in [`CAPABILITY_MATRIX.md`](./CAPABILITY_MATRIX.md).
 
@@ -135,7 +135,7 @@ Consequence: the memory layer's content depends on WP1. Memory work could not st
 | Nov 14 | Telegraph Apps first-integration milestone (progress check; first Telegraph purchase or a stated blocker) | lead |
 | ~~by Nov 19~~ | ~~TxLINE renewal #2~~ — **renewed 2026-11-20, valid to 2026-12-18** (same wallet, new token/JWT synced to `.env.agent`, miner restarted) | ✅ |
 | Nov 20 | Telegraph community showcase | lead |
-| **Dec 1 23:59 UTC** | Telegraph H2 submission (all tracks): demo 2–5 min, run steps, evidence, summary | lead |
+| ~~Dec 1 23:59 UTC~~ → **Dec 3 23:59 UTC** | Telegraph H2 development deadline extended by organizer; final form not yet released at 2026-12-01 23:05 UTC | lead |
 
 ---
 

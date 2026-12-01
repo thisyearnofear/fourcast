@@ -13,7 +13,7 @@ relying on them.
 | Opportunity | Deadline | Status | Next action | Blocker |
 |---|---:|---|---|---|
 | Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 active | Sync Japan outcome; only add clearly material event-driven evidence | bounty-quality evidence still unproven |
-| Telegraph Season II Providers | 2026-12-01 23:59 UTC | 🔴 active | submit settlement-reader packet | validation must pass; catalogue visibility pending |
+| Telegraph Season II Providers | 2026-12-03 23:59 UTC development deadline | 🟢 validated | improve recall/video; document independent consumption; submit when official form opens | final form not yet released |
 | NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | await judging; optionally close the funded-trade loop afterward | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
@@ -134,9 +134,8 @@ relying on them.
   the miner + calibration + credibility surface, per the miner-first
   repositioning recorded below. Not entering more than one track.
 
-### Telegraph Protocol Hackathon Season II (H2) — 🔴 active, closes 2026-12-01 23:59 UTC
-Season I closed without a Fourcast placement. This section is the plan for
-Season II so we enter instrumented instead of blind.
+### Telegraph Protocol Hackathon Season II (H2) — 🟢 validated, development deadline extended to 2026-12-03 23:59 UTC
+Season I closed without a Fourcast placement. Season II registration 6309 is now validated, active, routable, catalogue-visible, and has one paid machine-to-machine Engine receipt. The organizer announced a 48-hour development extension on 2026-12-01: the absolute final development deadline is now **2026-12-03 23:59 UTC**. The final submission form was not yet released when this status was updated.
 
 #### Official rules (read 2026-10-23, re-read 2026-11-12 from [hackathon.telegraphprotocol.com/rules](https://hackathon.telegraphprotocol.com/rules))
 - **Window:** Nov 1 – **Dec 1, 2026 23:59 UTC** (one deadline for all three
@@ -197,10 +196,12 @@ Season II so we enter instrumented instead of blind.
   and what was actually verified. Testnet traffic is never presented as paying
   production use.
 - **Providers submission packet:** [`TELEGRAPH_SUBMISSION.md`](TELEGRAPH_SUBMISSION.md)
-  now carries the reviewer path, exact curls, verifier instructions, evidence
-  links, limits, demo script, public-update drafts, and the remaining checklist.
-  It was assembled 2026-11-30; catalogue visibility and independent consumption
-  remain the two external blockers.
+  now carries the reviewer path, exact curls, verifier instructions, validation
+  state, paid Engine receipt, evidence links, limits, demo script, public-update
+  drafts, and the remaining checklist. As of 2026-12-01 23:05 UTC the miner is
+  active/routable, validation passed `3/5`, one escrow-paid Engine request is
+  documented, and independent third-party app consumption is the main evidence
+  gap. See `docs/evidence/telegraph-machine-request-2026-12-01.json`.
 
 #### What the rules mean for us (proposal, pending the user's track decision)
 - **Sports is not one of the 15 missions** (Exchange, Stablecoin, Institutional
