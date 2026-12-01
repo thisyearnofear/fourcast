@@ -3,6 +3,7 @@ import { verifyFixtureProof } from '@/services/txline/solanaVerify';
 import { accept } from '@/services/txline/receiptAdapter';
 import { reconcile } from '@/services/txline/reconciliationService';
 import { verifyCommitmentTx } from '@/services/txline/receiptCommitment';
+import { buildEvidenceTimeline } from '@/services/evidenceTimeline/buildEvidenceTimeline';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,9 @@ export const dynamic = 'force-dynamic';
  *                   the endpoint verifies the memo matches the receipt hash
  *                   and surfaces slot + block time so a judge can confirm the
  *                   commitment happened before kickoff.
+ *   settlementTx  — optional, a Solana settlement transaction to link into the
+ *                   canonical evidence timeline. The timeline labels it partial
+ *                   until escrow effects are independently verified.
  *   nearTx        — optional, a NEAR tx hash committing the same contentHash
  *                   via NEAR Social `set`. The receipt's own
  *                   integrity.onchainCommitments.near (written by the anchor
@@ -148,13 +152,28 @@ export async function GET(request) {
       }
     }
 
+    const settlementTx = searchParams.get('settlementTx');
+
     // reconcile() accepts the raw (canonical) receipt and normalizes internally
     // so Person 1's verifyDecisionReceipt hashes the original proof payload.
     const reconciliation = reconcile({
       receipt: rawReceipt,
       proof: replay.proof,
       verification,
+      settlementTx,
       fixtureId,
+    });
+
+    const evidenceTimeline = buildEvidenceTimeline({
+      fixtureId,
+      variant,
+      receipt,
+      proof: replay.proof,
+      verification,
+      commitment,
+      nearCommitment,
+      settlementTx,
+      reconciliation,
     });
 
     return Response.json({
@@ -168,6 +187,7 @@ export async function GET(request) {
       commitment,
       nearCommitment,
       reconciliation,
+      evidenceTimeline,
       timestamp: new Date().toISOString(),
     });
   } catch (err) {

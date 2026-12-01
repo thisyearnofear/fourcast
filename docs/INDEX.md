@@ -15,6 +15,7 @@ only plan; the others here describe how the system works, not what to do next.
 | [`../README.md`](../README.md) | What the product is, how it runs, what is live |
 | [`../STRATEGY.md`](../STRATEGY.md) | Positioning, venue roadmap, and the **Decision Log** (why, dated) |
 | [`EXECUTION_PLAN.md`](./EXECUTION_PLAN.md) | **The canonical plan** — Total Recall + Telegraph, owners, gates, dates |
+| [`TOKEN_LAUNCH.md`](./TOKEN_LAUNCH.md) | Token launch research: what the comparables teach, the positioning layers, the numbers model, and the mature-first sequencing decision |
 
 ## How the system works
 
@@ -24,6 +25,8 @@ only plan; the others here describe how the system works, not what to do next.
 | [`API_REFERENCE.md`](./API_REFERENCE.md) | Every API route: method, body, responses, failure modes |
 | [`RUNTIME_POLICY.md`](./RUNTIME_POLICY.md) | Edge vs Node — which route may run where, and why |
 | [`CALIBRATION.md`](./CALIBRATION.md) | Brier scoring, confidence buckets, the calibration curve |
+| [`EVIDENCE_TIMELINE.md`](./EVIDENCE_TIMELINE.md) | Canonical decision-to-settlement evidence timeline: schema, stage order, state semantics, current limits |
+| [`CAPABILITY_MATRIX.md`](./CAPABILITY_MATRIX.md) | Dated matrix separating proven capability, prototypes, and claims not yet proven |
 | [`SURFACES.md`](./SURFACES.md) | The surface registry (one row per route) + **the design contract** |
 | [`WALRUS_MEMORY.md`](./WALRUS_MEMORY.md) | The memory layer: namespaces, the ladder, precedence, cost |
 | [`SUI.md`](./SUI.md) | Sui as a chain: Tatum JSON-RPC reads + x402 self-settled payments |
@@ -31,6 +34,7 @@ only plan; the others here describe how the system works, not what to do next.
 | [`STRIKE_INTEGRATION.md`](./STRIKE_INTEGRATION.md) | Strike V2 perps as a venue: Ed25519 API-wallet adapter, mandate-mapped gates, receipts reconciled against Strike's own fills record (hackathon closed without entry 2026-11-13 — retained as a venue plugin) |
 | [`CANTON.md`](./CANTON.md) | Canton: v2 atomic settlement, the BitSafe gate, the runbook, the wallet roadmap |
 | [`FEATURES.md`](./FEATURES.md) | What the product can do, surface by surface |
+| [`DELPHI_EVIDENCE_MINER.md`](./DELPHI_EVIDENCE_MINER.md) | Delphi evidence mining: scouts, audit gates, local human review, machine-readable output, and the gated Evidence API submission path |
 
 ## Doing work
 
@@ -41,6 +45,7 @@ only plan; the others here describe how the system works, not what to do next.
 | [`TOTAL_RECALL_HACKATHON.md`](./TOTAL_RECALL_HACKATHON.md) | The live entry: the brief, the track, the deliverables |
 | [`TOTAL_RECALL_BLOG_DRAFT.md`](./TOTAL_RECALL_BLOG_DRAFT.md) | Blog post draft for the submission — learning curve, honest misses, verify-it-yourself links |
 | [`TELEGRAPH_FINDINGS.md`](./TELEGRAPH_FINDINGS.md) | Telegraph Season II: what the network does, what it refuses |
+| [`TELEGRAPH_SUBMISSION.md`](./TELEGRAPH_SUBMISSION.md) | Telegraph Season II Providers packet: reviewer path, evidence, limits, demo, public-update drafts |
 | [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) | The demo, word for word — and the 4-minute judge path |
 | [`../design.md`](../design.md) | Visual language: tokens, type, spacing, colour |
 | [`../SECURITY.md`](../SECURITY.md) | Key handling, signing, and the rules that are not negotiable |

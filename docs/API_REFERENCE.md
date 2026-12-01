@@ -45,7 +45,7 @@ Fetch fixtures (live TxLINE or cached replay).
 ```
 
 ### GET /txline/verify?fixtureId=X
-The canonical verification chain — walks the full proof path in one call. Used by Mandate Control (eagerly), Decision Dossier, and Proof Theatre.
+The canonical verification chain — walks the full proof path in one call and emits the canonical `decision-evidence-timeline/v1` object. Used by Mandate Control (eagerly), Decision Dossier, and Proof Theatre. Optional `settlementTx` links a settlement transaction as partial evidence until payout effects are independently verified.
 
 **Response:**
 ```json
@@ -62,7 +62,8 @@ The canonical verification chain — walks the full proof path in one call. Used
   },
   "proof": { "merkleRoot": "...", "sequence": 991 },
   "verification": { "verdict": "verified", "checks": [...], "explorerUrl": "https://explorer.solana.com/address/..." },
-  "reconciliation": { "status": "reconciled", "outcome": { "homeScore": 3, "awayScore": 0, "winner": "home" }, "adherence": { "policyAdhered": true, "calibrationError": 0.03 }, "integrity": { "receiptIntact": true, "receiptHash": "sha256..." } }
+  "reconciliation": { "status": "reconciled", "outcome": { "homeScore": 3, "awayScore": 0, "winner": "home" }, "adherence": { "policyAdhered": true, "calibrationError": 0.03 }, "integrity": { "receiptIntact": true, "receiptHash": "sha256..." } },
+  "evidenceTimeline": { "schemaVersion": "decision-evidence-timeline/v1", "status": "reconciled", "stages": [...], "gaps": [...] }
 }
 ```
 

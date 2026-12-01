@@ -15,12 +15,13 @@ If you are a dev reading this cold, in order:
 
 ---
 
-## Current priority (2026-11-12)
+## Current priority (2026-12-01)
 
-Total Recall's submission window closed 10 Nov 17:00 UTC. Two events are still open. NEAR closes first.
+Total Recall, NEAR, and Dev3pack are closed or submitted. Two events still have live value; the product-consolidation lane is now explicit rather than implicit.
 
-1. **NEAR, through 2026-11-14T23:59:00Z.** One submission. Tracks `defi`, `agents`, `security`. The build that remains is one on-chain moment a stranger can open, then the human's X post, then a single confirmed POST. Rules and the field contract: [`HACKATHON.md`](../HACKATHON.md), official source [nearhackathon.com/HACKATHON.md](https://nearhackathon.com/HACKATHON.md). Do not start Telegraph feature work before that payload is sent.
-2. **Telegraph H2, through 2026-12-01T23:59:00Z.** The product is a settlement reader for a named Polymarket or Kalshi market (`EVENT_OUTCOME_RESOLUTION`), not a verified-sports miner. `updateMiner(148, …)` landed 2026-11-13 (tx `0x12ce360b…`, bare intent names). Remaining work is the contract-shaped status machine, a manifest sentence on the *next* pin only, catalogue reindexing, one other H2 app buying the intent, and three dated public updates. The 14 Nov Apps milestone is a progress check. TxLINE's free tier expires 20 Nov. Plan: [`HACKATHONS.md`](./HACKATHONS.md) → **Settlement reader**.
+1. **Telegraph H2, through 2026-12-01T23:59:00Z.** Submit the smallest defensible Providers packet: a settlement reader for a named Polymarket or Kalshi market (`EVENT_OUTCOME_RESOLUTION`), one replayable verification path, the honest signed-vs-proof distinction, and the catalogue blocker stated plainly. Contract registration is **4878**. Catalogue visibility still requires the registering wallet to sign the documented `updateMiner` reindex transaction; no catalogue claim is made until the slug appears in `/api/miners`.
+2. **Delphi Evidence Mining, through 2026-12-11T17:00:00Z.** Numerical podium eligibility is met (11 judged across 10 markets at the 2026-12-01 00:38 UTC sync), but judgement bounty remains $0 because all accepts were `below_minimum`. Sync the queued Japan capex outcome before creating more evidence; only clearly material event-driven evidence justifies another submission.
+3. **Evidence/accountability consolidation.** `decision-evidence-timeline/v1` is implemented as an API object on the TxLINE verify route. The next product-hardening step is independent settlement-effect verification, followed by optional x402 and memory linkage when run-level identifiers exist. Capability status is tracked in [`CAPABILITY_MATRIX.md`](./CAPABILITY_MATRIX.md).
 
 The October critical path below is the record of how we got here. It is not the queue.
 
@@ -132,7 +133,7 @@ Consequence: the memory layer's content depends on WP1. Memory work could not st
 | **Nov 9** | submit (Nov 10 17:00 UTC is the hard close; submission always takes longer than it thinks) | Dev A |
 | **Nov 1** | Telegraph H2 opens; register, pick tracks, `updateMiner(148, …)` if `EVENT_OUTCOME_RESOLUTION` is approved | lead |
 | Nov 14 | Telegraph Apps first-integration milestone (progress check; first Telegraph purchase or a stated blocker) | lead |
-| **by Nov 19** | TxLINE renewal #2 (expires 2026-11-20; cron reminders Nov 13/17/19) | lead |
+| ~~by Nov 19~~ | ~~TxLINE renewal #2~~ — **renewed 2026-11-20, valid to 2026-12-18** (same wallet, new token/JWT synced to `.env.agent`, miner restarted) | ✅ |
 | Nov 20 | Telegraph community showcase | lead |
 | **Dec 1 23:59 UTC** | Telegraph H2 submission (all tracks): demo 2–5 min, run steps, evidence, summary | lead |
 

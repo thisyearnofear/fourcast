@@ -10,14 +10,14 @@
 
 Read this section first when picking up the competition cold.
 
-Current position as of approximately **2026-12-01 00:32 UTC**:
+Current position as of approximately **2026-12-01 00:38 UTC**:
 
 - Delphi/DoraHacks access is configured and prior submissions have succeeded.
 - The Evidence API credential is configured locally and for the remote worker;
   never print, copy into docs, or commit it. Inspect
   `services/evidenceMining/submission.js` if the exact environment variable name
   is needed.
-- Outcome sync last showed **12 total submissions: 11 judged across 9 markets
+- Outcome sync last showed **12 total submissions: 11 judged across 10 markets
   and 1 queued**. Judged outcomes are 3 accepted and 8 duplicate; judgement
   bounty is still 0 because all 3 accepts were `below_minimum`. The numerical
   podium minimum is therefore met, but the evidence product has not yet proven

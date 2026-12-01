@@ -1,0 +1,27 @@
+# Capability matrix
+
+Status read 2026-12-01. This table separates proven capability from useful
+prototypes and claims that are explicitly not yet proven.
+
+| Capability | Status | Network / surface | Evidence |
+|---|---|---|---|
+| Canonical pre-outcome decision receipts | proven for replayed fixture decisions | local canonical schema + app API | `GET /api/txline/verify?fixtureId=18175981`; `services/domain/decision/` |
+| Canonical decision evidence timeline | implemented v1, API-only | app API | `.evidenceTimeline` in `GET /api/txline/verify?fixtureId=18175981`; [`EVIDENCE_TIMELINE.md`](EVIDENCE_TIMELINE.md) |
+| Receipt commitment before resolution | proven on test/dev networks | Solana devnet Memo; NEAR testnet Social | verify endpoint `commitment` / `nearCommitment` blocks; README judge path |
+| Signing-layer mandate enforcement | testnet proven | NEAR testnet | refusal tx `J829ptPZ…F4e`; approval tx `7BTL3w3o…KUVM`; `GET /api/near/mandate` |
+| Funded live trade through the NEAR signing path | **not yet proven** | Polygon derived account | derived account `0x6940…c61F` is unfunded; README explicitly does not claim this |
+| TxLINE outcome proof verification | proven for cached fixture proofs | TxLINE + Solana devnet oracle root | `verification.verdict` in the TxLINE verify route |
+| Settlement transaction effect verification | partial | Solana devnet | timeline can link `settlementTx`, but does not yet independently verify escrow payout effects |
+| Solana x402 payment settlement | test/devnet prototype | Solana devnet | `POST /api/signals/premium-solana`; `scripts/x402-solana-demo.mjs` |
+| Telegraph outcome settlement reader | live endpoint; catalogue visibility unresolved | Base Sepolia miner + public venue APIs | `https://miner.sportwarren.com`; [`TELEGRAPH_SUBMISSION.md`](TELEGRAPH_SUBMISSION.md) |
+| Delphi evidence-mining pipeline | implemented and in live competition use; bounty quality unproven | Delphi Evidence API | [`DELPHI_EVIDENCE_MINER.md`](DELPHI_EVIDENCE_MINER.md); 11 judged across 10 markets, 3 accepted below minimum, bounty $0 as of 2026-12-01 00:38 UTC |
+| Walrus memory-backed calibration | infrastructure proven; product impact partial | Sui mainnet | [`WALRUS_MEMORY.md`](WALRUS_MEMORY.md); [`TOTAL_RECALL_HACKATHON.md`](TOTAL_RECALL_HACKATHON.md) |
+| Canton private settlement | DevNet prototype, not production settlement | Canton DevNet | [`CANTON.md`](CANTON.md) |
+| Continuous autonomous funded operator | paused / not currently claimed | venue integrations | execution lane remains a reference implementation until a funded track record exists |
+
+## Reading rule
+
+A row is “proven” only when a third party can independently inspect the linked
+artifact without trusting Fourcast. “Implemented” means the code path exists;
+it does not mean commercial adoption, funded live execution, or bounty-quality
+evidence has been proven.

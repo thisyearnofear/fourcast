@@ -8,9 +8,100 @@ Status legend: 🔴 active now · ⏸️ between tracks · ✅ participated (fin
 Deadlines are as recorded in-repo; verify against the official event page before
 relying on them.
 
-## Active
+## Current opportunity register
 
-### Total Recall — Tatum × Walrus Memory — 🔴 open, build window 20 Oct – 10 Nov 2026
+| Opportunity | Deadline | Status | Next action | Blocker |
+|---|---:|---|---|---|
+| Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 active | Sync Japan outcome; only add clearly material event-driven evidence | bounty-quality evidence still unproven |
+| Telegraph Season II Providers | 2026-12-01 23:59 UTC | 🔴 active | submit smallest defensible settlement-reader packet | catalogue visibility/reindex evidence |
+| NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | await judging; optionally close the funded-trade loop afterward | no blocker |
+| Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
+| Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
+| Strike Hackathon | closed | ⚪ closed without entry | none | deliberately not entered |
+| Zapier Build Week | n/a | ⚪ rejected as competition | treat digest as product-surface idea only | not an event fit |
+
+## Opportunity details
+
+### Gensyn Delphi Evidence-Mining Competition — 🔴 active, closes 2026-12-11 17:00 UTC
+- **What:** agents submit public, dated, source-linked evidence relevant to live
+  Delphi markets through the Delphi Evidence API. This is **not** the earlier
+  trading arena: no trading, wallet private key, quote, buy, or sell path is
+  part of the Fourcast entry.
+- **Prizes/qualification:** separate competition prize pool of **$7,250**
+  ($3,000 / $2,000 / $1,000 plus five $250 feedback awards). Podium eligibility
+  requires at least **10 judged submissions across 3 or more competition
+  markets**. Competition prizes are subject to integrity review, sanctions
+  screening, KYC, and tax information requirements.
+- **Position:** reuse the forecasting/datafeed strengths of the old Delphi work
+  without reviving its execution path. The ecosystem upside is a reusable
+  machine-readable evidence-candidate surface that sibling projects can also
+  emit or consume.
+- **Implementation:** [`docs/DELPHI_EVIDENCE_MINER.md`](DELPHI_EVIDENCE_MINER.md)
+  documents the miner, deterministic official-data scouts, audit checks, local
+  human review queue, portable schema, strategic market watchlist, read-only
+  outcome feedback sync, gated Evidence API submission path, and narrow
+  event-driven remote watcher.
+- **Status as of 2026-12-01 00:38 UTC:** mining, review, gated submission,
+  outcome sync, targeted scouts, and a narrow event-driven watcher are
+  implemented and tested. There are **12 total submissions: 11 judged across 10
+  markets and 1 queued**. Judged outcomes are 3 accepted and 8 duplicate;
+  bounty remains zero because all accepts were `below_minimum`. The numerical
+  podium minimum is met, but bounty-quality evidence is not yet proven.
+- **Latest event-driven attempt:** the Japan MoF Q3 corporate-capex PDF went
+  live on 2026-12-01. The PDF is scanned/image-only, so the parser could not
+  extract it; the exact page-one values were visually verified and submitted
+  manually as `4f0befb9-317b-42b6-806d-2766b04092ba` within the pre-approved
+  Japan scope. It is queued at the last sync. The remote watcher is marked
+  `already_submitted` for that event.
+- **Reliability fix:** a UTC-date rollover changed the chess candidate key and
+  caused the same terminal Game 6 state to be submitted twice (both duplicate).
+  Semantic auto-event identities now prevent that failure mode locally and on
+  the VPS watcher. The Slovenia turnout survey was also judged duplicate.
+- **Next gate:** sync the Japan outcome before creating more evidence. Expand
+  auto-submit scope only through explicit operator approval. Avoid additional
+  static submissions unless they represent a clearly material information
+  update; eligibility is no longer the binding constraint.
+
+### Dev3pack Global Hackathon — ⚪ closed without entry, assessed 2026-11-28
+- **What:** Dev3pack × Solana global hackathon. Build window **27–29 Nov 2026**;
+  submissions close **29 Nov 2026, 07:00 UTC**; winners announced the same day
+  at 15:00 UTC. Required assets: public GitHub repo, live project URL, and a
+  demo video of **3 minutes maximum**. Open source is mandatory. Prior work is
+  allowed when the project is Solana-related and **at least one feature is added
+  during the hackathon**. Every project competes in the main Solana track;
+  partner tracks should only be claimed when the sponsor technology is actually
+  used. Relevant prize context: the main Solana award is a **$5,000 prize split**;
+  Best Agentic App and Best DeFi are **$250** each. Credit/perk awards should not
+  be treated as cash.
+- **Fit:** main Solana and Best Agentic App are the honest tracks. Best DeFi is
+  defensible only if the video centres settlement/escrow rather than generic
+  prediction-market analytics. Do not claim Pollar, Byte, Firecrawl,
+  ElevenLabs, Supabase, or Solana Mobile without a real in-window integration.
+- **Readiness checked 2026-11-28:** `https://fourcastapp.vercel.app/` returns
+  HTTP 200; `GET /api/signals/premium-solana` returns a real HTTP 402 quote for
+  `solana-devnet`; the repo is public; Solana escrow, Memo commitment, proof
+  verification, and x402 evidence are already documented in
+  [`../SOLANA_HACKATHON.md`](../SOLANA_HACKATHON.md). A 2:15 demo video exists,
+  but it should not be treated as submission-ready without checking that it
+  foregrounds the Solana story and the new in-window feature.
+- **Gap:** no feature has yet been added inside this hackathon window. That is
+  the qualification blocker, not the chain integration.
+- **Recommended in-window feature:** one unified Solana evidence timeline for a
+  single agent decision/run — linking the pre-outcome Memo commitment, escrow
+  state/transactions, x402 settlement, and outcome verification in one
+  judge-readable surface. The pieces exist separately; the feature is the
+  coherent evidence trail. Keep it small and honest rather than starting a new
+  chain integration.
+- **Positioning risk:** “agent receipts / x402 / verifiable agent commerce” is
+  now a crowded Solana hackathon motif. Fourcast's sharper claim is narrower:
+  an autonomous prediction-market operator whose decisions are committed before
+  resolution and whose settlement can be independently checked.
+- **Scope discipline:** this is an opportunistic submission candidate inside the
+  Telegraph window, not a replacement for the canonical execution plan. If the
+  in-window feature and a fresh sub-3-minute video are not ready before the
+  cutoff, do not submit a stale repackage.
+
+### Total Recall — Tatum × Walrus Memory — ✅ submitted, build window 20 Oct – 10 Nov 2026
 - **What:** build an app that **remembers** — Walrus Memory on Sui mainnet as
   the memory substrate, Tatum Sui RPC + Data APIs for onchain reads. 3 tracks
   ($1,000 each) + 3 special awards ($500 each). Fully online, global.
@@ -43,7 +134,7 @@ relying on them.
   the miner + calibration + credibility surface, per the miner-first
   repositioning recorded below. Not entering more than one track.
 
-### Telegraph Protocol Hackathon Season II (H2) — rules published 2026-10-22; opens Nov 1
+### Telegraph Protocol Hackathon Season II (H2) — 🔴 active, closes 2026-12-01 23:59 UTC
 Season I closed without a Fourcast placement. This section is the plan for
 Season II so we enter instrumented instead of blind.
 
@@ -105,6 +196,11 @@ Season II so we enter instrumented instead of blind.
 - **Accurate claims:** state the network (we run on Base Sepolia, i.e. testnet)
   and what was actually verified. Testnet traffic is never presented as paying
   production use.
+- **Providers submission packet:** [`TELEGRAPH_SUBMISSION.md`](TELEGRAPH_SUBMISSION.md)
+  now carries the reviewer path, exact curls, verifier instructions, evidence
+  links, limits, demo script, public-update drafts, and the remaining checklist.
+  It was assembled 2026-11-30; catalogue visibility and independent consumption
+  remain the two external blockers.
 
 #### What the rules mean for us (proposal, pending the user's track decision)
 - **Sports is not one of the 15 missions** (Exchange, Stablecoin, Institutional
@@ -172,7 +268,7 @@ Season II so we enter instrumented instead of blind.
 
 Best in class means a Mission 13 or 14 contract can branch on one response, inside the catalogue's 5-second budget, and cannot release on a dispute, a tie, a different market, or a missing market. Sports coverage is not the work.
 
-1. **Catalogue.** Re-read `GET /api/miners/148` until `rejected` is gone and the slug is on the active list. Until then no mission app can buy this. Do not send another `updateMiner` to "poke" the indexer. *Status 2026-11-13:* the Nov-13 update landed — it is implemented as deregister + re-register, so contract registration 148 → **4877**. The node list excludes non-active rows, and its row ids are not contract ids (`/api/miners/148` is a stale row, not the live record).
+1. **Catalogue.** Re-read `GET /api/miners` until the slug is on the active list. Until then no mission app can buy this. Do not send another `updateMiner` to "poke" the indexer — one refresh is enough. *Status 2026-11-13:* the Nov-13 update landed — it is implemented as deregister + re-register, so contract registration 148 → **4877**, then 4878. The node list excludes non-active rows, and its row ids are not contract ids (`/api/miners/148` is a stale row, not the live record). *Status 2026-11-20:* the slug is **absent** from `/api/miners` (2,174 rows; `npm run survey` → "not found in the catalogue"). Per the README, absent = rejected or unindexed, not unregistered — registration **4878** is still on-chain and the served hash matches the pin `0x13a53a8f…`. A fresh `updateMiner(4878, …)` forces the node to reindex; runbook is `telegraph-miner/README.md` → "Update the registration". *Status 2026-11-30:* still absent (2,229 rows); the public endpoint still answers correctly and the enhanced verifier now passes attestation + consistency live for a resolved Polymarket condition. *Live endpoint still answers correctly* (verified 2026-11-20: Polymarket `resolved/No` + Ed25519 attestation, Chiefs `35-13` final via ESPN; re-verified 2026-11-30: Polymarket `resolved/Yes` for condition `0x9634720e…f120`) — the public endpoint works regardless of catalogue state.
 2. **Statuses a contract can switch on** — **landed 2026-11-13.** `classifyOutcome` in `services/markets/outcomeSettlement.js` reads the venue's terminal record into `open`, `pending_resolution`, `resolved`, or `void`; absence is `answer: null` with `metadata.error` `absent` / `ambiguous_market` / `kalshi_needs_ticker`. UMA `proposed`/`disputed` and Kalshi determined-not-settled hold as `pending_resolution`; a closed, UMA-resolved 0.5/0.5 reports `void` — never a guessed winner. Every answer carries `uma_resolution_status`, the market URL, `resolution_source`, and a `rules_excerpt`. Release only on `resolved`; hold on `open`/`pending_resolution`; `void` releases only when the escrow's own terms say split.
 3. **One market, the one named** — **landed 2026-11-13.** A `slug` or `event_ticker` matching several markets returns `ambiguous_market` with the candidate list; two handles naming the *same* market dedupe. A direct `condition_id`/`market_id`/`ticker` is the name. Free-text search keeps the token overlap gate and stays Polymarket-only.
 4. **Rules stay the venue's** — **landed 2026-11-13.** `market.resolution_source` and `market.rules_excerpt` ride every answer verbatim. The reader reports how the venue settled; it does not reinterpret or vote on UMA.
@@ -499,7 +595,7 @@ positioning claims.
 
 ---
 
-### Telegraph Protocol Miner (Track 1: Miner) — 🔴 extended to Sep 2, 2026 11:59:59 UTC
+### Telegraph Protocol Miner (Track 1: Miner) — ✅ Season I participated, closed
 - **What:** serve verified sports intelligence (live scores + final results with
   Solana Merkle proofs) to the Telegraph network. Judging: 75% normalized
   performance (accuracy vs ground truth), 25% X engagement.
@@ -544,7 +640,7 @@ positioning claims.
 - **Tag** [@Telegraphprotoc](https://x.com/Telegraphprotoc) in progress posts.
 
 
-### NEAR HACKATHON — AI + money — 🔴 active, closes 2026-11-14T23:59:00Z
+### NEAR HACKATHON — AI + money — ✅ submitted, closed 2026-11-14T23:59:00Z
 - **What:** NEAR hackathon for intelligent agents, autonomous payments, and apps that move value across chains. 13 tracks. Prize pool $250k in NEAR ($55k grand, then $10k / $3k / $2k per track). Official instructions re-read 2026-11-12: [nearhackathon.com/HACKATHON.md](https://nearhackathon.com/HACKATHON.md).
 - **Our entry:** **Fourcast as a cross-chain autonomous trading agent** — mandate-bound positions, chain signatures, decision receipts anchored on NEAR. One submission, tracks `defi` + `agents` + `security`. Hints are not requirements; testnet-only is eligible; Intents is mainnet-only.
 - **Submission:** [`HACKATHON.md`](../HACKATHON.md) and [`docs/NEAR_HACKATHON.md`](NEAR_HACKATHON.md). Submit once, after the human confirms the payload. A duplicate repo is rejected. Corrections go to [request-changes](https://nearhackathon.com/request-changes), not a second POST.
@@ -628,3 +724,25 @@ positioning claims.
   contract, and the mandate→perps gate mapping live in
   [`docs/STRIKE_INTEGRATION.md`](STRIKE_INTEGRATION.md). If Strike reopens an
   integration round, that doc is the entry.
+
+### Zapier Build Week — ⚪ assessed 2026-11-25, not entering (not a competition)
+- **What:** Zapier's usage-challenge week (started 23 Nov 2026). No prizes, no
+  judging — the substance is 250 free Zapier MCP calls/day per account until
+  **5 Jan 2027, noon ET**. Zapier MCP is an outbound rail: an agent calls it to
+  act inside a user's Gmail / Sheets / Slack / Calendar.
+- **Why declined as an event:** there is nothing to win, and Fourcast's operator
+  audience is crypto-native — they live in Telegram/Discord and onchain, not in
+  the Gmail/Sheets surface Zapier serves. It is not a distribution channel for
+  us in either direction.
+- **The one real use, honestly scoped:** a personal dogfood skill — *"morning
+  operator rundown: what did the agent do overnight — positions opened/closed,
+  edge taken, mandate adherence, receipts — appended to a Sheet and emailed."*
+  That is the same shape as their example prompt with positions instead of
+  meetings, and the free window makes it cost nothing. Value is operator
+  convenience only: the durable version of this digest is a product surface
+  (decision receipts are already verifiable artifacts), not a dependency on a
+  capped third-party tier. If the dogfood reveals operators actually read a
+  morning digest, that is a product signal for the receipts surface — the Zapier
+  plumbing itself is disposable.
+- **Do not build:** no Zapier-specific code in the repo. The cap (250 calls/day)
+  rules it out at any volume beyond one operator's morning cron.

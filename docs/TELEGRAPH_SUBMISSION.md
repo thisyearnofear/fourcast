@@ -1,11 +1,11 @@
 # Telegraph Season II — Providers submission packet
 
-**Track:** Miners / Providers  
-**Entry:** `fourcast-sports-intelligence`  
-**Product:** settlement reader for named Polymarket and Kalshi markets  
-**Network:** Base Sepolia (testnet)  
-**Live endpoint:** `https://miner.sportwarren.com`  
-**Registration:** contract registration **4878**, created by `updateMiner` in tx [`0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd`](https://sepolia.basescan.org/tx/0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd)  
+**Track:** Miners / Providers
+**Entry:** `fourcast-sports-intelligence`
+**Product:** settlement reader for named Polymarket and Kalshi markets
+**Network:** Base Sepolia (testnet)
+**Live endpoint:** `https://miner.sportwarren.com`
+**Registration:** contract registration **4878**, created by `updateMiner` in tx [`0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd`](https://sepolia.basescan.org/tx/0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd)
 **Pinned manifest:** `0x13a53a8fcbceb04e83b29101d0b6b83d3177dc1d29453d5f9c71ce8a717db753` — the SHA-256 of the raw `telegraph-miner/telegraph.yaml` URL on `main`
 
 ## Short public summary
