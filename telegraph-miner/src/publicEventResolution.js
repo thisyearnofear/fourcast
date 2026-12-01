@@ -72,6 +72,7 @@ function cleanEntity(text) {
   value = value
     .replace(/^(?:in|on|at|during|after|before)\s+/i, '')
     .replace(/^(?:the|a|an)\s+/i, '')
+    .replace(/^(?:(?:two-time\s+)?defending champion|teammate|championship leader)\s+/i, '')
     .trim();
   return value.replace(/[.;:]+$/g, '').trim();
 }
@@ -88,7 +89,7 @@ function finalContestants(text) {
   const value = String(text || '');
   const match = value.match(/contested by\s+([^,.]{2,80}?)(?:,\s*in their[^,.]+)?,\s*and\s+([^,.]{2,80}?)(?=,\s*in their|,\s*but\b|\.)/i);
   if (match) return [cleanEntity(match[1]), cleanEntity(match[2])].filter(Boolean);
-  const between = value.match(/\bbetween\s+(?:[A-Za-z]+\s+club\s+)?([^,.]{2,80}?)\s+and\s+(?:[A-Za-z]+\s+club\s+)?([^,.]{2,80}?)(?=\.)/i);
+  const between = value.match(/\bbetween\s+(?:[A-Za-z]+\s+club\s+)?([^,.]{2,80}?)\s+and\s+(?:[A-Za-z]+\s+club\s+)?([^,.]{2,80}?)(?=,\s+with\b|\.)/i);
   if (!between) return null;
   return [cleanEntity(between[1]), cleanEntity(between[2])].filter(Boolean);
 }
@@ -97,10 +98,25 @@ function cleanRaceWinner(text) {
   return cleanEntity(String(text || '').replace(/\s+of\s+[A-Z][A-Za-z0-9 .'&-]+$/u, ''));
 }
 
+function ticketPerson(text) {
+  const value = String(text || '');
+  const match = value.match(/(?:vice president\s+|president\s+)?([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})\s+and\s+/i);
+  return match ? cleanEntity(match[1]) : null;
+}
+
 function outcomeFromExtract(extract) {
   const text = String(extract || '').replace(/\s+/g, ' ').slice(0, 2600);
   const sentences = text.split(/(?<=[.!?])\s+/).slice(0, 8);
   const clauses = sentences.flatMap((sentence) => sentence.split(/;\s+/));
+
+  for (const sentence of clauses) {
+    if (/(?:democratic|republican) ticket of/i.test(sentence) && /\sdefeated\s/i.test(sentence)) {
+      const sides = sentence.split(/\s+defeated\s+/i);
+      const winner = ticketPerson(sides[0]);
+      const loser = ticketPerson(sides.slice(1).join(' defeated '));
+      if (winner && loser) return { winner, loser, sentence };
+    }
+  }
 
   for (const sentence of clauses) {
     const match = sentence.match(/^(.{2,220}?)\s+defeated\s+(.{2,220}?)(?:[.!?]|$)/i);
@@ -132,6 +148,27 @@ function outcomeFromExtract(extract) {
         loser: null,
         sentence,
       };
+    }
+  }
+
+  for (const sentence of clauses) {
+    const crowned = sentence.match(/^(.{2,140}?)\s+(?:were|was)\s+crowned\s+champions?\b/i);
+    if (crowned) {
+      return {
+        winner: cleanEntity(crowned[1]),
+        loser: null,
+        sentence,
+      };
+    }
+    const passive = sentence.match(/(?:^|[,.]\s+)with\s+(.{2,120}?)\s+winning\s+.{2,160}?(?:[.!?]|$)/i);
+    if (passive) {
+      const winner = cleanEntity(passive[1]);
+      let loser = null;
+      const contestants = finalContestants(text);
+      if (contestants?.length === 2) {
+        loser = contestants.find((contestant) => !namesMatch(contestant, winner)) || null;
+      }
+      return { winner, loser, sentence };
     }
   }
 

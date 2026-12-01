@@ -345,6 +345,23 @@ describe('resolveFromMarkets', () => {
     } finally { unstub(); }
   });
 
+  it('does not substitute a non-victory market for a winner question', async () => {
+    const wrongMarket = {
+      ...FED_RESOLVED,
+      question: 'Will Rich Russo - Super Bowl LIX - Philadelphia Eagles vs. Kansas City Chiefs be the most watched?',
+      slug: 'super-bowl-lix-most-watched',
+    };
+    stubFetch([['gamma-api.polymarket.com/public-search', {
+      events: [{ id: 'sb-wrong', slug: 'super-bowl-lix', title: 'Super Bowl LIX', markets: [wrongMarket] }],
+      pagination: {},
+    }]]);
+    try {
+      const out = await resolveFromMarkets({ question: 'Did Philadelphia Eagles win Super Bowl LIX?' });
+      assert.equal(out.answer, null);
+      assert.equal(out.metadata.error, 'absent');
+    } finally { unstub(); }
+  });
+
   it('reports absence when nothing matches', async () => {
     stubFetch([['gamma-api.polymarket.com/public-search', { events: [], pagination: { hasMore: false } }]]);
     try {

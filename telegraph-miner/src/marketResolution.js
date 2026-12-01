@@ -170,8 +170,11 @@ function actionCompatible(asked, title) {
   const candidateFinal = /\b(final|finals|championship|title)\b/.test(c);
   const askedProgression = /\b(advance|advances|qualify|qualifies|reach|reaches|round of)\b/.test(a);
   const candidateProgression = /\b(advance|advances|qualify|qualifies|reach|reaches|round of)\b/.test(c);
+  const askedVictory = /\b(win|won|winner|beat|defeat|champion|title)\b/.test(a);
+  const candidateVictory = /\b(win|won|winner|beat|defeat|champion|title)\b/.test(c);
   // A tournament-progression market is not the proposition "X won the final".
   // Shared sport/team/year vocabulary otherwise makes these dangerous near-matches.
+  if (askedVictory && !candidateVictory) return false;
   if ((askedFinal || /\b(win|won|winner|beat|defeat|champion)\b/.test(a)) && candidateProgression && !/\b(win|won|winner|beat|defeat|champion)\b/.test(c)) return false;
   if (askedFinal && !candidateFinal) return false;
   if (candidateProgression && !askedProgression && !/\b(advance|advances|qualify|qualifies|reach|reaches|round of)\b/.test(a)) return false;

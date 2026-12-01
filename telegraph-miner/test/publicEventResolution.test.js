@@ -32,7 +32,7 @@ const WIMBLEDON_2024 = {
 describe('public-event outcome extraction', () => {
   it('extracts an explicit defeated-in-final outcome', () => {
     const got = __testing.outcomeFromExtract(WIMBLEDON_2024.extract);
-    assert.equal(got.winner, 'Defending champion Carlos Alcaraz');
+    assert.equal(got.winner, 'Carlos Alcaraz');
     assert.equal(got.loser, 'Novak Djokovic');
   });
 
@@ -86,6 +86,17 @@ describe('public-event outcome extraction', () => {
     assert.equal(yes.outcome, 'yes');
     assert.equal(no.outcome, 'no');
     assert.equal(no.resolved_yes, false);
+  });
+
+  it('extracts direct race winners, crowned champions, elections, and passive final winners', () => {
+    assert.equal(__testing.outcomeFromExtract('Teammate Lewis Hamilton won the race ahead of Max Verstappen.').winner, 'Lewis Hamilton');
+    assert.equal(__testing.outcomeFromExtract('On 14 April 2024, Bayer Leverkusen were crowned champions for the first time.').winner, 'Bayer Leverkusen');
+    const election = __testing.outcomeFromExtract('The Republican ticket of former president Donald Trump and Ohio junior senator JD Vance defeated the Democratic ticket of incumbent vice president Kamala Harris and Minnesota governor Tim Walz.');
+    assert.equal(election.winner, 'Donald Trump');
+    assert.equal(election.loser, 'Kamala Harris');
+    const city = __testing.outcomeFromExtract('It was played on 10 June 2023, between English club Manchester City and Italian club Inter Milan, with Manchester City winning 1–0 via a second-half goal by Rodri.');
+    assert.equal(city.winner, 'Manchester City');
+    assert.equal(city.loser, 'Inter Milan');
   });
 
   it('shapes public evidence as an unverified settlement-style answer', async () => {
