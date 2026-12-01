@@ -11,6 +11,8 @@
 **Pinned manifest:** `https://miner.sportwarren.com/telegraph-v2.yaml`
 **Manifest SHA-256:** `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49`
 **Declared intent:** `EVENT_OUTCOME_RESOLUTION_GENERAL` only
+**Validation:** approved on first attempt, `3/5` graded questions passed, decided `2026-12-01T22:49:27Z`; miner is active and routable
+**Paid network evidence:** escrow-funded Engine request completed at `2026-12-01T23:02:37Z`; receipt `0x20e49a5a0ff2fbaeeca638dcd7f544615c931f103a8cf1f21ff230ea20ad306d`
 
 ## Short public summary
 
@@ -166,8 +168,40 @@ All transactions are Ethereum Sepolia testnet transactions from `0x55A5705453Ee8
 1. test-USDC mint: [`0xab632cf1c8d6714c421e11086791846b689c6156ca9449be14ed2f65cd2d9a12`](https://sepolia.etherscan.io/tx/0xab632cf1c8d6714c421e11086791846b689c6156ca9449be14ed2f65cd2d9a12)
 2. diamond bond approval: [`0xec5071b03e8195c4ad107e05bcdd26cd50a10a5b35cb067c0f64bd6673089697`](https://sepolia.etherscan.io/tx/0xec5071b03e8195c4ad107e05bcdd26cd50a10a5b35cb067c0f64bd6673089697)
 3. miner registration: [`0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`](https://sepolia.etherscan.io/tx/0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955), block `12252609`, status success, emitting `MinerRegistered` for registration id **6309**
+4. escrow funding deposit: [`0x03ecb38dd35b2fe7a20f03e67891c1a79d3b6c00a8bfc46fcf7b3d6dee73de16`](https://sepolia.etherscan.io/tx/0x03ecb38dd35b2fe7a20f03e67891c1a79d3b6c00a8bfc46fcf7b3d6dee73de16), depositing `100000` uUSDC (0.10 test USDC) into the Season II escrow ledger
 
 The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph's live Season II node watches the Ethereum Sepolia diamond, not the retired Base Sepolia deployment.
+
+## Machine-to-machine Telegraph consumption evidence
+
+A paid Engine request was completed through the live network at `2026-12-01T23:02:37Z` using escrow payment. This was not a direct free curl: it was sent to the Telegraph Engine, routed to the live miner, and returned an `X-PAYMENT-RESPONSE` receipt.
+
+- Engine path: `POST https://devnode.telegraphprotocol.com/engine/v1/ask/1`
+- Engine miner id: `1` (the direct-ask id in the live intent miner list)
+- Contract registration id in the payment receipt: `6309`
+- Request: `GET /event-outcome` with `event = "Did Real Madrid win the 2024 UEFA Champions League final?"`
+- Result: HTTP `200`, `outcome: yes`, `resolved: true`, `winner: Real Madrid`
+- Cost: `0.01` test USDC
+- Duration: `1408 ms`
+- Signal hash: `0xd8e3dc188bb6500a8a826d9c16206b622ca25b672dbdf7a28c207e90da3a1ff6`
+- Receipt hash: `0x20e49a5a0ff2fbaeeca638dcd7f544615c931f103a8cf1f21ff230ea20ad306d`
+- Receipt fields: rail `escrow`, payer `0x55a5705453ee82c742274154136fce8149597058`, miner `6309`, intent `EVENT_OUTCOME_RESOLUTION_GENERAL`, amount `10000` uUSDC, epoch `97`, settlement `epoch`
+- Ledger immediately after the request: deposited `100000`, available `90000`, unbilled/charged-this-block `10000` uUSDC
+- Redacted machine-readable evidence artifact: `docs/evidence/telegraph-machine-request-2026-12-01.json`
+
+Epoch `97` had not yet been anchored when first queried, so `GET /v1/blocks/97/deliveries/<receipt_hash>` initially returned `no block recorded for this epoch`. That endpoint should be checked later for final ledger inclusion; the receipt above is the immediate signed payment evidence.
+
+## Validation and catalogue status
+
+As of `2026-12-01T22:49:27Z`, node validation is complete:
+
+- `activation_status: active`
+- `EVENT_OUTCOME_RESOLUTION_GENERAL` state `approved`
+- `answered: 5`, `graded: 5`, `passed: 3`
+- validator reason: `passed 3 of 5 graded questions; needed 3`
+- `routable: true`
+
+The slug `fourcast-sports-intelligence` is visible in the node miner catalogue and in the live `EVENT_OUTCOME_RESOLUTION_GENERAL` miner list. The direct-ask id is `1`; the on-chain registration id is `6309`.
 
 ## Costs and limitations
 
@@ -177,7 +211,7 @@ The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph
 - Kalshi has no public text search in this integration; unnamed Kalshi questions return `kalshi_needs_ticker` rather than guessing.
 - TxLINE sports answers can carry `verified: true` only when TxLINE publishes a real Merkle proof. The current free tier does not publish those proofs through the documented proof endpoint, so sports fallback answers are normally signed but unverified.
 - The canonical `/event-outcome` endpoint first reports prediction-market settlement evidence. If no market exists, it can answer only explicit winner/loser public events from source-linked Wikipedia evidence; ambiguous or missing evidence remains `unresolved`. It does not claim to resolve all real-world events.
-- As of 2026-12-01 22:38 UTC, registration 6309 is confirmed on-chain and indexed by the node, but validation remains queued/pending and `routable:false`. Catalogue visibility, validation approval, and machine-routable activation must not be claimed unless they pass before final submission.
+- Validation passed on the first attempt (`3/5`, exactly the required threshold), but two of five validator questions were still not passes. Recall should be improved before mainnet-style use.
 
 ## 60-second demo script
 
@@ -221,14 +255,14 @@ Fourcast's Telegraph miner is a settlement/outcome reader for machine contracts.
    ```
 
 4. Expected result: `PASS attestation`, `PASS consistency`, and proof marked not applicable for a Polymarket settlement read.
-5. Costs/limits: direct review is free; Telegraph traffic is Ethereum Sepolia testnet. Platform settlement reads are evidence, not Merkle proofs, so `verified:false` is intentional. Kalshi free text requires a ticker because the venue has no public text search. Validation/catalogue activation is externally controlled by the node.
+5. Costs/limits: direct review is free; Telegraph traffic is Ethereum Sepolia testnet. Platform settlement reads are evidence, not Merkle proofs, so `verified:false` is intentional. Kalshi free text requires a ticker because the venue has no public text search. Validation has passed and one paid Engine request is documented, but no independent third-party app consumption is claimed.
 
 ### Demo video
 
 - MP4 (2m34, 1920×1080): `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/videos/telegraph-miner-demo/telegraph-miner-demo.mp4`
 - Project source: `https://github.com/thisyearnofear/fourcast/tree/main/videos/telegraph-miner-demo`
 
-The video accurately says validation was pending at recording time; it does not claim catalogue visibility.
+The video accurately says validation was pending at recording time. Validation has since passed; re-record or annotate the video before final submission if time permits.
 
 ### Evidence links
 
@@ -265,10 +299,10 @@ The deployed canonical endpoint, not just local tests, returned:
 
 ### Honest gaps to disclose if still true at submission time
 
-- Node validation is still queued/pending; catalogue visibility and routability are not yet claimed.
-- No independent Season II mission app consumption is claimed.
-- No machine-to-machine routed Telegraph request is claimed unless one is actually completed and documented before submission.
+- Node validation passed (`3/5`) and the miner is active/routable; the two non-passing validator answers still indicate recall limitations.
+- One paid machine-to-machine Engine request is documented, but no independent Season II mission app consumption is claimed.
 - Direct endpoint access is public and free for review; no production usage or revenue is claimed.
+- The final official submission form was not yet released when this packet was updated; the organizer-announced development deadline extension is to 2026-12-03 23:59 UTC.
 
 ### Showcase permission draft
 
@@ -282,13 +316,13 @@ Proposed default, subject to user confirmation in the form: Telegraph may share 
 - [x] Signed absence path tested live through the legacy envelope.
 - [x] Attestation verifies against the published key.
 - [x] Signed-field consistency verifier passes live.
-- [x] Unit tests pass locally (`98/98` on 2026-12-01).
+- [x] Unit tests pass locally (`101/101` on 2026-12-01).
 - [x] Season II registration transaction exists on Ethereum Sepolia.
 - [x] Manifest hash matches the served V2 YAML byte-for-byte.
-- [ ] Catalogue entry visible to Telegraph mission apps.
-- [ ] Node validation state inspected and any rejection reason fixed.
-- [ ] One machine-to-machine Telegraph purchase/request documented.
+- [x] Catalogue entry visible to Telegraph mission apps.
+- [x] Node validation state inspected: approved `3/5`, active and routable.
+- [x] One machine-to-machine Telegraph purchase/request documented.
 - [ ] One independent Season II app buy/request documented.
 - [ ] Required public technical updates posted on separate dates.
-- [x] Final 2–5 minute video rendered and committed: `videos/telegraph-miner-demo/telegraph-miner-demo.mp4` (2m34s).
-- [ ] Final submission form completed (requires the user's email verification/contact details).
+- [x] Final 2–5 minute video rendered and committed: `videos/telegraph-miner-demo/telegraph-miner-demo.mp4` (2m34s); annotate or re-record because validation has since passed.
+- [ ] Final submission form completed; the official form was not yet released when this packet was updated.
