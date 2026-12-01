@@ -46,7 +46,7 @@ function searchVariants(event) {
   const stripped = clean
     .replace(/[?!.]+$/g, '')
     .replace(/^(did|does|do|was|were|is|are|has|have|had)\s+/i, '');
-  return unique([clean, stripped, tokens(clean).join(' ')]).slice(0, 3);
+  return unique([tokens(clean).join(' '), stripped, clean]).slice(0, 3);
 }
 
 async function wikiApi(params, fetchImpl = fetch) {
@@ -85,9 +85,12 @@ function cleanLoser(text) {
 }
 
 function finalContestants(text) {
-  const match = String(text || '').match(/contested by\s+([^,.]{2,80}?)(?:,\s*in their[^,.]+)?,\s*and\s+([^,.]{2,80}?)(?=,\s*in their|,\s*but\b|\.)/i);
-  if (!match) return null;
-  return [cleanEntity(match[1]), cleanEntity(match[2])].filter(Boolean);
+  const value = String(text || '');
+  const match = value.match(/contested by\s+([^,.]{2,80}?)(?:,\s*in their[^,.]+)?,\s*and\s+([^,.]{2,80}?)(?=,\s*in their|,\s*but\b|\.)/i);
+  if (match) return [cleanEntity(match[1]), cleanEntity(match[2])].filter(Boolean);
+  const between = value.match(/\bbetween\s+(?:[A-Za-z]+\s+club\s+)?([^,.]{2,80}?)\s+and\s+(?:[A-Za-z]+\s+club\s+)?([^,.]{2,80}?)(?=\.)/i);
+  if (!between) return null;
+  return [cleanEntity(between[1]), cleanEntity(between[2])].filter(Boolean);
 }
 
 function cleanRaceWinner(text) {
@@ -239,14 +242,14 @@ async function searchTitles(event, fetchImpl) {
     if (result.status !== 'fulfilled') continue;
     for (const row of result.value?.query?.search || []) titles.push(row.title);
   }
-  return unique(titles).slice(0, 8);
+  return unique(titles).slice(0, 10);
 }
 
 async function fetchExtracts(titles, fetchImpl) {
   // The extracts API is unreliable for mixed multi-title batches: a long
   // season article can leave event pages with empty extracts. Fetch the small
   // candidate set individually, in parallel, so one page cannot starve another.
-  const results = await Promise.allSettled(titles.slice(0, 6).map(async (title) => {
+  const results = await Promise.allSettled(titles.slice(0, 10).map(async (title) => {
     const data = await wikiApi({
       action: 'query',
       prop: 'extracts',
