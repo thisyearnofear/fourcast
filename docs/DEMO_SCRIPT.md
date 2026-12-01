@@ -309,12 +309,10 @@ returns settlement status + signed evidence + cost receipt. Same ask.
 
 - **TxLINE renewed 2026-11-20** → valid to 2026-12-18; `/health` shows
   `txline_renewal.expired:false`.
-- **Catalogue blocker:** re-checked 2026-11-30 — `fourcast-sports-intelligence`
-  is still absent from devnode `/api/miners` (2,229 rows) and `npm run survey`
-  reports no live `EVENT_OUTCOME_RESOLUTION` standing for us. One fresh
-  `updateMiner(4878, …)` is the documented reindex nudge, but it requires the
-  registering wallet signature. The demo above hits the public endpoint
-  directly, which works regardless.
+- **Season II registration:** registration **6309** is indexed on Ethereum
+  Sepolia and validation was queued at 2026-12-01 21:18 UTC. Do not mention the
+  legacy Base Sepolia registration except as migration history. The demo can hit
+  the public endpoint directly regardless of validation state.
 - Intent field is thin: `EVENT_OUTCOME_RESOLUTION` best is 0.5000 and ~15
   entries are raw Polymarket-Gamma passthroughs; `SPORTS_SCORE` top scored 0.
   A re-registered settlement reader is plausibly best-in-class.

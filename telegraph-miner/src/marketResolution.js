@@ -75,6 +75,8 @@ function polyCandidate(market, event) {
     market_id: market?.id != null ? String(market.id) : null,
     condition_id: market?.conditionId || null,
     question: market?.question || event?.title || null,
+    event_title: event?.title || null,
+    slug,
     url: slug ? `https://polymarket.com/event/${slug}` : null,
     end: market?.endDate || event?.endDate || null,
     // The venue's own resolution machinery, carried verbatim — the reader
@@ -110,15 +112,67 @@ const STOP = new Set([
   'outcome', 'resolve', 'resolved', 'event', 'market', 'this', 'that',
 ]);
 
-function questionScore(asked, title) {
-  const tokens = String(asked)
+const MONTH_PATTERN = /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b/gi;
+const MONTH_ALIASES = {
+  jan: 'january', feb: 'february', mar: 'march', apr: 'april', jun: 'june',
+  jul: 'july', aug: 'august', sep: 'september', sept: 'september', oct: 'october',
+  nov: 'november', dec: 'december',
+};
+
+function normalizeQuestionText(text) {
+  return String(text)
     .toLowerCase()
+    .replace(/(\d),(?=\d{3}\b)/g, '$1')
+    .replace(/\b(\d{1,2})\s*(am|pm)\b/g, '$1$2');
+}
+
+function rawTokens(text) {
+  return normalizeQuestionText(text)
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((t) => t.length >= 3 && !STOP.has(t));
+    .filter(Boolean);
+}
+
+function askedTokens(text) {
+  return rawTokens(text).filter((t) => t.length >= 3 && !STOP.has(t));
+}
+
+function canonicalMonths(text) {
+  return new Set((String(text).toLowerCase().match(MONTH_PATTERN) || []).map((m) => MONTH_ALIASES[m] || m));
+}
+
+function timeTermsCompatible(asked, title) {
+  const askedText = String(asked).toLowerCase();
+  const titleText = String(title || '').toLowerCase();
+  const askedYears = askedText.match(/\b(?:19|20)\d{2}\b/g) || [];
+  if (askedYears.some((year) => !titleText.includes(year))) return false;
+  const months = canonicalMonths(askedText);
+  if (!months.size) return true;
+  const titleMonths = canonicalMonths(titleText);
+  return [...months].every((month) => titleMonths.has(month));
+}
+
+function questionScore(asked, title) {
+  const tokens = askedTokens(asked);
   if (!tokens.length || !title) return 0;
-  const hay = String(title).toLowerCase();
-  return tokens.reduce((n, t) => n + (hay.includes(t) ? 1 : 0), 0);
+  const hay = new Set(rawTokens(title));
+  return tokens.reduce((n, t) => n + (hay.has(t) ? 1 : 0), 0);
+}
+
+function numericTokens(text) {
+  return rawTokens(text).filter((t) => /\d/.test(t));
+}
+
+function questionRelevant(asked, title) {
+  const tokens = askedTokens(asked);
+  if (!tokens.length || !title || !timeTermsCompatible(asked, title)) return false;
+  const candidateTokens = new Set(rawTokens(title));
+  if (numericTokens(asked).some((token) => !candidateTokens.has(token))) return false;
+  return questionScore(asked, title) / tokens.length >= 0.7;
+}
+
+function candidateSearchText(c) {
+  return [c.question, c.event_title, c.slug, c.market_id].filter(Boolean).join(' ');
 }
 
 // ── Answer construction ──────────────────────────────────────────────────
@@ -142,9 +196,20 @@ function marketBlock(c) {
   };
 }
 
+function intentOutcomeFields(c, outcome, resolvedYes) {
+  return {
+    event: c.question,
+    outcome,
+    resolved_yes: resolvedYes,
+    resolved_at: c.end,
+    sources: [c.url, c.resolution_source].filter(Boolean),
+  };
+}
+
 function resolvedAnswer(c, decision) {
   const label = decision.label ?? (decision.outcome === 1 ? 'Yes' : 'No');
   const lc = String(label).toLowerCase();
+  const outcome = lc === 'yes' ? 'yes' : lc === 'no' ? 'no' : 'unresolved';
   const outcomes =
     c.platform === 'polymarket' ? parseMaybeJson(c.raw.outcomes) : ['yes', 'no'];
   return {
@@ -152,6 +217,7 @@ function resolvedAnswer(c, decision) {
     resolved: true,
     winner: label,
     result: lc === 'yes' ? 'yes' : lc === 'no' ? 'no' : label,
+    ...intentOutcomeFields(c, outcome, outcome === 'yes'),
     outcome_index: decision.outcome,
     outcomes,
     market: marketBlock(c),
@@ -181,6 +247,7 @@ function openAnswer(c) {
     resolved: false,
     winner: null,
     result: null,
+    ...intentOutcomeFields(c, 'unresolved', false),
     market: marketBlock(c),
     prices,
     source: c.platform,
@@ -197,6 +264,7 @@ function pendingAnswer(c, verdict) {
     resolved: false,
     winner: null,
     result: null,
+    ...intentOutcomeFields(c, 'unresolved', false),
     reason: verdict.reason,
     market: marketBlock(c),
     source: c.platform,
@@ -213,6 +281,7 @@ function voidAnswer(c, verdict) {
     resolved: false,
     winner: null,
     result: 'void',
+    ...intentOutcomeFields(c, 'unresolved', false),
     reason: verdict.reason,
     market: marketBlock(c),
     source: c.platform,
@@ -319,17 +388,39 @@ async function polymarketLookups(params, fetchImpl, push, fail) {
   }
 }
 
+function searchVariants(text) {
+  const variants = [];
+  const add = (value) => {
+    const v = String(value || '').replace(/\s+/g, ' ').trim();
+    if (v && !variants.includes(v)) variants.push(v);
+  };
+  add(askedTokens(text).join(' '));
+  add(text);
+  add(String(text).replace(/[?!.]/g, ''));
+  return variants.slice(0, 3);
+}
+
 async function polymarketSearch(text, fetchImpl, push) {
-  const url = `${GAMMA}/public-search?q=${encodeURIComponent(text)}&limit_per_type=${SEARCH_EVENT_LIMIT}`;
-  const d = await fetchJson(url, 'polymarket', fetchImpl);
+  const variants = searchVariants(text);
+  const searches = await Promise.allSettled(variants.map((variant) =>
+    fetchJson(`${GAMMA}/public-search?q=${encodeURIComponent(variant)}&limit_per_type=${SEARCH_EVENT_LIMIT}`, 'polymarket', fetchImpl)
+  ));
   let n = 0;
-  for (const ev of d?.events || []) {
-    for (const m of ev?.markets || []) {
-      if (n >= CANDIDATE_LIMIT) return;
-      push(polyCandidate(m, ev));
-      n++;
+  const failures = [];
+  for (const result of searches) {
+    if (result.status === 'rejected') {
+      failures.push(result.reason);
+      continue;
+    }
+    for (const ev of result.value?.events || []) {
+      for (const m of ev?.markets || []) {
+        if (n >= CANDIDATE_LIMIT) break;
+        push(polyCandidate(m, ev));
+        n++;
+      }
     }
   }
+  if (failures.length === searches.length && failures.length) throw failures[0];
 }
 
 /**
@@ -411,8 +502,8 @@ export async function resolveFromMarkets(params = {}, { fetchImpl = fetch } = {}
   const pool = named
     ? deduped
     : deduped
-        .map((c) => ({ c, s: questionScore(text, c.question) }))
-        .filter((x) => x.s > 0)
+        .map((c) => ({ c, s: questionScore(text, candidateSearchText(c)) }))
+        .filter((x) => x.s > 0 && questionRelevant(text, candidateSearchText(x.c)))
         .sort((a, b) => b.s - a.s)
         .map((x) => x.c);
 

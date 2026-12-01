@@ -2,7 +2,7 @@
 
 Telegraph miner whose Season II product is a **settlement reader**. For a named Polymarket or Kalshi market it reports whether the venue still has the market open, or which side the venue settled, and it leaves `verified: false`. A fixture ask still falls through to TxLINE, then ESPN. A Solana Merkle proof is attached only when TxLINE actually publishes one (the free-tier proof endpoint returns 500; see TxLINE Setup).
 
-The published manifest is the settlement-reader pin `0x13a53a8f…` (registration **4878**, `updateMiner` 2026-11-13). As of 2026-12-01 00:49 UTC the slug is still **absent from the node catalogue** (2,231 rows) — one fresh `updateMiner` is the documented reindex nudge; see "Update the registration" below. The public endpoint is live regardless: a resolved Polymarket condition currently returns `resolved/Yes`, and `npm run verify -- --condition …` passes attestation plus signed-field consistency. The work to be best in class at the reader is in [`docs/HACKATHONS.md`](../docs/HACKATHONS.md) under **Settlement reader**.
+The live Season II registration is **6309** on Ethereum Sepolia, registered 2026-12-01 in tx `0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`. It pins `https://miner.sportwarren.com/telegraph-v2.yaml` at SHA-256 `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49` and declares only `EVENT_OUTCOME_RESOLUTION_GENERAL`. The earlier Base Sepolia registration 4878 is legacy because the live node watches the Ethereum Sepolia diamond. As of 21:18 UTC the node has indexed registration 6309 and validation is queued; no catalogue claim is made until validation passes.
 
 > Season I scored this miner 0. Instrumentation, dual-shape `GAME_RESULT`, and the evaluator-track finding are in the same doc. Do not enter the evaluator track.
 
@@ -43,7 +43,7 @@ v1.1 fixes the cause and instruments the rest.
   intent, outcome, source, latency), `GET /health` (`degraded` when every called
   upstream is failing; still HTTP 200), `npm run survey` (live network standing).
 
-`telegraph.yaml` is **unchanged**, so no `updateMiner` is needed. Deploy is
+The V2 manifest is `telegraph-v2.yaml`; legacy `telegraph.yaml` documents the retired Base Sepolia registration. Deploy is
 `git pull` + `npm ci` + `pm2 restart`, plus `MINER_SIGNING_KEY` in `.env.agent`
 (below).
 
@@ -51,7 +51,8 @@ v1.1 fixes the cause and instruments the rest.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /query` | The scored endpoint. Envelope `{intent, params}` or flat `{query}` / `{team}` |
+| `GET /event-outcome` | Canonical Season II endpoint for `EVENT_OUTCOME_RESOLUTION_GENERAL`; accepts `?event=` and returns `outcome`, `resolved`, `resolved_yes`, `winner`, `resolved_at`, `sources` |
+| `POST /query` | Legacy signed envelope. Envelope `{intent, params}` or flat `{query}` / `{team}` |
 | `GET /health` | `ok` / `degraded` + per-upstream last success/failure |
 | `GET /status` | Sources, leagues, signing-key state |
 | `GET /api/asked` | What the network actually asked, and how each ask ended |
@@ -254,67 +255,25 @@ docker run -d --restart=unless-stopped -p 8402:8402 \
 
 ## Current registration status
 
-Live contract registration: **4878**, from `updateMiner(4877, …)` in
-[0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd](https://sepolia.basescan.org/tx/0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd)
-(2026-11-13, block 58354903). The diamond stored the settlement-reader
-manifest, hash `0x13a53a8fcbceb04e83b29101d0b6b83d3177dc1d29453d5f9c71ce8a717db753`
-= the served YAML, and the bare intent names `SPORTS_SCORE`, `GAME_RESULT`,
-`EVENT_OUTCOME_RESOLUTION`.
+Live Season II network: **Ethereum Sepolia** (`11155111`). The active diamond is `0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b`; the Base Sepolia diamond used by registrations 128/148/4877/4878 is legacy.
 
-**`updateMiner` deregisters and re-registers — the id mints anew each call**
-(`MinerDeregistered(old)` + `MinerRegistered(new)`; history: 128 → 148 → 4877 →
-4878). Never hardcode an id in scripts or docs: read the current one from
-`MinerRegistered` events or the receipt's `registrationId`. Both Nov-13 calls
-went through the MetaMask delegation framework (redeemer `0xB01caEa8…`), not
-direct sends — the earlier Nov-13 call
-[0x12ce360b…](https://sepolia.basescan.org/tx/0x12ce360b0390aaeae5eac5bddfd2de1efe2b633aed743e86c7b6edacd492c56c)
-created 4877 pinning `0xb6044d0a…`, which `0xcd4a558e…` superseded hours later.
-
-The facet **reverts** on the `_GENERAL` display names. Do not send
-`0x608b7dd0…` again: that was the October hash the node rejected, and it does
-not retry a rejected fetch.
-
-The node's `/api/miners/{n}` row ids are **not** contract registration ids —
-they coincided at 148, which made the stale rejected row look like the live
-record. The active-miners list also omits non-active rows entirely, so "our
-slug is missing" means "rejected or unindexed," not "unregistered." Watch the
-catalogue for `fourcast-sports-intelligence` to appear active; the served hash
-now matches the pin, so the hash-mismatch rejection cannot recur.
-
-| Layer | What it says |
+| Layer | Current state |
 |---|---|
-| Process `https://miner.sportwarren.com` | Serves the three `_GENERAL` intents. Settlement reader answers a named Polymarket or Kalshi market with `resolved` / `open` / `pending_resolution` / `void`. |
-| Chain, registration **4878** | Settlement-reader pin `0x13a53a8f…`, bare intent names, fee `0x55a5…7058`. |
-| Published `telegraph.yaml` description | Settlement-reader line — matches the pin. |
-| Node catalogue | **Absent 2026-12-01 00:49 UTC** — slug not in `/api/miners` (2,231 rows; rejected or unindexed, not unregistered; registration 4878 is on-chain). A fresh `updateMiner` forces reindexing. Public endpoint still answers correctly and verifies. |
+| Registration | **6309**, emitted by `MinerRegistered` in [`0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`](https://sepolia.etherscan.io/tx/0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955), block 12252609 |
+| YAML | `https://miner.sportwarren.com/telegraph-v2.yaml` |
+| YAML SHA-256 | `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49` |
+| Intent | `EVENT_OUTCOME_RESOLUTION_GENERAL` only |
+| Wallet / fee | `0x55A5705453Ee82c742274154136Fce8149597058` |
+| Node state 2026-12-01 21:18 UTC | indexed; `activation_status: pending`; validation queued position 7; `rejection_reason: null` |
 
-First pin (2026-08-19, `registrationId` 128) wrote `WEB_SEARCH` / `FACT_CHECK`
-because `registerMiner` takes intents as a **separate argument** from the YAML.
-Epoch 239 scored **0** on those (WEB_SEARCH rank 6, FACT_CHECK rank 2). Corrected
-the same day with `updateMiner` — tx
-[0xbc89aed7…e4e608](https://sepolia.basescan.org/tx/0xbc89aed7f52fe0c292c5e1ce3209af914aeb0988ec9c315c5be4e385dde4e608).
-128 is **deregistered**. Intermediate 146/147 were rejected: zsh wrapped the
-YAML URL across lines (`telegrap\n  h-miner`). Keep `"$U"` on **one line**.
+Registration funding used test USDC only: mint tx `0xab632cf1c8d6714c421e11086791846b689c6156ca9449be14ed2f65cd2d9a12`, approval tx `0xec5071b03e8195c4ad107e05bcdd26cd50a10a5b35cb067c0f64bd6673089697`.
 
-- Miner `id`: **1** (YAML / catalog routing id — do not change)
-- Live **`registrationId`**: **4878** — minted anew by every `updateMiner`; confirm from `MinerRegistered` events, never from memory
-- Slug: `fourcast-sports-intelligence`
-- Protocol: `generic`
-- Floor: `10000` = **$0.01** USDC (protocol minimum)
-- Wallet / fee: `0x55A5705453Ee82c742274154136Fce8149597058`
-- Diamond: `0x5a2324aA18613FAD4e44bDF0d6c73Ec1f6D87ff8` (Base Sepolia)
-- YAML:
-  `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/telegraph-miner/telegraph.yaml`
-  The pin must be the sha256 of that URL at send time. `0x608b7dd0…` is the
-  hash the node rejected on 2026-11-13; do not send it again.
+The node validates new registrations before activation. Read the live state rather than relying on this document:
 
-**Do not click Register On-Chain again.** Protocol engineering confirmed
-(2026-08-20): `registerMiner` with the same wallet does **not** supersede the
-live listing. It creates a second `registrationId` / `intentId`. Further YAML
-or intent changes use **`updateMiner(<current registrationId>, …)`**. Spec:
-[miner-registration.md](https://github.com/telegraphprotocol/telegraph-docs/blob/main/miners/miner-registration.md).
-
-**Do not also declare `WEB_SEARCH` “for coverage.”** Validators will keep scoring us there and we will keep getting zeros.
+```bash
+curl -sS https://devnode.telegraphprotocol.com/api/miners/6309
+curl -sS https://devnode.telegraphprotocol.com/api/miners/6309/validation
+```
 
 ## How Telegraph actually calls this miner
 

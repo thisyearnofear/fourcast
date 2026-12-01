@@ -32,6 +32,9 @@ const PARAM_KEYS = [
   'series_ticker',
   'platform',
   'market_url',
+  // Canonical intent input names sent by the Season II request builder.
+  'event',
+  'game',
 ];
 
 const RESULT_RE =
@@ -142,6 +145,11 @@ export function inferIntent(queryText, params = {}) {
   return RESULT_RE.test(blob) ? 'GAME_RESULT_GENERAL' : 'SPORTS_SCORE_GENERAL';
 }
 
+function inferRoutedIntent(queryText, params = {}) {
+  if (params.event) return 'EVENT_OUTCOME_RESOLUTION_GENERAL';
+  return inferIntent(queryText, params);
+}
+
 /**
  * @returns {{ ok: true, intent: string, params: object, request_id: * } | { ok: false, status: number, error: string, message: string, extra?: object }}
  */
@@ -159,7 +167,9 @@ export function normalizeQueryRequest(body) {
     }
   }
 
-  const queryText = firstString(raw.query, raw.q, raw.question, raw.text, raw.prompt, raw.input);
+  const queryText = firstString(raw.query, raw.q, raw.question, raw.text, raw.prompt, raw.input, raw.event, raw.game, params.event, params.game);
+  if (!params.question && params.event) params.question = params.event;
+  if (!params.question && raw.event) params.question = raw.event;
 
   // Enrich params with NL parsing — this lets the intent handlers resolve
   // natural-language asks ("who won Man City this weekend") without needing
@@ -196,7 +206,7 @@ export function normalizeQueryRequest(body) {
       // Auto-router sometimes sends a declared intent the classifier couldn't
       // map. Try inferring from the query text before rejecting — the query
       // often contains enough signal even when the routing layer misfires.
-      const inferredIntent = inferIntent(queryText, params);
+      const inferredIntent = inferRoutedIntent(queryText, params);
       // Require a plausible lookup key — single filler words ("offer", "info")
       // aren't real team/fixture references even if they survive stopword stripping.
       const hasRealLookup =
@@ -234,7 +244,7 @@ export function normalizeQueryRequest(body) {
 
   return {
     ok: true,
-    intent: inferIntent(queryText, params),
+    intent: inferRoutedIntent(queryText, params),
     params,
     request_id,
   };

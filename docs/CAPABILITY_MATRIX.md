@@ -13,7 +13,7 @@ prototypes and claims that are explicitly not yet proven.
 | TxLINE outcome proof verification | proven for cached fixture proofs | TxLINE + Solana devnet oracle root | `verification.verdict` in the TxLINE verify route |
 | Settlement transaction effect verification | partial | Solana devnet | timeline can link `settlementTx`, but does not yet independently verify escrow payout effects |
 | Solana x402 payment settlement | test/devnet prototype | Solana devnet | `POST /api/signals/premium-solana`; `scripts/x402-solana-demo.mjs` |
-| Telegraph outcome settlement reader | live endpoint; catalogue visibility unresolved | Base Sepolia miner + public venue APIs | `https://miner.sportwarren.com`; [`TELEGRAPH_SUBMISSION.md`](TELEGRAPH_SUBMISSION.md) |
+| Telegraph outcome settlement reader | live endpoint; Season II registration indexed and validation pending | Ethereum Sepolia miner + public venue APIs | registration 6309; `https://miner.sportwarren.com`; [`TELEGRAPH_SUBMISSION.md`](TELEGRAPH_SUBMISSION.md) |
 | Delphi evidence-mining pipeline | implemented and in live competition use; bounty quality unproven | Delphi Evidence API | [`DELPHI_EVIDENCE_MINER.md`](DELPHI_EVIDENCE_MINER.md); 11 judged across 10 markets, 3 accepted below minimum, bounty $0 as of 2026-12-01 00:38 UTC |
 | Walrus memory-backed calibration | infrastructure proven; product impact partial | Sui mainnet | [`WALRUS_MEMORY.md`](WALRUS_MEMORY.md); [`TOTAL_RECALL_HACKATHON.md`](TOTAL_RECALL_HACKATHON.md) |
 | Canton private settlement | DevNet prototype, not production settlement | Canton DevNet | [`CANTON.md`](CANTON.md) |

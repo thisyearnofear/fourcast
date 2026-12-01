@@ -118,6 +118,25 @@ describe('normalizeQueryRequest', () => {
     assert.equal(got.params.fixture_id, '123456');
   });
 
+  it('accepts the canonical event input as an outcome-resolution ask', () => {
+    const got = normalizeQueryRequest({
+      event: 'Did the Fed cut rates in October 2026?',
+    });
+    assert.equal(got.ok, true);
+    assert.equal(got.intent, 'EVENT_OUTCOME_RESOLUTION_GENERAL');
+    assert.equal(got.params.event, 'Did the Fed cut rates in October 2026?');
+    assert.equal(got.params.question, 'Did the Fed cut rates in October 2026?');
+  });
+
+  it('accepts the canonical game input as a sports ask', () => {
+    const got = normalizeQueryRequest({
+      game: 'Who won Inter Miami vs Atlanta United?',
+    });
+    assert.equal(got.ok, true);
+    assert.equal(got.intent, 'GAME_RESULT_GENERAL');
+    assert.equal(got.params.game, 'Who won Inter Miami vs Atlanta United?');
+  });
+
   it('does not let a flat field overwrite params', () => {
     const got = normalizeQueryRequest({
       intent: 'SPORTS_SCORE',

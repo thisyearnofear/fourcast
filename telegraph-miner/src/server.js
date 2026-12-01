@@ -19,6 +19,7 @@
  */
 
 import 'dotenv/config';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import express from 'express';
@@ -31,6 +32,7 @@ import { recordAsk, askedReport, upstreamReport } from './observe.js';
 import { txline } from './txline.js';
 import { txlineCompetitionId, txlineRenewal } from './utils.js';
 import { attest, settleFields, publicKey, keyIsPersistent, SIGNED_FIELDS, ALGORITHM } from './attest.js';
+import { resolveFromMarkets } from './marketResolution.js';
 
 const app = express();
 app.use(express.json({ limit: '64kb' }));
@@ -139,6 +141,56 @@ app.post('/query', async (req, res) => {
   }
 });
 
+// Canonical EVENT_OUTCOME_RESOLUTION shape. The generic /query contract is
+// kept for Fourcast callers; this endpoint mirrors the intent's own request
+// and response fields so Telegraph validation never has to infer them.
+app.get('/event-outcome', async (req, res) => {
+  const event = typeof req.query.event === 'string' ? req.query.event.trim() : '';
+  if (!event) {
+    return res.status(400).json({ error: 'missing_event', message: 'Pass the complete event or question in the event query parameter.' });
+  }
+
+  try {
+    const result = await resolveFromMarkets({ event, question: event });
+    const answer = result.answer;
+    const outcome = answer?.outcome || 'unresolved';
+    const settledYesNo = outcome === 'yes' || outcome === 'no';
+    return res.json({
+      event,
+      outcome,
+      resolved: Boolean(answer?.resolved),
+      ...(settledYesNo ? { resolved_yes: outcome === 'yes' } : {}),
+      winner: answer?.winner ?? null,
+      resolved_at: answer?.resolved_at ?? null,
+      sources: answer?.sources || [],
+      summary:
+        answer?.summary ||
+        result.metadata?.message ||
+        'No supported prediction-market settlement evidence was found; the event is unresolved here.',
+      settlement_status: answer?.status || 'absent',
+      market: answer?.market || null,
+      verified: false,
+      proof: null,
+      as_of: new Date().toISOString(),
+    });
+  } catch (err) {
+    return res.json({
+      event,
+      outcome: 'unresolved',
+      resolved: false,
+      winner: null,
+      resolved_at: null,
+      sources: [],
+      summary: `Settlement lookup failed closed: ${err.message}`,
+      settlement_status: 'lookup_error',
+      market: null,
+      verified: false,
+      proof: null,
+      as_of: new Date().toISOString(),
+    });
+  }
+});
+
 // Health with enough in it to act on. Always 200: the node's liveness check
 // reads `status`, and a 503 for an upstream outage gets a miner deregistered.
 app.get('/health', (_req, res) => {
@@ -169,6 +221,11 @@ app.get('/api/asked', (_req, res) => {
 app.get('/openapi.json', (_req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
   res.json(openApiDocument(SITE));
+});
+
+app.get('/telegraph-v2.yaml', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.type('text/yaml').send(readFileSync(resolve(process.cwd(), 'telegraph-v2.yaml'), 'utf8'));
 });
 
 app.get('/llms.txt', (_req, res) => {

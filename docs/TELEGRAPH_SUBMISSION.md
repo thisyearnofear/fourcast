@@ -3,39 +3,76 @@
 **Track:** Miners / Providers
 **Entry:** `fourcast-sports-intelligence`
 **Product:** settlement reader for named Polymarket and Kalshi markets
-**Network:** Base Sepolia (testnet)
-**Live endpoint:** `https://miner.sportwarren.com`
-**Registration:** contract registration **4878**, created by `updateMiner` in tx [`0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd`](https://sepolia.basescan.org/tx/0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd)
-**Pinned manifest:** `0x13a53a8fcbceb04e83b29101d0b6b83d3177dc1d29453d5f9c71ce8a717db753` — the SHA-256 of the raw `telegraph-miner/telegraph.yaml` URL on `main`
+**Network:** Ethereum Sepolia testnet, chain id `11155111`
+**Live miner:** `https://miner.sportwarren.com`
+**Canonical intent endpoint:** `GET /event-outcome?event=…`
+**Season II diamond:** `0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b`
+**Registration:** contract registration **6309**, mined in [`0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`](https://sepolia.etherscan.io/tx/0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955)
+**Pinned manifest:** `https://miner.sportwarren.com/telegraph-v2.yaml`
+**Manifest SHA-256:** `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49`
+**Declared intent:** `EVENT_OUTCOME_RESOLUTION_GENERAL` only
 
 ## Short public summary
 
 Fourcast's Telegraph miner answers the question a conditional contract actually needs answered: **has this named prediction market settled, and if so, which side did the venue record as final?**
 
-It does not scrape a news headline, infer a winner, vote on UMA, or treat a sports score as a market resolution. It reads the venue's own market record and returns a contract-switchable status:
+It does not scrape a narrative headline, infer a winner, vote on UMA, or treat a sports score as a market resolution. It reads the venue's own market record and returns a contract-switchable status:
 
 - `resolved` — release to the named winner;
 - `open` — hold;
 - `pending_resolution` — hold and poll later;
 - `void` — follow the escrow's own split/cancellation terms;
-- `answer: null` — no reliable market read happened.
+- unresolved/no answer — no reliable market read happened.
 
-Every response is Ed25519-signed. The signature proves this miner stood behind the response; it is deliberately separate from `verified`, which remains `false` for platform settlement reads because they are not Merkle proofs.
+The miner fails closed. Ambiguous slugs, mismatched dates, mismatched numeric thresholds, unsupported markets, and missing venue evidence return `unresolved` or a signed absence rather than a substituted market.
 
 ## Why this is different
 
 Season II missions 13 and 14 need outcome resolution as an input to machine action. A sports feed can report a match, but it cannot safely release an escrow whose terms are a Polymarket or Kalshi market. This miner reads the settlement object named by the contract:
 
-- direct Polymarket `condition_id`, `market_id`, `slug`, or `market_url`;
-- direct Kalshi `ticker`, `event_ticker`, or `series_ticker`;
-- venue resolution status and rules excerpt carried verbatim;
+- direct Polymarket `condition_id`, `market_id`, `slug`, or `market_url` through the legacy `/query` envelope;
+- direct Kalshi `ticker`, `event_ticker`, or `series_ticker` through the legacy `/query` envelope;
+- canonical Season II natural-language event resolution through `GET /event-outcome`;
+- venue resolution status and rules excerpt carried verbatim where available;
 - multi-outcome markets resolved only when exactly one terminal price is `1` and the rest are `0`;
 - ambiguous slugs refused instead of guessed;
-- proposed/disputed UMA states held as `pending_resolution`.
+- proposed/disputed UMA states held as `pending_resolution`;
+- strict date, month, year and numeric-threshold matching, so a nearby market in the same family is not substituted.
 
 ## Reviewer path
 
-### 1. Ask about a settled Polymarket market
+### 1. Canonical Season II endpoint — settled Polymarket market
+
+```bash
+curl -sS 'https://miner.sportwarren.com/event-outcome?event=Was%20Ethereum%20above%202%2C275%20on%20April%2021%2C%202026%20at%203PM%20ET%3F'
+```
+
+Expected shape:
+
+```json
+{
+  "event": "Was Ethereum above 2,275 on April 21, 2026 at 3PM ET?",
+  "outcome": "yes",
+  "resolved": true,
+  "resolved_yes": true,
+  "winner": "Yes",
+  "settlement_status": "resolved",
+  "sources": ["https://polymarket.com/event/ethereum-above-on-april-21-2026-3pm-et"],
+  "verified": false
+}
+```
+
+The exact text is intentionally natural language. The miner condenses search terms for the venue search API, then applies strict exact-token/date/threshold checks before accepting a candidate.
+
+### 2. Canonical endpoint — unresolved/unsupported event fails closed
+
+```bash
+curl -sS 'https://miner.sportwarren.com/event-outcome?event=Will%20the%20moon%20turn%20into%20cheese%20in%202028%3F'
+```
+
+Expected shape: HTTP 200 with `outcome:"unresolved"`, `resolved:false`, no `resolved_yes`, empty or absent sources, and a fail-closed summary. This is deliberate: the absence of evidence is not evidence for `no`.
+
+### 3. Direct named market through the signed legacy envelope
 
 ```bash
 curl -sS -X POST https://miner.sportwarren.com/query \
@@ -56,7 +93,7 @@ Expected shape:
 - `answer.verified: false`
 - `metadata.attestation.algorithm: "ed25519"`
 
-### 2. Verify what the miner signed
+### 4. Verify what the signed legacy envelope says
 
 ```bash
 git clone https://github.com/thisyearnofear/fourcast.git
@@ -73,7 +110,7 @@ Expected result:
 
 That last line is intentional. The verifier does not convert platform evidence into a false proof claim.
 
-### 3. Test the failure case
+### 5. Test the signed absence case
 
 ```bash
 curl -sS -X POST https://miner.sportwarren.com/query \
@@ -87,93 +124,82 @@ Expected shape:
 - `label: "no_result"`;
 - `answer: null`;
 - `metadata.error: "absent"`;
-- still signed.
+- still signed through the legacy envelope.
 
 A missing market is a signed absence, not a guessed winner and not a server error.
 
-### 4. Inspect service state
+### 6. Inspect service state
 
 ```bash
 curl -sS https://miner.sportwarren.com/health
 curl -sS https://miner.sportwarren.com/status
 curl -sS https://miner.sportwarren.com/.well-known/fourcast-miner.json
 curl -sS https://miner.sportwarren.com/openapi.json
+curl -sS https://miner.sportwarren.com/telegraph-v2.yaml
 ```
 
 ## Contract release rule
 
 ```text
 release only when:
-  answer != null && answer.status == "resolved"
+  outcome is yes/no
+  and resolved == true
+  and settlement_status == "resolved"
 
 winner:
-  answer.winner
+  winner / resolved_yes
 
 hold when:
-  answer.status == "open" || answer.status == "pending_resolution" || answer == null
+  outcome == "unresolved"
+  or settlement_status is open/pending_resolution/absent/lookup_error
 
 void:
   follow the escrow's own split/cancellation terms
 ```
 
-`verified` is not the release bit. For market settlement reads it is expected to be `false`; the release evidence is the venue URL plus the miner's signed response.
+`verified` is not the release bit. For platform settlement reads it is expected to be `false`; the release evidence is the venue URL plus the miner's response. A venue API read is evidence, not an independently anchored Merkle proof.
 
-## Evidence
+## On-chain Season II evidence
 
-- Live endpoint: `https://miner.sportwarren.com/query`
-- Health: `https://miner.sportwarren.com/health`
-- Status: `https://miner.sportwarren.com/status`
-- Signing key and verification instructions: `https://miner.sportwarren.com/.well-known/fourcast-miner.json`
-- OpenAPI: `https://miner.sportwarren.com/openapi.json`
-- Repo: `https://github.com/thisyearnofear/fourcast`
-- Miner README: `telegraph-miner/README.md`
-- Settlement classifier tests: `telegraph-miner/test/marketResolution.test.js`
-- HTTP/signing/fallback tests: `telegraph-miner/test/season2.test.js`
-- Registration tx: [`0xcd4a558e…1fdd`](https://sepolia.basescan.org/tx/0xcd4a558e8cfa28bc1e25c210a63e17cdac53347ac0ee1f6ec1891da0e5251fdd)
-- Manifest URL: `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/telegraph-miner/telegraph.yaml`
+All transactions are Ethereum Sepolia testnet transactions from `0x55A5705453Ee82c742274154136Fce8149597058`:
+
+1. test-USDC mint: [`0xab632cf1c8d6714c421e11086791846b689c6156ca9449be14ed2f65cd2d9a12`](https://sepolia.etherscan.io/tx/0xab632cf1c8d6714c421e11086791846b689c6156ca9449be14ed2f65cd2d9a12)
+2. diamond bond approval: [`0xec5071b03e8195c4ad107e05bcdd26cd50a10a5b35cb067c0f64bd6673089697`](https://sepolia.etherscan.io/tx/0xec5071b03e8195c4ad107e05bcdd26cd50a10a5b35cb067c0f64bd6673089697)
+3. miner registration: [`0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`](https://sepolia.etherscan.io/tx/0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955), block `12252609`, status success, emitting `MinerRegistered` for registration id **6309**
+
+The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph's live Season II node watches the Ethereum Sepolia diamond, not the retired Base Sepolia deployment.
 
 ## Costs and limitations
 
 - The miner itself is free to query directly for review.
-- Telegraph network usage is on **Base Sepolia testnet**; no production payment claim is made.
+- Telegraph network usage is on **Ethereum Sepolia testnet**; no production payment claim is made.
 - Polymarket and Kalshi settlement reads are venue evidence, not independently anchored Merkle proofs, so `verified` remains `false`.
 - Kalshi has no public text search in this integration; unnamed Kalshi questions return `kalshi_needs_ticker` rather than guessing.
 - TxLINE sports answers can carry `verified: true` only when TxLINE publishes a real Merkle proof. The current free tier does not publish those proofs through the documented proof endpoint, so sports fallback answers are normally signed but unverified.
-- As of 2026-12-01 00:49 UTC the miner is live and directly queryable, but the slug is still absent from the Telegraph node catalogue (2,231 rows). Contract registration 4878 is on-chain and the manifest hash matches the served YAML; one fresh registration update is the documented reindex nudge and requires the registering wallet holder's signature.
+- The canonical `/event-outcome` endpoint is intentionally narrow: it reports prediction-market settlement evidence. It does not claim to resolve all real-world events.
+- As of 2026-12-01 21:07 UTC, registration 6309 is confirmed on-chain but the live node indexer has not yet exposed the slug in `/api/miners`; indexing normally trails the chain by roughly 10–15 minutes. Catalogue visibility and validation state must be checked again before final submission.
 
 ## 60-second demo script
 
-1. **Ask** — run the settled-market curl above. Point at `resolved`, `winner`, the market URL, UMA status, and rules excerpt.
-2. **Verify** — run `npm run verify -- --condition …`. Point at `PASS attestation` and `PASS consistency`.
-3. **Fail safely** — run the zero condition-id curl. Point at signed `answer:null`, `metadata.error:"absent"`.
-4. **Close** — “This is not a score feed and not an UMA proposer. It is a settlement reader: a contract can branch on the status without trusting a scraped narrative.”
-
-## Public-update drafts
-
-These are drafts only; they count for the hackathon's organic-growth criterion only if actually posted on separate dates with the required disclosure.
-
-### Draft 1 — product
-
-> Building Fourcast's settlement reader for Telegraph Season II (prize competition disclosure): given a named Polymarket or Kalshi market, it returns `open`, `pending_resolution`, `resolved`, or `void` — never a guessed winner. A conditional escrow needs the venue's settlement record, not a sports score. Live test endpoint and replayable curl: <link>
-
-### Draft 2 — verification
-
-> Technical update for Telegraph Season II (prize competition disclosure): every Fourcast miner answer is Ed25519-signed, and the verifier now checks that the displayed settle fields are exactly the signed fields. Platform settlement evidence stays `verified:false` — a signature proves who said it, not that the venue record is a Merkle proof.
-
-### Draft 3 — failure behavior
-
-> Telegraph Season II update (prize competition disclosure): the safest answer is often a signed absence. If a named market is missing or ambiguous, Fourcast returns `answer:null` plus a structured error instead of picking a winner. Conditional settlement should fail closed.
+1. **Ask** — run the canonical Ethereum-settlement curl. Point at `outcome`, `resolved_yes`, `winner`, the Polymarket source URL, and `verified:false`.
+2. **Fail safely** — run the unsupported-event curl. Point at `unresolved` and the absence of `resolved_yes`.
+3. **Verify** — run the legacy signed-envelope verifier. Point at `PASS attestation` and `PASS consistency`.
+4. **Close** — “This is not a score feed and not an UMA proposer. It is a settlement reader: a contract can branch on the status without trusting a scraped narrative, and missing evidence fails closed.”
 
 ## Submission readiness checklist
 
 - [x] Live public endpoint answers a settled Polymarket market.
-- [x] Signed absence path tested live.
+- [x] Canonical V2 endpoint exposes `event`, `outcome`, `resolved`, `resolved_yes`, `winner`, `resolved_at`, `sources`, and `summary`.
+- [x] Strict candidate matching prevents wrong date/threshold substitution.
+- [x] Signed absence path tested live through the legacy envelope.
 - [x] Attestation verifies against the published key.
 - [x] Signed-field consistency verifier passes live.
-- [x] Unit tests pass locally (`91/91` on 2026-11-30).
-- [x] Registration update transaction exists on Base Sepolia.
-- [x] Manifest hash matches the raw YAML on `main`.
+- [x] Unit tests pass locally (`94/94` on 2026-12-01).
+- [x] Season II registration transaction exists on Ethereum Sepolia.
+- [x] Manifest hash matches the served V2 YAML byte-for-byte.
 - [ ] Catalogue entry visible to Telegraph mission apps.
+- [ ] Node validation state inspected and any rejection reason fixed.
+- [ ] One machine-to-machine Telegraph purchase/request documented.
 - [ ] One independent Season II app buy/request documented.
 - [ ] Required public technical updates posted on separate dates.
 - [ ] Final 2–5 minute video recorded and linked.

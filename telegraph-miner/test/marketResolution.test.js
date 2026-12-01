@@ -108,6 +108,9 @@ describe('resolveFromMarkets', () => {
       assert.equal(out.answer.resolved, true);
       assert.equal(out.answer.winner, 'Yes');
       assert.equal(out.answer.result, 'yes');
+      assert.equal(out.answer.outcome, 'yes');
+      assert.equal(out.answer.resolved_yes, true);
+      assert.equal(out.answer.event, FED_RESOLVED.question);
       assert.equal(out.answer.source, 'polymarket');
       assert.equal(out.answer.verified, false);
       assert.equal(out.answer.proof, null);
@@ -310,6 +313,18 @@ describe('resolveFromMarkets', () => {
       assert.equal(out.answer, null);
       assert.equal(out.metadata.error, 'absent');
       assert.match(out.metadata.message, /none matched/);
+    } finally { unstub(); }
+  });
+
+  it('does not substitute a different month or year of the same market family', async () => {
+    stubFetch([['gamma-api.polymarket.com/public-search', {
+      events: [{ id: 'e3', slug: 'fed-2023', title: 'Fed 2023', markets: [{ ...FED_RESOLVED, slug: 'fed-2023', question: 'Will the Fed cut rates in 2023?' }] }],
+      pagination: {},
+    }]]);
+    try {
+      const out = await resolveFromMarkets({ question: 'Will the Fed cut rates in October 2026?' });
+      assert.equal(out.answer, null);
+      assert.equal(out.metadata.error, 'absent');
     } finally { unstub(); }
   });
 
