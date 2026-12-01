@@ -1,0 +1,15 @@
+Fourcast's Telegraph miner is a settlement reader for machine contracts. It answers the question an escrow actually needs answered: has this named event resolved, and which side did the evidence record as final?
+
+A sports score is the wrong release condition for a prediction-market escrow. This miner reads the venue's own settlement object first. It reports resolved, open, pending resolution, void, or absent. Missing evidence never becomes a confident no.
+
+Here is a live canonical Season Two request. The question asks whether Ethereum was above two thousand two hundred seventy five dollars on April twenty first at three PM Eastern. The miner finds the exact Polymarket market, checks the date and numeric threshold, and returns outcome yes, resolved true, with the venue URL. Verified remains false because this is venue evidence, not a Merkle proof.
+
+The failure behavior matters as much as the answer. An impossible or unsupported event returns unresolved. There is no resolved yes field, no invented winner, and no substituted nearby market. A contract can safely hold funds on that response.
+
+The intent is broader than crypto markets. When no prediction market exists, a narrow public-record fallback can answer only explicit winner and loser outcomes. Here the miner resolves Carlos Alcaraz's twenty twenty four Wimbledon title from a source-linked public record, while wrong participant mappings fail closed.
+
+Every legacy query response is also signed. The verifier checks the Ed25519 attestation against the miner's published key and checks that the displayed settle fields are the signed fields. For this Polymarket read, proof is correctly marked not applicable rather than exaggerated.
+
+Season Two registration is on Ethereum Sepolia as registration sixty three zero nine. The registration transaction, manifest URL, and manifest hash are public. At the time of recording, node validation is still queued, so catalogue visibility is disclosed honestly rather than claimed.
+
+To reproduce it, clone the public Fourcast repository, open the Telegraph miner README, run the canonical curl, then run the verifier. The miner is live at miner dot sportwarren dot com. It is a settlement reader: strict enough for a contract to branch on, and honest when the evidence is absent.

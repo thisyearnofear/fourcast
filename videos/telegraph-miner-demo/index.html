@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@font-face { font-family:"SyneB"; src:url("assets/Syne-Bold.ttf") format("truetype"); font-weight:700; }
+@font-face { font-family:"DMSans"; src:url("assets/DMSans-Regular.ttf") format("truetype"); font-weight:400; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#06090d;color:#e8eef5;font-family:DMSans,Inter,sans-serif}
+body{background:radial-gradient(circle at 20% 12%,#102332 0,#06090d 42%,#030507 100%)}
+.clip{position:absolute;inset:0;padding:86px 108px;display:flex;flex-direction:column;justify-content:center}
+.syne{font-family:SyneB,Inter,sans-serif;font-weight:700}
+.eyebrow{font-size:22px;letter-spacing:.28em;text-transform:uppercase;color:#00e59b;margin-bottom:28px}
+h1{font-family:SyneB,Inter,sans-serif;font-size:88px;line-height:.98;letter-spacing:-.035em;max-width:1450px}
+h2{font-family:SyneB,Inter,sans-serif;font-size:65px;line-height:1.04;letter-spacing:-.025em;max-width:1420px}
+.sub{font-size:34px;line-height:1.38;color:#a9b7c7;margin-top:34px;max-width:1380px}
+.accent{color:#00e59b} .blue{color:#79b8ff} .dim{color:#6f7f8f} .warn{color:#ffbf66}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:44px;align-items:start}
+.card{background:rgba(10,16,22,.9);border:1px solid #22303c;border-radius:24px;padding:34px;box-shadow:0 28px 90px rgba(0,0,0,.38)}
+.card.good{border-color:rgba(0,229,155,.55);box-shadow:0 0 70px rgba(0,229,155,.08),0 28px 90px rgba(0,0,0,.42)}
+.card.bad{border-color:rgba(255,105,105,.48)}
+pre{font-family:"JetBrains Mono",monospace;font-size:22px;line-height:1.48;color:#c7d3df;white-space:pre-wrap;word-break:break-word}
+.cmd{font-family:"JetBrains Mono",monospace;font-size:22px;color:#79b8ff;margin-bottom:20px}
+.chips{display:flex;gap:16px;flex-wrap:wrap;margin-top:38px}
+.chip{font-family:"JetBrains Mono",monospace;font-size:22px;color:#c7d3df;background:#0e151c;border:1px solid #243241;border-radius:999px;padding:13px 22px}
+.chip.hot{color:#071009;background:#00e59b;border-color:#00e59b;font-weight:700}
+.rule{font-family:"JetBrains Mono",monospace;font-size:30px;line-height:1.75;background:#081016;border-left:8px solid #00e59b;padding:30px 36px;margin-top:38px;color:#d7e2ec}
+.small{font-size:23px;line-height:1.45;color:#91a1b2;margin-top:28px;max-width:1420px}
+.footer{position:absolute;left:108px;right:108px;bottom:54px;display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:19px;color:#7e8fa1}
+.num{color:#00e59b}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 56%,rgba(0,0,0,.5) 100%)}
+.scan{position:absolute;inset:0;opacity:.035;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#000 3px 4px)}
+.rise{will-change:transform,opacity}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="154" data-width="1920" data-height="1080">
+<audio id="vo" src="assets/narration.mp3" data-start="0.4" data-duration="151.37" data-track-index="30" data-volume="1"></audio>
+
+<section class="clip" id="s1" data-start="0" data-duration="14" data-track-index="1">
+  <div class="eyebrow rise">Telegraph Season II · Providers</div>
+  <h1 class="rise">Fourcast is a <span class="accent">settlement reader</span> for machine contracts.</h1>
+  <div class="sub rise">It answers the only question an escrow should ask:<br/><b>has this event resolved — and which side did the evidence record as final?</b></div>
+  <div class="chips rise"><span class="chip hot">EVENT_OUTCOME_RESOLUTION_GENERAL</span><span class="chip">Ethereum Sepolia</span><span class="chip">registration 6309</span></div>
+  <div class="footer"><span>fourcast-sports-intelligence</span><span>miner.sportwarren.com</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+
+<section class="clip" id="s2" data-start="14" data-duration="16" data-track-index="2">
+  <div class="eyebrow rise">The release problem</div>
+  <h2 class="rise">A sports score is not a prediction-market settlement.</h2>
+  <div class="grid rise">
+    <div class="card good"><h3 class="syne" style="font-size:34px;margin-bottom:22px">Contract-switchable states</h3><pre>resolved             release to winner
+open                 hold
+pending_resolution   hold + poll later
+void                 follow escrow split terms
+absent               no reliable read</pre></div>
+    <div class="card bad"><h3 class="syne" style="font-size:34px;margin-bottom:22px">Never inferred</h3><pre>no narrative scraping
+no UMA voting claim
+no nearby-market substitution
+no fabricated NO from missing evidence</pre></div>
+  </div>
+  <div class="footer"><span>01 / 07</span><span>evidence first · inference never</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+
+<section class="clip" id="s3" data-start="30" data-duration="28" data-track-index="3">
+  <div class="eyebrow rise">Live canonical request · Polymarket settlement</div>
+  <h2 class="rise">Exact market. Exact date. Exact threshold.</h2>
+  <div class="card good rise" style="margin-top:36px"><div class="cmd">GET /event-outcome?event=Was%20Ethereum%20above%202%2C275…</div><pre>{
+  &quot;event&quot;: &quot;Was Ethereum above 2,275 on April 21, 2026 at 3PM ET?&quot;,
+  &quot;outcome&quot;: &quot;yes&quot;,
+  &quot;resolved&quot;: true,
+  &quot;resolved_yes&quot;: true,
+  &quot;winner&quot;: &quot;Yes&quot;,
+  &quot;resolved_at&quot;: &quot;2026-04-21T19:00:00Z&quot;,
+  &quot;sources&quot;: [
+    &quot;https://polymarket.com/event/ethereum-above-2275-on-april-21-2026-3pm-et&quot;
+  ],
+  &quot;summary&quot;: &quot;\&quot;Ethereum above 2,275 on April 21, 3PM ET?\&quot; resolved Yes on Polymarket.&quot;,
+  &quot;settlement_status&quot;: &quot;resolved&quot;,
+  &quot;verified&quot;: false
+}</pre></div>
+  <div class="footer"><span>02 / 07</span><span>venue evidence · verified:false</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+
+<section class="clip" id="s4" data-start="58" data-duration="16.5" data-track-index="4">
+  <div class="eyebrow rise">Failure behavior</div>
+  <h2 class="rise">Unsupported evidence fails closed.</h2>
+  <div class="card bad rise" style="margin-top:36px"><div class="cmd">GET /event-outcome?event=Will%20the%20moon%20turn%20into%20cheese…</div><pre>{
+  &quot;event&quot;: &quot;Will the moon turn into cheese in 2028?&quot;,
+  &quot;outcome&quot;: &quot;unresolved&quot;,
+  &quot;resolved&quot;: false,
+  &quot;winner&quot;: null,
+  &quot;resolved_at&quot;: null,
+  &quot;sources&quot;: [],
+  &quot;summary&quot;: &quot;No explicit public-record outcome evidence matched \&quot;Will the moon turn into cheese in 2028?\&quot;.&quot;,
+  &quot;settlement_status&quot;: &quot;absent&quot;,
+  &quot;verified&quot;: false
+}</pre></div>
+  <div class="rule rise">release only when outcome is yes/no<br/>AND resolved == true<br/>AND settlement_status == "resolved"</div>
+  <div class="footer"><span>03 / 07</span><span>absence is not evidence for NO</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+
+<section class="clip" id="s5" data-start="74.5" data-duration="19.5" data-track-index="5">
+  <div class="eyebrow rise">Broader public events</div>
+  <h2 class="rise">When no market exists, only explicit winner evidence can resolve.</h2>
+  <div class="card good rise" style="margin-top:36px"><div class="cmd">GET /event-outcome?event=Did%20Carlos%20Alcaraz%20win%20Wimbledon…</div><pre>{
+  &quot;event&quot;: &quot;Did Carlos Alcaraz win the 2024 Wimbledon men singles title?&quot;,
+  &quot;outcome&quot;: &quot;yes&quot;,
+  &quot;resolved&quot;: true,
+  &quot;resolved_yes&quot;: true,
+  &quot;winner&quot;: &quot;Defending champion Carlos Alcaraz&quot;,
+  &quot;resolved_at&quot;: null,
+  &quot;sources&quot;: [
+    &quot;https://en.wikipedia.org/wiki/2024_Wimbledon_Championships_%E2%80%93_Men&#x27;s_singles&quot;
+  ],
+  &quot;summary&quot;: &quot;Defending champion Carlos Alcaraz defeated Novak Djokovic in a rematch of the previous year&#x27;s final, 6\u20132, 6\u20132, 7\u20136(7\u20134) to win the gentlemen&#x27;s singles tennis title at the 2024 Wimbledon Championships. Source: English Wikipedia article \&quot;2024 Wimbledon Championships \u2013 Men&#x27;s singles\&quot;.&quot;,
+  &quot;settlement_status&quot;: &quot;resolved&quot;,
+  &quot;verified&quot;: false
+}</pre></div>
+  <div class="footer"><span>04 / 07</span><span>source-linked public record · still verified:false</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+
+<section class="clip" id="s6" data-start="94" data-duration="18" data-track-index="6">
+  <div class="eyebrow rise">Signed response verification</div>
+  <h2 class="rise">The miner signs what it said — without pretending venue evidence is a Merkle proof.</h2>
+  <div class="card rise" style="margin-top:36px"><div class="cmd">npm run verify -- --condition 0x9634720e…</div><pre>
+&gt; fourcast-telegraph-miner@1.1.0 verify
+&gt; node scripts/verify.mjs --condition 0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120
+
+miner   https://miner.sportwarren.com
+answer  &quot;Ethereum above 2,275 on April 21, 3PM ET?&quot; resolved Yes on Polymarket.  [EVENT_OUTCOME_RESOLUTION_GENERAL · source polymarket]
+  [PASS] attestation  Ed25519 signature verifies under szo7NI2P1gmMW9iY…
+  [PASS] consistency  displayed values are the signed values
+  [ -- ] proof        source &quot;polymarket&quot; carries no proof — signed, not independently verifiable
+
+result: every applicable check passed</pre></div>
+  <div class="footer"><span>05 / 07</span><span>Ed25519 attestation + signed-field consistency</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+
+<section class="clip" id="s7" data-start="112" data-duration="18" data-track-index="7">
+  <div class="eyebrow rise">Season II network evidence</div>
+  <h2 class="rise">Registered on Ethereum Sepolia. Validation status disclosed honestly.</h2>
+  <div class="grid rise">
+    <div class="card good"><h3 class="syne" style="font-size:32px;margin-bottom:22px">On-chain</h3><pre>registration id      6309
+chain id             11155111
+tx                   0x06bd4189…c92955
+manifest sha256      0xaac0cd44…651b49</pre></div>
+    <div class="card"><h3 class="syne" style="font-size:32px;margin-bottom:22px">At recording time</h3><pre>activation_status    pending
+validation           queued
+routable             false
+catalogue claim      not made yet</pre></div>
+  </div>
+  <div class="small rise">That distinction matters: testnet registration is real, but catalogue visibility is not claimed until the node validates and activates the miner.</div>
+  <div class="footer"><span>06 / 07</span><span>accurate claims over aspirational claims</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+
+<section class="clip" id="s8" data-start="130" data-duration="24" data-track-index="8">
+  <div class="eyebrow rise">Reproduce it</div>
+  <h2 class="rise">Clone. Curl. Verify.</h2>
+  <div class="card good rise" style="margin-top:38px"><pre>git clone https://github.com/thisyearnofear/fourcast.git
+cd fourcast/telegraph-miner
+npm ci
+
+curl 'https://miner.sportwarren.com/event-outcome?event=…'
+npm run verify -- --condition 0x9634720e…</pre></div>
+  <div class="sub rise"><b class="accent">Strict enough for a contract to branch on.</b><br/>Honest when the evidence is absent.</div>
+  <div class="footer"><span>07 / 07</span><span>miner.sportwarren.com · github.com/thisyearnofear/fourcast</span></div><div class="vignette"></div><div class="scan"></div>
+</section>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const starts = { s1:0, s2:14, s3:30, s4:58, s5:74.5, s6:94, s7:112, s8:130 };
+for (const [id,start] of Object.entries(starts)) {
+  tl.fromTo(`#${id} .rise`, {opacity:0,y:26}, {opacity:1,y:0,duration:.7,stagger:.09,ease:'power2.out'}, start+.25);
+}
+window.__timelines.main = tl;
+</script>
+</body>
+</html>

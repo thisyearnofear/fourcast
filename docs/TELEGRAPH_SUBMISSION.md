@@ -186,6 +186,85 @@ The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph
 3. **Verify** — run the legacy signed-envelope verifier. Point at `PASS attestation` and `PASS consistency`.
 4. **Close** — “This is not a score feed and not an UMA proposer. It is a settlement reader: a contract can branch on the status without trusting a scraped narrative, and missing evidence fails closed.”
 
+
+## Final submission-form copy
+
+Use this as the concise form answer set; keep the honest caveats rather than deleting them.
+
+### Project details
+
+- **Track:** Miners / Providers
+- **Project:** `fourcast-sports-intelligence`
+- **Intent:** `EVENT_OUTCOME_RESOLUTION_GENERAL`
+- **Working/reviewer link:** `https://miner.sportwarren.com`
+- **Canonical endpoint:** `https://miner.sportwarren.com/event-outcome?event=Was%20Ethereum%20above%202%2C275%20on%20April%2021%2C%202026%20at%203PM%20ET%3F`
+- **Repository:** `https://github.com/thisyearnofear/fourcast`
+- **GitHub username that starred the bounties repository:** `sneldao` (star applied through the authenticated GitHub account on 2026-12-01)
+- **Network:** Ethereum Sepolia testnet, chain id `11155111`; no production payment claim
+- **Registration:** contract registration `6309`, tx `0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`
+
+### Short public summary
+
+Fourcast's Telegraph miner is a settlement/outcome reader for machine contracts. For named Polymarket and Kalshi markets it reads the venue's own terminal state and returns a contract-switchable status: `resolved`, `open`, `pending_resolution`, `void`, or absent. When no market exists, a narrow public-record fallback can resolve only explicit winner/loser public events from source-linked evidence. Missing or ambiguous evidence remains `unresolved`; it never becomes a fabricated `no`. The service is live for reviewers on Ethereum Sepolia as registration 6309 and exposes exact curls, signed-response verification, and strict failure cases in the public repository.
+
+### How to run it
+
+1. Open `https://github.com/thisyearnofear/fourcast/tree/main/telegraph-miner`.
+2. Run the canonical curl in `docs/TELEGRAPH_SUBMISSION.md`; no key or payment is needed for direct review.
+3. Run the signed-envelope verifier:
+
+   ```bash
+   git clone https://github.com/thisyearnofear/fourcast.git
+   cd fourcast/telegraph-miner
+   npm ci
+   npm run verify -- --condition 0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120
+   ```
+
+4. Expected result: `PASS attestation`, `PASS consistency`, and proof marked not applicable for a Polymarket settlement read.
+5. Costs/limits: direct review is free; Telegraph traffic is Ethereum Sepolia testnet. Platform settlement reads are evidence, not Merkle proofs, so `verified:false` is intentional. Kalshi free text requires a ticker because the venue has no public text search. Validation/catalogue activation is externally controlled by the node.
+
+### Evidence links
+
+- Registration tx: `https://sepolia.etherscan.io/tx/0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`
+- Manifest: `https://miner.sportwarren.com/telegraph-v2.yaml`
+- Miner state: `https://devnode.telegraphprotocol.com/api/miners/6309`
+- Validation state: `https://devnode.telegraphprotocol.com/api/miners/6309/validation`
+- Canonical market read: the curl above
+- Public-record read: `https://miner.sportwarren.com/event-outcome?event=Did%20Carlos%20Alcaraz%20win%20the%202024%20Wimbledon%20men%20singles%20title%3F`
+- Fail-closed read: `https://miner.sportwarren.com/event-outcome?event=Will%20the%20moon%20turn%20into%20cheese%20in%202028%3F`
+- Submission packet: `https://github.com/thisyearnofear/fourcast/blob/main/docs/TELEGRAPH_SUBMISSION.md`
+- Miner README/tutorial: `https://github.com/thisyearnofear/fourcast/blob/main/telegraph-miner/README.md`
+
+### Public technical-update evidence available at submission time
+
+These are public, dated, technical artifacts rather than engagement claims:
+
+- 2026-11-13 — settlement-reader implementation: `https://github.com/thisyearnofear/fourcast/commit/6b51083`
+- 2026-11-28 — closed Polymarket market lookup fix: `https://github.com/thisyearnofear/fourcast/commit/71d3546`
+- 2026-12-01 — final registration and submission packet: `https://github.com/thisyearnofear/fourcast/commit/3c8dece`
+- 2026-12-01 — broad public-event evidence fallback: `https://github.com/thisyearnofear/fourcast/commit/5d2c350`
+
+Do **not** claim the full organic-growth rubric unless the user separately supplies external posts/tutorials or independent developer evidence. The honest position is that the tutorial, public endpoint, and dated technical artifacts exist; independent consumption and broad distribution remain unproven.
+
+### Live endpoint spot-check — 2026-12-01 22:23 UTC
+
+The deployed canonical endpoint, not just local tests, returned:
+
+- Alcaraz 2024 Wimbledon men's singles → `outcome: yes`, `resolved: true`, Wikipedia source URL, `verified:false`.
+- Kamala Harris 2024 presidential election → `outcome: no` from the matching Polymarket record, demonstrating that market evidence takes precedence.
+- Moon/cheese 2028 → `outcome: unresolved`, `resolved:false`, empty sources, `settlement_status: absent`.
+
+### Honest gaps to disclose if still true at submission time
+
+- Node validation is still queued/pending; catalogue visibility and routability are not yet claimed.
+- No independent Season II mission app consumption is claimed.
+- No machine-to-machine routed Telegraph request is claimed unless one is actually completed and documented before submission.
+- Direct endpoint access is public and free for review; no production usage or revenue is claimed.
+
+### Showcase permission draft
+
+Proposed default, subject to user confirmation in the form: Telegraph may share the repository, documentation, public endpoint examples, submission text, and demo video publicly; buyer introductions are welcome. No private keys, credentials, or sensitive operational details are included.
+
 ## Submission readiness checklist
 
 - [x] Live public endpoint answers a settled Polymarket market.
@@ -202,5 +281,5 @@ The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph
 - [ ] One machine-to-machine Telegraph purchase/request documented.
 - [ ] One independent Season II app buy/request documented.
 - [ ] Required public technical updates posted on separate dates.
-- [ ] Final 2–5 minute video recorded and linked.
-- [ ] Final submission form completed.
+- [x] Final 2–5 minute video rendered and committed: `videos/telegraph-miner-demo/telegraph-miner-demo.mp4` (2m34s).
+- [ ] Final submission form completed (requires the user's email verification/contact details).

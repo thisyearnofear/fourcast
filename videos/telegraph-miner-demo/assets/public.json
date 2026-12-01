@@ -1,0 +1,14 @@
+{
+  "event": "Did Carlos Alcaraz win the 2024 Wimbledon men singles title?",
+  "outcome": "yes",
+  "resolved": true,
+  "resolved_yes": true,
+  "winner": "Defending champion Carlos Alcaraz",
+  "resolved_at": null,
+  "sources": [
+    "https://en.wikipedia.org/wiki/2024_Wimbledon_Championships_%E2%80%93_Men's_singles"
+  ],
+  "summary": "Defending champion Carlos Alcaraz defeated Novak Djokovic in a rematch of the previous year's final, 6\u20132, 6\u20132, 7\u20136(7\u20134) to win the gentlemen's singles tennis title at the 2024 Wimbledon Championships. Source: English Wikipedia article \"2024 Wimbledon Championships \u2013 Men's singles\".",
+  "settlement_status": "resolved",
+  "verified": false
+}

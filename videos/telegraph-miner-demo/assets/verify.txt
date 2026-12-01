@@ -1,0 +1,11 @@
+
+> fourcast-telegraph-miner@1.1.0 verify
+> node scripts/verify.mjs --condition 0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120
+
+miner   https://miner.sportwarren.com
+answer  "Ethereum above 2,275 on April 21, 3PM ET?" resolved Yes on Polymarket.  [EVENT_OUTCOME_RESOLUTION_GENERAL · source polymarket]
+  [PASS] attestation  Ed25519 signature verifies under szo7NI2P1gmMW9iY…
+  [PASS] consistency  displayed values are the signed values
+  [ -- ] proof        source "polymarket" carries no proof — signed, not independently verifiable
+
+result: every applicable check passed

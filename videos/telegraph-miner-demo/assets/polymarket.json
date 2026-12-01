@@ -1,0 +1,14 @@
+{
+  "event": "Was Ethereum above 2,275 on April 21, 2026 at 3PM ET?",
+  "outcome": "yes",
+  "resolved": true,
+  "resolved_yes": true,
+  "winner": "Yes",
+  "resolved_at": "2026-04-21T19:00:00Z",
+  "sources": [
+    "https://polymarket.com/event/ethereum-above-2275-on-april-21-2026-3pm-et"
+  ],
+  "summary": "\"Ethereum above 2,275 on April 21, 3PM ET?\" resolved Yes on Polymarket.",
+  "settlement_status": "resolved",
+  "verified": false
+}
