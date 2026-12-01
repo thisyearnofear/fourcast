@@ -173,7 +173,7 @@ function outcomeFromExtract(extract) {
   }
 
   for (const sentence of clauses) {
-    const match = sentence.match(/^(.{2,180}?)\s+(?:won|claimed|secured|retained|captured)\s+(.{2,180}?)(?:[.!?]|$)/i);
+    const match = sentence.match(/^(.{2,120}?)\s+(?:won|claimed|secured|retained|captured)\b/i);
     if (match) {
       const winner = cleanEntity(match[1]);
       let loser = null;

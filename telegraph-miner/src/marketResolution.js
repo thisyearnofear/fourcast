@@ -174,6 +174,8 @@ function actionCompatible(asked, title) {
   const candidateVictory = /\b(win|won|winner|beat|defeat|champion|title)\b/.test(c);
   // A tournament-progression market is not the proposition "X won the final".
   // Shared sport/team/year vocabulary otherwise makes these dangerous near-matches.
+  const awardTerms = /\b(best director|dga awards?|award|awards|mvp|most watched|ratings|viewership)\b/;
+  if (awardTerms.test(c) && !awardTerms.test(a)) return false;
   if (askedVictory && !candidateVictory) return false;
   if ((askedFinal || /\b(win|won|winner|beat|defeat|champion)\b/.test(a)) && candidateProgression && !/\b(win|won|winner|beat|defeat|champion)\b/.test(c)) return false;
   if (askedFinal && !candidateFinal) return false;
