@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fourcast:schemas:evidence-candidate:v1",
+  "title": "Fourcast evidence candidate v1",
+  "description": "Portable source-backed evidence candidate. This schema describes review evidence only; it does not authorize or perform submission to any market operator.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "marketAddress",
+    "marketQuestion",
+    "scout",
+    "note",
+    "links",
+    "claimDate",
+    "confidence",
+    "sourceClass",
+    "exactExtraction",
+    "evidenceNature",
+    "candidateKey"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "marketAddress": {
+      "type": "string",
+      "minLength": 1
+    },
+    "marketQuestion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "marketCategory": {
+      "type": "string"
+    },
+    "scout": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 8000,
+      "pattern": "^As of [0-9]{4}-[0-9]{2}-[0-9]{2}:"
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "One or two citation links. With the required note this stays within Delphi's three-item submission cap."
+    },
+    "claimDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "quote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "LOW",
+        "LOW_MEDIUM",
+        "MEDIUM",
+        "HIGH"
+      ]
+    },
+    "sourceClass": {
+      "type": "string",
+      "enum": [
+        "official_api",
+        "official_page",
+        "official_feed",
+        "web"
+      ]
+    },
+    "exactExtraction": {
+      "type": "boolean"
+    },
+    "evidenceNature": {
+      "type": "string",
+      "enum": [
+        "observation",
+        "current_state",
+        "forecast",
+        "web_mention"
+      ]
+    },
+    "rationale": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidateKey": {
+      "type": "string",
+      "minLength": 8
+    },
+    "extractedFacts": {
+      "type": "object"
+    },
+    "requiresHumanReview": {
+      "type": "boolean"
+    },
+    "audit": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "review",
+            "fail"
+          ]
+        },
+        "failedChecks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "disposition": {
+      "type": "string",
+      "enum": [
+        "ready_for_manual_approval",
+        "needs_research_review",
+        "rejected_by_audit"
+      ]
+    }
+  }
+}

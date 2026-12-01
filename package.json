@@ -30,6 +30,11 @@
     "delphi:aggro:live": "node --env-file=.env.local scripts/delphi-agent-worker.mjs --once --aggro --live",
     "delphi:sweep": "node --env-file=.env.local scripts/delphi-sweep.mjs",
     "delphi:sweep:run": "node --env-file=.env.local scripts/delphi-sweep.mjs --sweep",
+    "delphi:evidence": "node scripts/delphi-evidence-miner.mjs",
+    "delphi:evidence:no-web": "node scripts/delphi-evidence-miner.mjs --no-web",
+    "delphi:evidence:review": "node scripts/delphi-evidence-review.mjs",
+    "delphi:evidence:submit": "node --env-file-if-exists=.env.local scripts/delphi-evidence-submit.mjs",
+    "delphi:evidence:sync": "node --env-file-if-exists=.env.local scripts/delphi-evidence-sync.mjs",
     "backfill:calibration": "node --env-file=.env.local scripts/backfill-calibration.mjs",
     "backfill:calibration:dry": "node --env-file=.env.local scripts/backfill-calibration.mjs --dry-run",
     "backfill:log-loss": "node --env-file=.env.local scripts/backfill-log-loss.mjs",
@@ -48,14 +53,15 @@
     "check:runtimes": "node scripts/check-runtimes.js",
     "check:bundles": "node scripts/check-bundle-size.js",
     "forecast:run": "node scripts/forecast-and-resolve.mjs --forecast",
-    "forecast:resolve": "node scripts/forecast-and-resolve.mjs --resolve"
+    "forecast:resolve": "node scripts/forecast-and-resolve.mjs --resolve",
+    "delphi:evidence:watch": "node scripts/delphi-evidence-watch.mjs"
   },
   "dependencies": {
     "@canton-network/dapp-sdk": "^1.4.0",
     "@canton-network/wallet-sdk": "^1.4.0",
     "@console-wallet/dapp-sdk": "^2.2.5",
     "@coral-xyz/anchor": "^0.31.1",
-    "@gensyn-ai/gensyn-delphi-sdk": "^2.1.0",
+    "@gensyn-ai/gensyn-delphi-sdk": "2.5.0",
     "@libsql/client": "^0.15.15",
     "@mysten-incubation/memwal": "^0.1.9",
     "@mysten/seal": "^1.5.1",
@@ -83,6 +89,8 @@
     "near-api-js": "^7.4.0",
     "next": "^16.4.3",
     "openai": "^6.9.0",
+    "pdf-parse": "2.4.5",
+    "pdfjs-dist": "5.4.296",
     "postprocessing": "^6.37.7",
     "puppeteer-core": "^24.43.1",
     "react": "^19",
@@ -92,8 +100,8 @@
     "spectrum-ts": "^1.9.1",
     "three": "^0.179.1",
     "viem": "^2.41.2",
-    "web-push": "^3.6.7",
     "wagmi": "^2.19.4",
+    "web-push": "^3.6.7",
     "zustand": "5.0.9"
   },
   "devDependencies": {
