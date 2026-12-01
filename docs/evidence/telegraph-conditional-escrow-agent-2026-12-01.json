@@ -1,0 +1,69 @@
+{
+  "schema": "fourcast-conditional-escrow-decision/v1",
+  "generated_at": "2026-12-01T23:14:51.944Z",
+  "network": "ethereum-sepolia-testnet",
+  "engine_miner_id": "1",
+  "registration_id": "6309",
+  "agent_wallet": "0x8a1b6F62769318c4303a10B195C6f7073DEe4d2e",
+  "event": "Did Manchester City win the 2023 UEFA Champions League final?",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/1",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did Manchester City win the 2023 UEFA Champions League final?"
+      }
+    },
+    "amount_uusdc": "10000",
+    "nonce": "fourcast-conditional-beb62221-c525-4f48-a183-3d46aa6c8db3"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 1534,
+    "miner_id": "1",
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0xdb74b878afc352b1eddcbefe1ee02c549799e8f5f746c585843237cb42882a2c",
+    "timestamp": "2026-12-01T23:14:51.779904607Z",
+    "payment_receipt": {
+      "receipt_hash": "0xcdbd9ae5812a76d36f00a4d936a3c0e91061f2dfd90b510f5a4a8bb847037865",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 97,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1796166891
+    }
+  },
+  "result": {
+    "as_of": "2026-12-01T23:14:51.704Z",
+    "event": "Did Manchester City win the 2023 UEFA Champions League final?",
+    "market": null,
+    "outcome": "yes",
+    "proof": null,
+    "resolved": true,
+    "resolved_at": null,
+    "resolved_yes": true,
+    "settlement_status": "resolved",
+    "sources": [
+      "https://en.wikipedia.org/wiki/2023_UEFA_Champions_League_final"
+    ],
+    "summary": "It was played at the Atatürk Olympic Stadium in Istanbul, Turkey, on 10 June 2023, between English club Manchester City and Italian club Inter Milan, with Manchester City winning 1–0 via a second-half goal by Rodri, who was named man of the match by UEFA. Source: English Wikipedia article \"2023 UEFA Champions League final\".",
+    "verified": false,
+    "winner": "Manchester City"
+  },
+  "decision": {
+    "action": "release_to_beneficiary",
+    "reason": "affirmative release condition resolved true",
+    "beneficiary": "0x55A5705453Ee82c742274154136Fce8149597058"
+  },
+  "limitations": [
+    "Ethereum Sepolia testnet evidence only; no production funds are released.",
+    "This CLI is the executable decision agent. A real escrow contract would consume the same outcome/receipt decision boundary.",
+    "Public-record and venue evidence are evidentiary inputs, not cryptographic Merkle proofs."
+  ]
+}

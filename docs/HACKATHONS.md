@@ -135,7 +135,7 @@ relying on them.
   repositioning recorded below. Not entering more than one track.
 
 ### Telegraph Protocol Hackathon Season II (H2) — 🟢 validated, development deadline extended to 2026-12-03 23:59 UTC
-Season I closed without a Fourcast placement. Season II registration 6309 is now validated, active, routable, catalogue-visible, and has one paid machine-to-machine Engine receipt. The organizer announced a 48-hour development extension on 2026-12-01: the absolute final development deadline is now **2026-12-03 23:59 UTC**. The final submission form was not yet released when this status was updated.
+Season I closed without a Fourcast placement. Season II registration 6309 is now validated, active, routable, catalogue-visible, and has both an operator-signed paid Engine receipt and an autonomous conditional-escrow integration purchase. The organizer announced a 48-hour development extension on 2026-12-01: the absolute final development deadline is now **2026-12-03 23:59 UTC**. The final submission form was not yet released when this status was updated.
 
 #### Official rules (read 2026-10-23, re-read 2026-11-12 from [hackathon.telegraphprotocol.com/rules](https://hackathon.telegraphprotocol.com/rules))
 - **Window:** Nov 1 – **Dec 1, 2026 23:59 UTC** (one deadline for all three
@@ -199,9 +199,11 @@ Season I closed without a Fourcast placement. Season II registration 6309 is now
   now carries the reviewer path, exact curls, verifier instructions, validation
   state, paid Engine receipt, evidence links, limits, demo script, public-update
   drafts, and the remaining checklist. As of 2026-12-01 23:05 UTC the miner is
-  active/routable, validation passed `3/5`, one escrow-paid Engine request is
-  documented, and independent third-party app consumption is the main evidence
-  gap. See `docs/evidence/telegraph-machine-request-2026-12-01.json`.
+  active/routable, validation passed `3/5`, one operator-signed escrow-paid Engine
+  request and one autonomous conditional-escrow integration purchase are
+  documented. Independent third-party app consumption remains the main evidence
+  gap. See `docs/evidence/telegraph-machine-request-2026-12-01.json` and
+  `docs/evidence/telegraph-conditional-escrow-agent-2026-12-01.json`.
 
 #### What the rules mean for us (proposal, pending the user's track decision)
 - **Sports is not one of the 15 missions** (Exchange, Stablecoin, Institutional

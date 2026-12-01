@@ -189,6 +189,36 @@ A paid Engine request was completed through the live network at `2026-12-01T23:0
 - Ledger immediately after the request: deposited `100000`, available `90000`, unbilled/charged-this-block `10000` uUSDC
 - Redacted machine-readable evidence artifact: `docs/evidence/telegraph-machine-request-2026-12-01.json`
 
+### Autonomous conditional-escrow integration evidence
+
+A second paid request at `2026-12-01T23:14:51Z` was made by the executable conditional-escrow decision agent in `scripts/telegraph-conditional-escrow-agent.mjs`, using its own hot Ethereum Sepolia agent wallet rather than an interactive wallet signature. This is the stronger machine-to-machine evidence path for Mission 14-style conditional settlement:
+
+- agent wallet: `0x8a1b6F62769318c4303a10B195C6f7073DEe4d2e`
+- agent escrow funding tx: [`0x18d7979ec0e516e70e31856f353d8b127638d9aad4c6a31c80c5029a175dcc7e`](https://sepolia.etherscan.io/tx/0x18d7979ec0e516e70e31856f353d8b127638d9aad4c6a31c80c5029a175dcc7e), `depositUSDCFor(agent, 200000)` = 0.20 test USDC
+- request: `GET /event-outcome` with `event = "Did Manchester City win the 2023 UEFA Champions League final?"`
+- result: HTTP `200`, `outcome: yes`, `resolved: true`, `winner: Manchester City`
+- decision: `release_to_beneficiary` because the affirmative release condition resolved true
+- cost: `0.01` test USDC; duration `1534 ms`
+- signal hash: `0xdb74b878afc352b1eddcbefe1ee02c549799e8f5f746c585843237cb42882a2c`
+- receipt hash: `0xcdbd9ae5812a76d36f00a4d936a3c0e91061f2dfd90b510f5a4a8bb847037865`
+- receipt fields: rail `escrow`, payer `0x8a1b6f62769318c4303a10b195c6f7073dee4d2e`, miner `6309`, intent `EVENT_OUTCOME_RESOLUTION_GENERAL`, amount `10000` uUSDC, epoch `97`
+- machine-readable evidence artifact: `docs/evidence/telegraph-conditional-escrow-agent-2026-12-01.json`
+
+This is an executable integration and an autonomous purchase, but it is **not** independent third-party adoption: the same team controls the consumer and provider. It demonstrates the Mission 14 decision boundary only; no production escrow funds are released.
+
+Reviewer reproduction shape:
+
+```bash
+node scripts/telegraph-conditional-escrow-agent.mjs \
+  --key-file <local-testnet-key-file> \
+  --event 'Did Manchester City win the 2023 UEFA Champions League final?' \
+  --beneficiary <beneficiary-address> \
+  --refund-to <refund-address> \
+  --out /tmp/conditional-escrow-evidence.json
+```
+
+The key file is operator-local testnet signing material and is intentionally not committed. The agent first accepts the Engine's HTTP 402 escrow challenge, signs the exact authorization locally, retries with `X-PAYMENT`, then emits `hold`, `release_to_beneficiary`, or `refund` only from the paid outcome. It never fabricates a release for `unresolved` outcomes.
+
 Epoch `97` had not yet been anchored when first queried, so `GET /v1/blocks/97/deliveries/<receipt_hash>` initially returned `no block recorded for this epoch`. That endpoint should be checked later for final ledger inclusion; the receipt above is the immediate signed payment evidence.
 
 ## Validation and catalogue status
@@ -255,7 +285,7 @@ Fourcast's Telegraph miner is a settlement/outcome reader for machine contracts.
    ```
 
 4. Expected result: `PASS attestation`, `PASS consistency`, and proof marked not applicable for a Polymarket settlement read.
-5. Costs/limits: direct review is free; Telegraph traffic is Ethereum Sepolia testnet. Platform settlement reads are evidence, not Merkle proofs, so `verified:false` is intentional. Kalshi free text requires a ticker because the venue has no public text search. Validation has passed and one paid Engine request is documented, but no independent third-party app consumption is claimed.
+5. Costs/limits: direct review is free; Telegraph traffic is Ethereum Sepolia testnet. Platform settlement reads are evidence, not Merkle proofs, so `verified:false` is intentional. Kalshi free text requires a ticker because the venue has no public text search. Validation has passed, one operator-signed paid Engine request is documented, and one autonomous conditional-escrow integration request is documented. Independent third-party app consumption is still not claimed.
 
 ### Demo video
 
@@ -300,7 +330,7 @@ The deployed canonical endpoint, not just local tests, returned:
 ### Honest gaps to disclose if still true at submission time
 
 - Node validation passed (`3/5`) and the miner is active/routable; the two non-passing validator answers still indicate recall limitations.
-- One paid machine-to-machine Engine request is documented, but no independent Season II mission app consumption is claimed.
+- One paid machine-to-machine Engine request is documented, but no independent Season II mission app consumption is claimed. An executable conditional-escrow integration has now autonomously purchased the outcome, but it is team-controlled and therefore not independent adoption.
 - Direct endpoint access is public and free for review; no production usage or revenue is claimed.
 - The final official submission form was not yet released when this packet was updated; the organizer-announced development deadline extension is to 2026-12-03 23:59 UTC.
 
@@ -316,12 +346,13 @@ Proposed default, subject to user confirmation in the form: Telegraph may share 
 - [x] Signed absence path tested live through the legacy envelope.
 - [x] Attestation verifies against the published key.
 - [x] Signed-field consistency verifier passes live.
-- [x] Unit tests pass locally (`101/101` on 2026-12-01).
+- [x] Miner tests pass locally (`103/103` on 2026-12-01); the conditional-escrow agent unit tests pass (`4/4`).
 - [x] Season II registration transaction exists on Ethereum Sepolia.
 - [x] Manifest hash matches the served V2 YAML byte-for-byte.
 - [x] Catalogue entry visible to Telegraph mission apps.
 - [x] Node validation state inspected: approved `3/5`, active and routable.
-- [x] One machine-to-machine Telegraph purchase/request documented.
+- [x] One operator-signed machine-to-machine Telegraph purchase/request documented.
+- [x] One autonomous conditional-escrow integration purchase documented.
 - [ ] One independent Season II app buy/request documented.
 - [ ] Required public technical updates posted on separate dates.
 - [x] Final 2–5 minute video rendered and committed: `videos/telegraph-miner-demo/telegraph-miner-demo.mp4` (2m34s), refreshed with validation and paid-receipt evidence.
