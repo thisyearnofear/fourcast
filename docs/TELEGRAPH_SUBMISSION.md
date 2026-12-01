@@ -262,7 +262,7 @@ Fourcast's Telegraph miner is a settlement/outcome reader for machine contracts.
 - MP4 (2m34, 1920×1080): `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/videos/telegraph-miner-demo/telegraph-miner-demo.mp4`
 - Project source: `https://github.com/thisyearnofear/fourcast/tree/main/videos/telegraph-miner-demo`
 
-The video accurately says validation was pending at recording time. Validation has since passed; re-record or annotate the video before final submission if time permits.
+The video was refreshed on 2026-12-01 23:10 UTC and now accurately presents validation as approved `3/5`, the miner as active/routable/catalogue-visible, and the paid Engine receipt as completed.
 
 ### Evidence links
 
@@ -324,5 +324,5 @@ Proposed default, subject to user confirmation in the form: Telegraph may share 
 - [x] One machine-to-machine Telegraph purchase/request documented.
 - [ ] One independent Season II app buy/request documented.
 - [ ] Required public technical updates posted on separate dates.
-- [x] Final 2–5 minute video rendered and committed: `videos/telegraph-miner-demo/telegraph-miner-demo.mp4` (2m34s); annotate or re-record because validation has since passed.
+- [x] Final 2–5 minute video rendered and committed: `videos/telegraph-miner-demo/telegraph-miner-demo.mp4` (2m34s), refreshed with validation and paid-receipt evidence.
 - [ ] Final submission form completed; the official form was not yet released when this packet was updated.
