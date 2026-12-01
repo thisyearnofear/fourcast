@@ -163,9 +163,24 @@ function numericTokens(text) {
   return rawTokens(text).filter((t) => /\d/.test(t));
 }
 
+function actionCompatible(asked, title) {
+  const a = normalizeQuestionText(asked);
+  const c = normalizeQuestionText(title);
+  const askedFinal = /\b(final|finals|championship|title)\b/.test(a);
+  const candidateFinal = /\b(final|finals|championship|title)\b/.test(c);
+  const askedProgression = /\b(advance|advances|qualify|qualifies|reach|reaches|round of)\b/.test(a);
+  const candidateProgression = /\b(advance|advances|qualify|qualifies|reach|reaches|round of)\b/.test(c);
+  // A tournament-progression market is not the proposition "X won the final".
+  // Shared sport/team/year vocabulary otherwise makes these dangerous near-matches.
+  if ((askedFinal || /\b(win|won|winner|beat|defeat|champion)\b/.test(a)) && candidateProgression && !/\b(win|won|winner|beat|defeat|champion)\b/.test(c)) return false;
+  if (askedFinal && !candidateFinal) return false;
+  if (candidateProgression && !askedProgression && !/\b(advance|advances|qualify|qualifies|reach|reaches|round of)\b/.test(a)) return false;
+  return true;
+}
+
 function questionRelevant(asked, title) {
   const tokens = askedTokens(asked);
-  if (!tokens.length || !title || !timeTermsCompatible(asked, title)) return false;
+  if (!tokens.length || !title || !timeTermsCompatible(asked, title) || !actionCompatible(asked, title)) return false;
   const candidateTokens = new Set(rawTokens(title));
   if (numericTokens(asked).some((token) => !candidateTokens.has(token))) return false;
   return questionScore(asked, title) / tokens.length >= 0.7;

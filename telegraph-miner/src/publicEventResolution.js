@@ -84,11 +84,22 @@ function cleanLoser(text) {
   return cleanEntity(value);
 }
 
+function finalContestants(text) {
+  const match = String(text || '').match(/contested by\s+([^,.]{2,80}?)(?:,\s*in their[^,.]+)?,\s*and\s+([^,.]{2,80}?)(?=,\s*in their|,\s*but\b|\.)/i);
+  if (!match) return null;
+  return [cleanEntity(match[1]), cleanEntity(match[2])].filter(Boolean);
+}
+
+function cleanRaceWinner(text) {
+  return cleanEntity(String(text || '').replace(/\s+of\s+[A-Z][A-Za-z0-9 .'&-]+$/u, ''));
+}
+
 function outcomeFromExtract(extract) {
   const text = String(extract || '').replace(/\s+/g, ' ').slice(0, 2600);
   const sentences = text.split(/(?<=[.!?])\s+/).slice(0, 8);
+  const clauses = sentences.flatMap((sentence) => sentence.split(/;\s+/));
 
-  for (const sentence of sentences) {
+  for (const sentence of clauses) {
     const match = sentence.match(/^(.{2,220}?)\s+defeated\s+(.{2,220}?)(?:[.!?]|$)/i);
     if (match) {
       return {
@@ -99,12 +110,40 @@ function outcomeFromExtract(extract) {
     }
   }
 
-  for (const sentence of sentences) {
-    const match = sentence.match(/^(.{2,180}?)\s+(?:won|claimed|secured|retained|captured)\s+(.{2,180}?)(?:[.!?]|$)/i);
+  for (const sentence of clauses) {
+    const match = sentence.match(/^(.{2,120}?)\s+(?:went on to\s+)?(?:won|win)\s+.{2,160}?\s+after defeating\s+(.{2,160}?)(?:[.!?]|$)/i);
     if (match) {
       return {
         winner: cleanEntity(match[1]),
+        loser: cleanLoser(match[2]),
+        sentence,
+      };
+    }
+  }
+
+  for (const sentence of clauses) {
+    const match = sentence.match(/^(.{2,100}?)\s+took pole position\b.{2,160}?\bconverted to a victory(?:[.!?]|$)/i);
+    if (match) {
+      return {
+        winner: cleanRaceWinner(match[1]),
         loser: null,
+        sentence,
+      };
+    }
+  }
+
+  for (const sentence of clauses) {
+    const match = sentence.match(/^(.{2,180}?)\s+(?:won|claimed|secured|retained|captured)\s+(.{2,180}?)(?:[.!?]|$)/i);
+    if (match) {
+      const winner = cleanEntity(match[1]);
+      let loser = null;
+      const contestants = finalContestants(text);
+      if (contestants?.length === 2) {
+        loser = contestants.find((contestant) => !namesMatch(contestant, winner)) || null;
+      }
+      return {
+        winner,
+        loser,
         sentence,
       };
     }

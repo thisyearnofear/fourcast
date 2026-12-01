@@ -316,6 +316,23 @@ describe('resolveFromMarkets', () => {
     } finally { unstub(); }
   });
 
+  it('does not substitute a progression market for a tournament-final winner question', async () => {
+    const progression = {
+      ...FED_RESOLVED,
+      question: 'Will Atletico Madrid advance to the Round of 16 in the 2024-25 UEFA Champions League?',
+      slug: 'atletico-madrid-round-of-16-2024-25',
+    };
+    stubFetch([['gamma-api.polymarket.com/public-search', {
+      events: [{ id: 'e4', slug: 'ucl-progression', title: 'UEFA Champions League', markets: [progression] }],
+      pagination: {},
+    }]]);
+    try {
+      const out = await resolveFromMarkets({ question: 'Did Real Madrid win the 2024 UEFA Champions League final?' });
+      assert.equal(out.answer, null);
+      assert.equal(out.metadata.error, 'absent');
+    } finally { unstub(); }
+  });
+
   it('does not substitute a different month or year of the same market family', async () => {
     stubFetch([['gamma-api.polymarket.com/public-search', {
       events: [{ id: 'e3', slug: 'fed-2023', title: 'Fed 2023', markets: [{ ...FED_RESOLVED, slug: 'fed-2023', question: 'Will the Fed cut rates in 2023?' }] }],
