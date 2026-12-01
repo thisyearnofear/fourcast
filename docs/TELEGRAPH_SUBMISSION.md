@@ -176,7 +176,7 @@ The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph
 - Polymarket and Kalshi settlement reads are venue evidence, not independently anchored Merkle proofs, so `verified` remains `false`.
 - Kalshi has no public text search in this integration; unnamed Kalshi questions return `kalshi_needs_ticker` rather than guessing.
 - TxLINE sports answers can carry `verified: true` only when TxLINE publishes a real Merkle proof. The current free tier does not publish those proofs through the documented proof endpoint, so sports fallback answers are normally signed but unverified.
-- The canonical `/event-outcome` endpoint is intentionally narrow: it reports prediction-market settlement evidence. It does not claim to resolve all real-world events.
+- The canonical `/event-outcome` endpoint first reports prediction-market settlement evidence. If no market exists, it can answer only explicit winner/loser public events from source-linked Wikipedia evidence; ambiguous or missing evidence remains `unresolved`. It does not claim to resolve all real-world events.
 - As of 2026-12-01 21:07 UTC, registration 6309 is confirmed on-chain but the live node indexer has not yet exposed the slug in `/api/miners`; indexing normally trails the chain by roughly 10–15 minutes. Catalogue visibility and validation state must be checked again before final submission.
 
 ## 60-second demo script
@@ -194,7 +194,7 @@ The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph
 - [x] Signed absence path tested live through the legacy envelope.
 - [x] Attestation verifies against the published key.
 - [x] Signed-field consistency verifier passes live.
-- [x] Unit tests pass locally (`94/94` on 2026-12-01).
+- [x] Unit tests pass locally (`98/98` on 2026-12-01).
 - [x] Season II registration transaction exists on Ethereum Sepolia.
 - [x] Manifest hash matches the served V2 YAML byte-for-byte.
 - [ ] Catalogue entry visible to Telegraph mission apps.

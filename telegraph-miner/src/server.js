@@ -33,6 +33,7 @@ import { txline } from './txline.js';
 import { txlineCompetitionId, txlineRenewal } from './utils.js';
 import { attest, settleFields, publicKey, keyIsPersistent, SIGNED_FIELDS, ALGORITHM } from './attest.js';
 import { resolveFromMarkets } from './marketResolution.js';
+import { resolvePublicEvent } from './publicEventResolution.js';
 
 const app = express();
 app.use(express.json({ limit: '64kb' }));
@@ -151,7 +152,18 @@ app.get('/event-outcome', async (req, res) => {
   }
 
   try {
-    const result = await resolveFromMarkets({ event, question: event });
+    // Run the venue-settlement oracle and the broader public-record fallback in
+    // parallel so the canonical endpoint stays inside validation latency. A
+    // matching market always wins; Wikipedia is used only when the market leg
+    // is absent, and even then only for an explicit winner/loser sentence.
+    const [marketResult, publicResult] = await Promise.all([
+      resolveFromMarkets({ event, question: event }),
+      resolvePublicEvent(event),
+    ]);
+    const result =
+      marketResult.answer || marketResult.metadata?.error !== 'absent'
+        ? marketResult
+        : publicResult;
     const answer = result.answer;
     const outcome = answer?.outcome || 'unresolved';
     const settledYesNo = outcome === 'yes' || outcome === 'no';
@@ -166,7 +178,7 @@ app.get('/event-outcome', async (req, res) => {
       summary:
         answer?.summary ||
         result.metadata?.message ||
-        'No supported prediction-market settlement evidence was found; the event is unresolved here.',
+        'No supported settlement or explicit public-record evidence was found; the event is unresolved here.',
       settlement_status: answer?.status || 'absent',
       market: answer?.market || null,
       verified: false,

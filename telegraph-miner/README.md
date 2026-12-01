@@ -1,6 +1,6 @@
 # Fourcast Telegraph Miner
 
-Telegraph miner whose Season II product is a **settlement reader**. For a named Polymarket or Kalshi market it reports whether the venue still has the market open, or which side the venue settled, and it leaves `verified: false`. A fixture ask still falls through to TxLINE, then ESPN. A Solana Merkle proof is attached only when TxLINE actually publishes one (the free-tier proof endpoint returns 500; see TxLINE Setup).
+Telegraph miner whose Season II product is a **settlement/outcome reader**. For a named Polymarket or Kalshi market it reports whether the venue still has the market open, or which side the venue settled, and it leaves `verified: false`. When no market exists, a narrow public-record fallback answers only explicit winner/loser outcomes from source-linked Wikipedia evidence. A fixture ask still falls through to TxLINE, then ESPN. A Solana Merkle proof is attached only when TxLINE actually publishes one (the free-tier proof endpoint returns 500; see TxLINE Setup).
 
 The live Season II registration is **6309** on Ethereum Sepolia, registered 2026-12-01 in tx `0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`. It pins `https://miner.sportwarren.com/telegraph-v2.yaml` at SHA-256 `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49` and declares only `EVENT_OUTCOME_RESOLUTION_GENERAL`. The earlier Base Sepolia registration 4878 is legacy because the live node watches the Ethereum Sepolia diamond. As of 21:18 UTC the node has indexed registration 6309 and validation is queued; no catalogue claim is made until validation passes.
 
@@ -10,7 +10,7 @@ The live Season II registration is **6309** on Ethereum Sepolia, registered 2026
 
 | Intent | Description | Sources |
 |--------|-------------|---------|
-| `EVENT_OUTCOME_RESOLUTION` | Named Polymarket or Kalshi market: `open`, or the venue's settled side. Unnamed text tries a fixture, then Polymarket search. | Gamma API, Kalshi public API; fixtures via the sports path |
+| `EVENT_OUTCOME_RESOLUTION` | Named Polymarket or Kalshi market: `open`, or the venue's settled side. Unnamed text tries a fixture, then Polymarket search, then explicit public-record winner evidence. | Gamma API, Kalshi public API, Wikipedia public record; fixtures via the sports path |
 | `GAME_RESULT` | Final result of the most recent *completed* game | TxLINE (Merkle proof only when published), then ESPN |
 | `SPORTS_SCORE` | Live or most recent score for a team/fixture/league | TxLINE, then ESPN |
 

@@ -29,6 +29,7 @@
 import { txline } from '../txline.js';
 import { handleGameResult } from './gameResult.js';
 import { hasMarketLookup, marketSearchText, resolveFromMarkets } from '../marketResolution.js';
+import { resolvePublicEvent } from '../publicEventResolution.js';
 import { getCrossVenueEdge } from '../../../services/txline/crossVenueEdge.js';
 import { normalizeOddsResponse } from '../../../services/txline/txlineService.js';
 import { RECONCILE_STATUS } from '../../../services/txline/reconciliationService.js';
@@ -57,6 +58,13 @@ export async function handleEventOutcomeResolution(params = {}) {
     if (question) {
       const market = await resolveFromMarkets({ ...params, question });
       if (market.answer || market.metadata?.error !== 'absent') return market;
+
+      // EVENT_OUTCOME_RESOLUTION_GENERAL is broader than prediction-market
+      // settlement. Only after the market oracle is absent do we try explicit
+      // public-record evidence; it must state the final winner directly and
+      // remains verified:false rather than becoming a fabricated settlement.
+      const publicRecord = await resolvePublicEvent(question);
+      if (publicRecord.answer) return publicRecord;
     }
     return resolved;
   }
