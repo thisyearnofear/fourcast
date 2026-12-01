@@ -316,6 +316,9 @@ These are public, dated, technical artifacts rather than engagement claims:
 - 2026-12-01 — broad public-event evidence fallback: `https://github.com/thisyearnofear/fourcast/commit/5d2c350`
 - 2026-12-01 — strict wrong-market substitution fix: `https://github.com/thisyearnofear/fourcast/commit/9d16730`
 - 2026-12-01 — public final outcome coverage: `https://github.com/thisyearnofear/fourcast/commit/352a875`
+- 2026-12-01 — validation/payment progress update: <https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7328768026>
+- 2026-12-01 — autonomous conditional-escrow integration update: <https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7329176908>
+- 2026-12-01 — autonomous conditional-escrow evidence implementation: `https://github.com/thisyearnofear/fourcast/commit/8496b50`
 
 Do **not** claim the full organic-growth rubric unless the user separately supplies external posts/tutorials or independent developer evidence. The honest position is that the tutorial, public endpoint, and dated technical artifacts exist; independent consumption and broad distribution remain unproven.
 
