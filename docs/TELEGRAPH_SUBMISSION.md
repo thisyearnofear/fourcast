@@ -177,7 +177,7 @@ The earlier Base Sepolia registration 4878 was real but is now legacy: Telegraph
 - Kalshi has no public text search in this integration; unnamed Kalshi questions return `kalshi_needs_ticker` rather than guessing.
 - TxLINE sports answers can carry `verified: true` only when TxLINE publishes a real Merkle proof. The current free tier does not publish those proofs through the documented proof endpoint, so sports fallback answers are normally signed but unverified.
 - The canonical `/event-outcome` endpoint first reports prediction-market settlement evidence. If no market exists, it can answer only explicit winner/loser public events from source-linked Wikipedia evidence; ambiguous or missing evidence remains `unresolved`. It does not claim to resolve all real-world events.
-- As of 2026-12-01 21:07 UTC, registration 6309 is confirmed on-chain but the live node indexer has not yet exposed the slug in `/api/miners`; indexing normally trails the chain by roughly 10–15 minutes. Catalogue visibility and validation state must be checked again before final submission.
+- As of 2026-12-01 22:38 UTC, registration 6309 is confirmed on-chain and indexed by the node, but validation remains queued/pending and `routable:false`. Catalogue visibility, validation approval, and machine-routable activation must not be claimed unless they pass before final submission.
 
 ## 60-second demo script
 
@@ -223,6 +223,13 @@ Fourcast's Telegraph miner is a settlement/outcome reader for machine contracts.
 4. Expected result: `PASS attestation`, `PASS consistency`, and proof marked not applicable for a Polymarket settlement read.
 5. Costs/limits: direct review is free; Telegraph traffic is Ethereum Sepolia testnet. Platform settlement reads are evidence, not Merkle proofs, so `verified:false` is intentional. Kalshi free text requires a ticker because the venue has no public text search. Validation/catalogue activation is externally controlled by the node.
 
+### Demo video
+
+- MP4 (2m34, 1920×1080): `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/videos/telegraph-miner-demo/telegraph-miner-demo.mp4`
+- Project source: `https://github.com/thisyearnofear/fourcast/tree/main/videos/telegraph-miner-demo`
+
+The video accurately says validation was pending at recording time; it does not claim catalogue visibility.
+
 ### Evidence links
 
 - Registration tx: `https://sepolia.etherscan.io/tx/0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`
@@ -243,6 +250,8 @@ These are public, dated, technical artifacts rather than engagement claims:
 - 2026-11-28 — closed Polymarket market lookup fix: `https://github.com/thisyearnofear/fourcast/commit/71d3546`
 - 2026-12-01 — final registration and submission packet: `https://github.com/thisyearnofear/fourcast/commit/3c8dece`
 - 2026-12-01 — broad public-event evidence fallback: `https://github.com/thisyearnofear/fourcast/commit/5d2c350`
+- 2026-12-01 — strict wrong-market substitution fix: `https://github.com/thisyearnofear/fourcast/commit/9d16730`
+- 2026-12-01 — public final outcome coverage: `https://github.com/thisyearnofear/fourcast/commit/352a875`
 
 Do **not** claim the full organic-growth rubric unless the user separately supplies external posts/tutorials or independent developer evidence. The honest position is that the tutorial, public endpoint, and dated technical artifacts exist; independent consumption and broad distribution remain unproven.
 
