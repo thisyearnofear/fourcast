@@ -2,7 +2,7 @@
 
 Telegraph miner whose Season II product is a **settlement reader**. For a named Polymarket or Kalshi market it reports whether the venue still has the market open, or which side the venue settled, and it leaves `verified: false`. A fixture ask still falls through to TxLINE, then ESPN. A Solana Merkle proof is attached only when TxLINE actually publishes one (the free-tier proof endpoint returns 500; see TxLINE Setup).
 
-The published manifest is the settlement-reader pin `0x13a53a8f…` (registration **4878**, `updateMiner` 2026-11-13). As of 2026-11-30 the slug is still **absent from the node catalogue** (2,229 rows) — one fresh `updateMiner` is the documented reindex nudge; see "Update the registration" below. The public endpoint is live regardless: a resolved Polymarket condition currently returns `resolved/Yes`, and `npm run verify -- --condition …` passes attestation plus signed-field consistency. The work to be best in class at the reader is in [`docs/HACKATHONS.md`](../docs/HACKATHONS.md) under **Settlement reader**.
+The published manifest is the settlement-reader pin `0x13a53a8f…` (registration **4878**, `updateMiner` 2026-11-13). As of 2026-12-01 00:49 UTC the slug is still **absent from the node catalogue** (2,231 rows) — one fresh `updateMiner` is the documented reindex nudge; see "Update the registration" below. The public endpoint is live regardless: a resolved Polymarket condition currently returns `resolved/Yes`, and `npm run verify -- --condition …` passes attestation plus signed-field consistency. The work to be best in class at the reader is in [`docs/HACKATHONS.md`](../docs/HACKATHONS.md) under **Settlement reader**.
 
 > Season I scored this miner 0. Instrumentation, dual-shape `GAME_RESULT`, and the evaluator-track finding are in the same doc. Do not enter the evaluator track.
 
@@ -286,7 +286,7 @@ now matches the pin, so the hash-mismatch rejection cannot recur.
 | Process `https://miner.sportwarren.com` | Serves the three `_GENERAL` intents. Settlement reader answers a named Polymarket or Kalshi market with `resolved` / `open` / `pending_resolution` / `void`. |
 | Chain, registration **4878** | Settlement-reader pin `0x13a53a8f…`, bare intent names, fee `0x55a5…7058`. |
 | Published `telegraph.yaml` description | Settlement-reader line — matches the pin. |
-| Node catalogue | **Absent 2026-11-30** — slug not in `/api/miners` (2,229 rows; rejected or unindexed, not unregistered; registration 4878 is on-chain). A fresh `updateMiner` forces reindexing. Public endpoint still answers correctly and verifies. |
+| Node catalogue | **Absent 2026-12-01 00:49 UTC** — slug not in `/api/miners` (2,231 rows; rejected or unindexed, not unregistered; registration 4878 is on-chain). A fresh `updateMiner` forces reindexing. Public endpoint still answers correctly and verifies. |
 
 First pin (2026-08-19, `registrationId` 128) wrote `WEB_SEARCH` / `FACT_CHECK`
 because `registerMiner` takes intents as a **separate argument** from the YAML.

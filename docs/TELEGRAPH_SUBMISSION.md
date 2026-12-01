@@ -139,7 +139,7 @@ void:
 - Polymarket and Kalshi settlement reads are venue evidence, not independently anchored Merkle proofs, so `verified` remains `false`.
 - Kalshi has no public text search in this integration; unnamed Kalshi questions return `kalshi_needs_ticker` rather than guessing.
 - TxLINE sports answers can carry `verified: true` only when TxLINE publishes a real Merkle proof. The current free tier does not publish those proofs through the documented proof endpoint, so sports fallback answers are normally signed but unverified.
-- As of 2026-11-30 the miner is live and directly queryable, but the slug is still absent from the Telegraph node catalogue. Contract registration 4878 is on-chain and the manifest hash matches the served YAML; one fresh registration update is the documented reindex nudge and requires the registering wallet holder's signature.
+- As of 2026-12-01 00:49 UTC the miner is live and directly queryable, but the slug is still absent from the Telegraph node catalogue (2,231 rows). Contract registration 4878 is on-chain and the manifest hash matches the served YAML; one fresh registration update is the documented reindex nudge and requires the registering wallet holder's signature.
 
 ## 60-second demo script
 
