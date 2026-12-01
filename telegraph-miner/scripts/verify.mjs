@@ -4,6 +4,9 @@
  *
  *   node scripts/verify.mjs --team "Inter Miami" --intent GAME_RESULT
  *   node scripts/verify.mjs --query "Did the Dodgers win?"
+ *   node scripts/verify.mjs --condition 0x… --intent EVENT_OUTCOME_RESOLUTION
+ *   node scripts/verify.mjs --market 520210
+ *   node scripts/verify.mjs --ticker KXFEDDECISION-26OCT
  *   node scripts/verify.mjs --file saved-response.json
  *   node scripts/verify.mjs --url http://localhost:8402 --team Dodgers
  *
@@ -62,13 +65,35 @@ async function obtainResponse() {
   if (file) return JSON.parse(await readFile(file, 'utf8'));
   const query = flag('--query');
   const team = flag('--team');
-  if (!query && !team) throw new Error('give --file, --query "…" or --team NAME [--intent GAME_RESULT] [--competition MLB]');
+  const marketParams = Object.fromEntries(
+    [
+      ['--condition', 'condition_id'],
+      ['--market', 'market_id'],
+      ['--slug', 'slug'],
+      ['--market-url', 'market_url'],
+      ['--ticker', 'ticker'],
+      ['--event-ticker', 'event_ticker'],
+      ['--series-ticker', 'series_ticker'],
+      ['--platform', 'platform'],
+    ]
+      .map(([arg, key]) => [key, flag(arg)])
+      .filter(([, value]) => value),
+  );
+  const hasMarketLookup = Object.keys(marketParams).length > 0;
+  if (!query && !team && !hasMarketLookup) {
+    throw new Error('give --file, --query "…", --team NAME, or a market lookup (--condition/--market/--slug/--ticker)');
+  }
   const body = query
     ? { query }
-    : {
-        intent: flag('--intent') ?? 'GAME_RESULT',
-        params: { team, ...(flag('--competition') ? { competition: flag('--competition') } : {}), ...(flag('--date') ? { date: flag('--date') } : {}) },
-      };
+    : hasMarketLookup
+      ? {
+          intent: flag('--intent') ?? 'EVENT_OUTCOME_RESOLUTION',
+          params: marketParams,
+        }
+      : {
+          intent: flag('--intent') ?? 'GAME_RESULT',
+          params: { team, ...(flag('--competition') ? { competition: flag('--competition') } : {}), ...(flag('--date') ? { date: flag('--date') } : {}) },
+        };
   const { status, body: out } = await getJson(`${BASE}/query`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -177,9 +202,13 @@ async function main() {
   if (signed) {
     const a = response.answer ?? {};
     const pairs = [
-      ['score', response.score, signed.score],
-      ['label', response.label, signed.label],
+      ['intent', response.intent ?? null, signed.intent],
+      ['score', response.score ?? null, signed.score],
+      ['label', response.label ?? null, signed.label],
+      ['status', a.status ?? null, signed.status],
+      ['result', a.result ?? null, signed.result],
       ['winner', a.winner ?? null, signed.winner],
+      ['source', a.source ?? null, signed.source],
       ['home_score', a.home_score ?? null, signed.home_score],
       ['away_score', a.away_score ?? null, signed.away_score],
       ['fixture_id', a.fixture_id ?? null, signed.fixture_id],

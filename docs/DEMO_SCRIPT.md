@@ -253,3 +253,68 @@ Ledger API: `/api/agent/runs`
 Worker heartbeat: `/api/agent/historical-lab`
 TxLINE verification: `/api/txline/verify?fixtureId=18175981`
 Nav order: Mandate (`/agent`) → Proof Theatre (`/world-cup`) → Diligence (`/positions`)
+
+
+---
+
+# Telegraph Season II — 60-Second Miner Demo (community showcase)
+
+The judge watches an agent ask a ranked network "did this prediction market
+settle?" and get back a signed, evidence-backed verdict — not a scraped guess.
+Two proof surfaces: the verdict itself, and the Ed25519 attestation that the
+miner stood behind it.
+
+## The ask → verdict (30s)
+
+```bash
+curl -sS -X POST https://miner.sportwarren.com/query \
+  -H "Content-Type: application/json" \
+  -d '{"intent":"EVENT_OUTCOME_RESOLUTION","params":{"condition_id":"0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120"}}'
+```
+
+**Show:** `"label":"resolved"`, `"winner":"Yes"`, plus the market block —
+`uma_resolution_status`, `condition_id`, rules excerpt, Polymarket URL. Say:
+"Named market, settled side, the venue's own resolution record — not a
+probability, a settlement fact."
+
+## The proof it's us (20s)
+
+Run the verifier rather than pointing at the signature alone:
+
+```bash
+cd telegraph-miner
+npm run verify -- --condition 0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120
+```
+
+**Show:** `PASS attestation` and `PASS consistency`, with `proof` explicitly
+not applicable for Polymarket. Say: "Every answer is signed, and the displayed
+settle fields are the signed fields. Verification stays separate: the venue
+record is evidence, not a Merkle proof."
+
+## The honest edge (10s)
+
+**Show:** `"verified": false` on an ESPN answer and the txline-proofs ledger in
+`/health`. Say: "verified stays false unless a real Merkle proof publishes.
+Absence is reported as absence — that's the differentiator against the
+passthrough miners filling this intent."
+
+## With/without Telegraph (caption for the video)
+
+Without: the agent guesses or scrapes Polymarket itself. With: one ranked call
+returns settlement status + signed evidence + cost receipt. Same ask.
+
+---
+
+### Ops notes for the demo runner (not on camera)
+
+- **TxLINE renewed 2026-11-20** → valid to 2026-12-18; `/health` shows
+  `txline_renewal.expired:false`.
+- **Catalogue blocker:** re-checked 2026-11-30 — `fourcast-sports-intelligence`
+  is still absent from devnode `/api/miners` (2,229 rows) and `npm run survey`
+  reports no live `EVENT_OUTCOME_RESOLUTION` standing for us. One fresh
+  `updateMiner(4878, …)` is the documented reindex nudge, but it requires the
+  registering wallet signature. The demo above hits the public endpoint
+  directly, which works regardless.
+- Intent field is thin: `EVENT_OUTCOME_RESOLUTION` best is 0.5000 and ~15
+  entries are raw Polymarket-Gamma passthroughs; `SPORTS_SCORE` top scored 0.
+  A re-registered settlement reader is plausibly best-in-class.

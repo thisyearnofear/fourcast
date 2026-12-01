@@ -2,7 +2,7 @@
 
 Telegraph miner whose Season II product is a **settlement reader**. For a named Polymarket or Kalshi market it reports whether the venue still has the market open, or which side the venue settled, and it leaves `verified: false`. A fixture ask still falls through to TxLINE, then ESPN. A Solana Merkle proof is attached only when TxLINE actually publishes one (the free-tier proof endpoint returns 500; see TxLINE Setup).
 
-The published `telegraph.yaml` description still says "verified sports scores… no trust required." That sentence is wrong for market answers. It changes only on the next `updateMiner`, because editing the file changes the hash the node fetches. The replacement sentence and the work to be best in class at the reader are in [`docs/HACKATHONS.md`](../docs/HACKATHONS.md) under **Settlement reader**.
+The published manifest is the settlement-reader pin `0x13a53a8f…` (registration **4878**, `updateMiner` 2026-11-13). As of 2026-11-30 the slug is still **absent from the node catalogue** (2,229 rows) — one fresh `updateMiner` is the documented reindex nudge; see "Update the registration" below. The public endpoint is live regardless: a resolved Polymarket condition currently returns `resolved/Yes`, and `npm run verify -- --condition …` passes attestation plus signed-field consistency. The work to be best in class at the reader is in [`docs/HACKATHONS.md`](../docs/HACKATHONS.md) under **Settlement reader**.
 
 > Season I scored this miner 0. Instrumentation, dual-shape `GAME_RESULT`, and the evaluator-track finding are in the same doc. Do not enter the evaluator track.
 
@@ -68,6 +68,9 @@ npm run survey                         # our rank/score per intent vs the live n
 npm run survey -- --intent GAME_RESULT # one intent, top 5 miners + scorer bar
 npm run survey -- --all                # every scored intent
 npm run verify -- --team "Buffalo Bills" --intent GAME_RESULT   # ask + verify live
+npm run verify -- --condition 0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120
+npm run verify -- --market 520210      # named Polymarket market id
+npm run verify -- --ticker KXFEDDECISION-26OCT                 # named Kalshi ticker
 npm run verify -- --url http://localhost:8402 --query "Did the Bills win?"
 npm run verify -- --file saved.json    # verify a response you kept
 npm run keygen                         # new MINER_SIGNING_KEY (put in .env.agent, never git)
@@ -107,7 +110,10 @@ A score feed reports the game. A resolution proposer bonds an outcome on UMA and
 # Replayable: a Mission 14 escrow asks "has this market released?"
 curl -X POST https://miner.sportwarren.com/query \
   -H "Content-Type: application/json" \
-  -d '{"intent":"EVENT_OUTCOME_RESOLUTION","params":{"condition_id":"0xCONDITION_ID"}}'
+  -d '{"intent":"EVENT_OUTCOME_RESOLUTION","params":{"condition_id":"0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120"}}'
+
+# Independently check the signed answer and the signed settle fields:
+npm run verify -- --condition 0x9634720e2a79a983d1770a529475a712b440021fe3aa61fc3c4491e69ef0f120
 ```
 
 **Release rule:** `answer != null && answer.status === 'resolved'` — `answer.winner` is the settled side. Hold on `open` and `pending_resolution`. `void` releases only when the escrow's own terms say split. `verified` is never the release bit; the miner's signature on the response proves this miner said it, and `answer.market.url` is the evidence.
@@ -280,7 +286,7 @@ now matches the pin, so the hash-mismatch rejection cannot recur.
 | Process `https://miner.sportwarren.com` | Serves the three `_GENERAL` intents. Settlement reader answers a named Polymarket or Kalshi market with `resolved` / `open` / `pending_resolution` / `void`. |
 | Chain, registration **4878** | Settlement-reader pin `0x13a53a8f…`, bare intent names, fee `0x55a5…7058`. |
 | Published `telegraph.yaml` description | Settlement-reader line — matches the pin. |
-| Node catalogue | Watch for the slug to appear in `/api/miners` as `active`. |
+| Node catalogue | **Absent 2026-11-30** — slug not in `/api/miners` (2,229 rows; rejected or unindexed, not unregistered; registration 4878 is on-chain). A fresh `updateMiner` forces reindexing. Public endpoint still answers correctly and verifies. |
 
 First pin (2026-08-19, `registrationId` 128) wrote `WEB_SEARCH` / `FACT_CHECK`
 because `registerMiner` takes intents as a **separate argument** from the YAML.
