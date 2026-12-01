@@ -10,6 +10,6 @@ The intent is broader than crypto markets. When no prediction market exists, a n
 
 Every legacy query response is also signed. The verifier checks the Ed25519 attestation against the miner's published key and checks that the displayed settle fields are the signed fields. For this Polymarket read, proof is correctly marked not applicable rather than exaggerated.
 
-Season Two registration is on Ethereum Sepolia as registration sixty three zero nine. The registration transaction, manifest URL, and manifest hash are public. At the time of recording, node validation is still queued, so catalogue visibility is disclosed honestly rather than claimed.
+Season Two registration is on Ethereum Sepolia as registration sixty three zero nine. Node validation is approved, three of five graded questions passed, and the miner is active, routable, and catalogue visible. A paid machine-to-machine Engine request then returned the correct Real Madrid outcome in one point four seconds, with an escrow receipt for one cent of test U S D C.
 
 To reproduce it, clone the public Fourcast repository, open the Telegraph miner README, run the canonical curl, then run the verifier. The miner is live at miner dot sportwarren dot com. It is a settlement reader: strict enough for a contract to branch on, and honest when the evidence is absent.

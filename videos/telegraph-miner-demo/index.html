@@ -37,7 +37,7 @@ pre{font-family:"JetBrains Mono",monospace;font-size:22px;line-height:1.48;color
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="154" data-width="1920" data-height="1080">
-<audio id="vo" src="assets/narration.mp3" data-start="0.4" data-duration="151.37" data-track-index="30" data-volume="1"></audio>
+<audio id="vo" src="assets/narration.mp3" data-start="0.4" data-duration="142.42" data-track-index="30" data-volume="1"></audio>
 
 <section class="clip" id="s1" data-start="0" data-duration="14" data-track-index="1">
   <div class="eyebrow rise">Telegraph Season II · Providers</div>
@@ -141,19 +141,20 @@ result: every applicable check passed</pre></div>
 
 <section class="clip" id="s7" data-start="112" data-duration="18" data-track-index="7">
   <div class="eyebrow rise">Season II network evidence</div>
-  <h2 class="rise">Registered on Ethereum Sepolia. Validation status disclosed honestly.</h2>
+  <h2 class="rise">Validated on Ethereum Sepolia — with a paid network receipt.</h2>
   <div class="grid rise">
     <div class="card good"><h3 class="syne" style="font-size:32px;margin-bottom:22px">On-chain</h3><pre>registration id      6309
 chain id             11155111
 tx                   0x06bd4189…c92955
 manifest sha256      0xaac0cd44…651b49</pre></div>
-    <div class="card"><h3 class="syne" style="font-size:32px;margin-bottom:22px">At recording time</h3><pre>activation_status    pending
-validation           queued
-routable             false
-catalogue claim      not made yet</pre></div>
+    <div class="card"><h3 class="syne" style="font-size:32px;margin-bottom:22px">Validated + paid</h3><pre>activation_status    active
+validation           approved 3/5
+routable             true
+paid request         HTTP 200
+receipt              0x20e49a5a…306d</pre></div>
   </div>
-  <div class="small rise">That distinction matters: testnet registration is real, but catalogue visibility is not claimed until the node validates and activates the miner.</div>
-  <div class="footer"><span>06 / 07</span><span>accurate claims over aspirational claims</span></div><div class="vignette"></div><div class="scan"></div>
+  <div class="small rise">The miner is catalogue-visible and routable. One escrow-paid Engine request cost 0.01 test USDC and returned the correct Real Madrid outcome in 1.4 seconds.</div>
+  <div class="footer"><span>06 / 07</span><span>validation + paid receipt · accurate limits</span></div><div class="vignette"></div><div class="scan"></div>
 </section>
 
 <section class="clip" id="s8" data-start="130" data-duration="24" data-track-index="8">
