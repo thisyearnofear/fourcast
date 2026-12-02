@@ -1,6 +1,6 @@
 # Delphi evidence miner
 
-> Status as of 2026-11-30: mining, review, gated submission, outcome sync, and
+> Status as of 2026-12-02: mining, review, gated submission, outcome sync, and
 > a narrow operator-approved remote event watcher are operational. Manual mining
 > remains dry-run by default. Live submission exists only behind explicit gates;
 > auto-submission is limited to the two whitelisted events documented below. The
@@ -17,11 +17,12 @@ Current position as of approximately **2026-12-01 00:38 UTC**:
   never print, copy into docs, or commit it. Inspect
   `services/evidenceMining/submission.js` if the exact environment variable name
   is needed.
-- Outcome sync last showed **12 total submissions: 11 judged across 10 markets
-  and 1 queued**. Judged outcomes are 3 accepted and 8 duplicate; judgement
-  bounty is still 0 because all 3 accepts were `below_minimum`. The numerical
-  podium minimum is therefore met, but the evidence product has not yet proven
-  bounty-quality value.
+- Outcome sync (2026-12-02 16:35 UTC) showed **12 total submissions, all
+  judged and terminal across 11 markets**. Judged outcomes are 3 accepted and
+  9 duplicate; judgement bounty is still 0 because all 3 accepts were
+  `below_minimum`. The numerical podium minimum is therefore met, but the
+  evidence product has not yet proven bounty-quality value. Total settlement
+  upside recorded across accepted evidence is about $41.35.
 - The manually approved Slovenia turnout candidate was judged `duplicate`. The
   second chess submission was also `duplicate`; it happened because the note's
   UTC date rolled over and changed the candidate key for the same terminal Game
@@ -32,7 +33,9 @@ Current position as of approximately **2026-12-01 00:38 UTC**:
   The exact page-one values were visually verified instead (all-industry capex
   +2.2% q/q, manufacturing +4.3%, non-manufacturing +1.1%, unadjusted +5.4%
   y/y), manually validated/preflighted, and submitted as Evidence API submission
-  `4f0befb9-317b-42b6-806d-2766b04092ba`; it is queued at the last sync. The
+  `4f0befb9-317b-42b6-806d-2766b04092ba`. At the 2026-12-02 sync it was judged
+  `duplicate` ("We already have this information.") with zero bounty — the
+  manual PDF verification effort did not convert. The
   remote watcher is marked `already_submitted` for that exact event so it does
   not repeatedly download the 11.5 MB scanned PDF.
 - The important strategic lesson is that static or easily searchable evidence is
