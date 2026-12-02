@@ -43,6 +43,18 @@ export function autoEventIdentity(candidate, scope) {
     ].join(':');
   }
 
+  // One submission per Rhine market: the watcher deliberately submits the
+  // freshest reading inside the pre-cutoff window, not one per new value, so
+  // the trailing segment stays constant for the whole market.
+  if (scope === 'rhine-kaub') return ['rhine-kaub', market, 'pre-cutoff-reading'].join(':');
+
+  // Only the actual third-reading budget-vote result (yesVotes) is eligible, so
+  // the identity pins the terminal vote count rather than the observation date.
+  if (scope === 'sejm-budget-vote') {
+    if (!Number.isFinite(facts.yesVotes)) return null;
+    return ['sejm-budget-vote', market, numericSuffix(facts.yesVotes)].join(':');
+  }
+
   return null;
 }
 

@@ -178,6 +178,59 @@ describe('evidence candidate audit', () => {
     expect(hasSubmittedAutoEventForMarket(state, 'chess', '0xMARKET')).toBe(true);
     expect(hasSubmittedAutoEventForMarket(state, 'japan-capex', '0xMARKET')).toBe(false);
   });
+
+  it('keeps Rhine auto-event identity per market regardless of the reading value', () => {
+    const make = (valueCm, claimDate) => createEvidenceCandidate({
+      market: market(),
+      scout: 'rhine-kaub-wsv',
+      note: `As of ${claimDate}: Kaub reading was ${valueCm} cm.`,
+      links: ['https://pegelonline.wsv.de/webservices/rest-api/v2/stations/station/W/measurements.json'],
+      claimDate,
+      quote: `{"value":${valueCm}}`,
+      extra: {
+        evidenceNature: 'observation',
+        extractedFacts: { latestValueCm: valueCm, thresholdCm: 85 },
+      },
+    });
+    const low = make(84, '2026-12-04');
+    const high = make(97, '2026-12-05');
+    expect(low.candidateKey).not.toBe(high.candidateKey);
+    expect(autoEventIdentity(low, 'rhine-kaub')).toBe(autoEventIdentity(high, 'rhine-kaub'));
+
+    const state = { submitted: {}, skipped: {} };
+    markAutoEventHandled(state, low, 'rhine-kaub', 'submitted', { at: '2026-12-04T12:00:00.000Z' });
+    expect(autoEventAlreadyHandled(state, high, 'rhine-kaub')).toBe(true);
+    expect(hasSubmittedAutoEventForMarket(state, 'rhine-kaub', '0xMARKET')).toBe(true);
+    expect(hasSubmittedAutoEventForMarket(state, 'sejm-budget-vote', '0xMARKET')).toBe(false);
+  });
+
+  it('identifies Sejm auto-events only for the actual third-reading vote result', () => {
+    const voteResult = createEvidenceCandidate({
+      market: market(),
+      scout: 'poland-sejm-budget-vote',
+      note: 'As of 2026-12-04: the Polish Sejm API records 241 yes votes in the third-reading budget vote.',
+      links: ['https://api.sejm.gov.pl/sejm/term10/votings/68/73'],
+      claimDate: '2026-12-04',
+      quote: '{"yes":241,"no":180}',
+      extra: { evidenceNature: 'observation', extractedFacts: { yesVotes: 241, threshold: 236 } },
+    });
+    const implementationFallback = createEvidenceCandidate({
+      market: market(),
+      scout: 'poland-sejm-budget-vote',
+      note: 'As of 2026-12-02: the related budget-implementation act passed with 236 yes votes.',
+      links: ['https://api.sejm.gov.pl/sejm/term10/votings/59/12'],
+      claimDate: '2026-12-02',
+      quote: '{"yes":236}',
+      extra: { evidenceNature: 'current_state', extractedFacts: { implementationYesVotes: 236, threshold: 236 } },
+    });
+    expect(autoEventIdentity(implementationFallback, 'sejm-budget-vote')).toBeNull();
+    expect(autoEventIdentity(voteResult, 'sejm-budget-vote')).toBe('sejm-budget-vote:0xmarket:241');
+
+    const state = { submitted: {}, skipped: {} };
+    markAutoEventHandled(state, voteResult, 'sejm-budget-vote', 'submitted', { at: '2026-12-04T20:00:00.000Z' });
+    expect(autoEventAlreadyHandled(state, voteResult, 'sejm-budget-vote')).toBe(true);
+    expect(hasSubmittedAutoEventForMarket(state, 'sejm-budget-vote', '0xMARKET')).toBe(true);
+  });
 });
 
 describe('deterministic scouts', () => {

@@ -8,6 +8,8 @@ import { auditEvidenceCandidate } from '../services/evidenceMining/candidates.js
 import { fetchCompetitionMarkets } from '../services/evidenceMining/markets.js';
 import { fideChessMatchScout } from '../services/evidenceMining/scouts/fideChessMatch.js';
 import { japanCorporateCapexScout } from '../services/evidenceMining/scouts/japanCorporateCapex.js';
+import { rhineKaubScout } from '../services/evidenceMining/scouts/rhineKaub.js';
+import { polandSejmBudgetScout } from '../services/evidenceMining/scouts/polandSejmBudget.js';
 import {
   acceptTermsIfNeeded,
   createEvidenceClient,
@@ -24,6 +26,12 @@ const STATE_PATH = path.join(OUT_DIR, 'auto-watch-state.json');
 const JOURNAL_PATH = path.join(OUT_DIR, 'auto-watch.jsonl');
 const CHESS_GAME6_URL = 'https://lichess.org/api/broadcast/fide-world-chess-championship-2026/game-6/b0ACq4LF';
 const JAPAN_PDF_URL = 'https://www.mof.go.jp/pri/reference/ssc/results/r8.7-9.pdf';
+// Submit the freshest Rhine reading only inside this pre-cutoff window so the
+// evidence reflects conditions closest to the resolution reading.
+const RHINE_WINDOW_MS = 48 * 3_600_000;
+// Be polite to the WSV/Sejm public APIs: re-scan at most this often per scope.
+const RHINE_SCAN_INTERVAL_MS = 5 * 60_000;
+const SEJM_SCAN_INTERVAL_MS = 15 * 60_000;
 const UA = 'fourcast-evidence-miner/0.1';
 
 function parseArgs(argv) {
@@ -76,6 +84,11 @@ function isEligibleAutoCandidate(candidate, scope) {
   if (!candidate) return false;
   if (scope === 'chess') return candidate.scout === 'fide-chess-match-lichess-broadcast' && candidate.extractedFacts?.latestGame === 6;
   if (scope === 'japan-capex') return candidate.scout === 'japan-mof-corporate-capex-q3-2026';
+  if (scope === 'rhine-kaub') return candidate.scout === 'rhine-kaub-wsv' && Number.isFinite(candidate.extractedFacts?.latestValueCm);
+  // The implementation-vote fallback (implementationYesVotes) is deliberately
+  // NOT eligible: that evidence was already submitted manually and judged
+  // duplicate, so the watcher only fires on the actual third-reading result.
+  if (scope === 'sejm-budget-vote') return candidate.scout === 'poland-sejm-budget-vote' && Number.isFinite(candidate.extractedFacts?.yesVotes);
   return false;
 }
 
@@ -138,6 +151,17 @@ async function scanOnce({ client, state }) {
   const markets = await getCompetitionMarkets();
   const chessMarket = markets.find((m) => /After Game 8/i.test(m.question) && /Sindarov/i.test(m.question));
   const japanMarket = markets.find((m) => /Japan's ESRI second preliminary/i.test(m.question));
+  const nowMs = Date.now();
+  // Among Rhine/Kaub markets pick the open one (soonest future evidence
+  // cutoff); resolved markets with passed cutoffs must never be watched.
+  const rhineMarkets = markets.filter((m) => /rhine/i.test(m.question || '') && /kaub/i.test(m.question || ''));
+  const rhineMarket = rhineMarkets
+    .filter((m) => {
+      const cutoff = Date.parse(m.evidenceCutoffAt || '');
+      return Number.isFinite(cutoff) && cutoff > nowMs;
+    })
+    .sort((a, b) => Date.parse(a.evidenceCutoffAt) - Date.parse(b.evidenceCutoffAt))[0];
+  const sejmMarket = markets.find((m) => /236 deputies/i.test(m.question || '') && /sejm/i.test(m.question || ''));
   const events = [];
 
   if (chessMarket) {
@@ -174,6 +198,63 @@ async function scanOnce({ client, state }) {
       }
     } catch (err) {
       events.push({ scope: 'japan-capex', error: err?.message || String(err) });
+    }
+  }
+
+  if (rhineMarket) {
+    try {
+      if (hasSubmittedAutoEventForMarket(state, 'rhine-kaub', rhineMarket.address)) {
+        events.push({ scope: 'rhine-kaub', status: 'already_submitted' });
+      } else {
+        const nextScanAt = state.nextRhineScanAt || 0;
+        if (Date.now() < nextScanAt) {
+          events.push({ scope: 'rhine-kaub', status: 'throttled' });
+        } else {
+          state.nextRhineScanAt = Date.now() + RHINE_SCAN_INTERVAL_MS;
+          const cutoff = Date.parse(rhineMarket.evidenceCutoffAt || '');
+          const inWindow = Number.isFinite(cutoff) && cutoff > Date.now() && cutoff - Date.now() <= RHINE_WINDOW_MS;
+          if (!inWindow) {
+            const hoursLeft = Number.isFinite(cutoff) ? Math.round((cutoff - Date.now()) / 3_600_000) : null;
+            events.push({ scope: 'rhine-kaub', status: 'waiting_for_window', hoursBeforeCutoff: hoursLeft });
+          } else {
+            const candidates = await rhineKaubScout.scout(rhineMarket, {});
+            const candidate = candidates.find((c) => isEligibleAutoCandidate(c, 'rhine-kaub'));
+            if (candidate && !autoEventAlreadyHandled(state, candidate, 'rhine-kaub')) {
+              events.push({ scope: 'rhine-kaub', candidateKey: candidate.candidateKey, result: await submitAutoCandidate({ client, candidate, scope: 'rhine-kaub', state }) });
+            } else {
+              events.push({ scope: 'rhine-kaub', status: 'no_eligible_candidate' });
+            }
+          }
+        }
+      }
+    } catch (err) {
+      events.push({ scope: 'rhine-kaub', error: err?.message || String(err) });
+    }
+  }
+
+  if (sejmMarket) {
+    try {
+      if (hasSubmittedAutoEventForMarket(state, 'sejm-budget-vote', sejmMarket.address)) {
+        events.push({ scope: 'sejm-budget-vote', status: 'already_submitted' });
+      } else {
+        const nextScanAt = state.nextSejmScanAt || 0;
+        if (Date.now() < nextScanAt) {
+          events.push({ scope: 'sejm-budget-vote', status: 'throttled' });
+        } else {
+          state.nextSejmScanAt = Date.now() + SEJM_SCAN_INTERVAL_MS;
+          const candidates = await polandSejmBudgetScout.scout(sejmMarket, {});
+          const candidate = candidates.find((c) => isEligibleAutoCandidate(c, 'sejm-budget-vote'));
+          if (candidate && !autoEventAlreadyHandled(state, candidate, 'sejm-budget-vote')) {
+            events.push({ scope: 'sejm-budget-vote', candidateKey: candidate.candidateKey, result: await submitAutoCandidate({ client, candidate, scope: 'sejm-budget-vote', state }) });
+          } else {
+            // No actual third-reading vote yet; the pre-vote implementation-vote
+            // fallback is intentionally not auto-submitted (judged duplicate).
+            events.push({ scope: 'sejm-budget-vote', status: 'no_third_reading_vote' });
+          }
+        }
+      }
+    } catch (err) {
+      events.push({ scope: 'sejm-budget-vote', error: err?.message || String(err) });
     }
   }
 

@@ -3,7 +3,7 @@
 > Status as of 2026-12-02: mining, review, gated submission, outcome sync, and
 > a narrow operator-approved remote event watcher are operational. Manual mining
 > remains dry-run by default. Live submission exists only behind explicit gates;
-> auto-submission is limited to the two whitelisted events documented below. The
+> auto-submission is limited to the four whitelisted events documented below. The
 > module never trades, signs transactions, or uses a wallet private key.
 
 ## Fresh-agent handoff
@@ -41,10 +41,19 @@ Current position as of approximately **2026-12-01 00:38 UTC**:
 - The important strategic lesson is that static or easily searchable evidence is
   usually duplicate or too small to pay. Prioritize fast, exact, machine-readable
   events that materially move the market forecast.
-- The only approved auto-submit scope is:
+- The approved auto-submit scope (operator-expanded 2026-12-02, after the sync
+  showed the only three accepts — Rhine gauge Kaub, Swiss FSO CPI, TurkStat CPI —
+  were all fast, exact, machine-readable official readings) is:
   1. FIDE World Championship Game 6 terminal result via the Lichess broadcast API;
   2. Japan MoF Q3 corporate-capex PDF once the predicted release URL exists and
-     the positional parser extracts the capex series.
+     the positional parser extracts the capex series;
+  3. Rhine gauge Kaub: one current-condition reading per open Kaub market,
+     submitted only inside the 48-hour window before that market's evidence
+     cutoff (the Dec 7 market's cutoff is 2026-12-06 12:00 UTC);
+  4. Poland Sejm 2027 budget third-reading vote: only the actual vote result
+     from api.sejm.gov.pl (extracted yes-vote count). The pre-vote
+     implementation-act fallback is deliberately not auto-submitted — that
+     evidence was already submitted manually and judged `duplicate`.
 - The narrow watcher is already running on the always-on VPS under PM2 as
   `delphi-evidence-watch`; do not start a second watcher locally in parallel.
 - The watcher exposes no public port and has no wallet, private-key, or trading
