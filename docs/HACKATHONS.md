@@ -13,7 +13,7 @@ relying on them.
 | Opportunity | Deadline | Status | Next action | Blocker |
 |---|---:|---|---|---|
 | Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 active | Sync Japan outcome; only add clearly material event-driven evidence | bounty-quality evidence still unproven |
-| Telegraph Season II Providers | 2026-12-03 23:59 UTC development deadline | 🟢 validated | improve recall/video; document independent consumption; submit when official form opens | final form not yet released |
+| Telegraph Season II Providers | 2026-12-08 08:00 UTC submission deadline (dev deadline 2026-12-03 passed) | 🟢 validated | official form opens on Anjoman by 2026-12-04 08:00 UTC; submit both Providers and Apps & Agents entries (draft: `TELEGRAPH_FORM_DRAFT.md`) | Anjoman email-OTP login still incomplete (user step) |
 | NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | await judging; optionally close the funded-trade loop afterward | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
@@ -136,6 +136,8 @@ relying on them.
 
 ### Telegraph Protocol Hackathon Season II (H2) — 🟢 validated, development deadline extended to 2026-12-03 23:59 UTC
 Season I closed without a Fourcast placement. Season II registration 6309 is now validated, active, routable, catalogue-visible, and has both an operator-signed paid Engine receipt and an autonomous conditional-escrow integration purchase. The organizer announced a 48-hour development extension on 2026-12-01: the absolute final development deadline is now **2026-12-03 23:59 UTC**. The final submission form was not yet released when this status was updated. Deadline-day state (2026-12-03 13:10 UTC): the Anjoman dashboard still says the final form "opens later"; the Anjoman rules page still names December 1 as the main-competition deadline, so a form-delay/platform issue may need the Section 09 network-problem provision. A deadline-day final-state check was posted to the bounty issue (comment `7379385008`: health ok, zero upstream failures, TxLINE valid to 2026-12-18, intent active at rank 14/37, both receipts linked). A 30-minute form watch runs until the deadline. The Anjoman account email-OTP registration remains incomplete (user-side step).
+
+**Final submission announcement (2026-12-03, co-founder Ahmed Ali in Discord):** the official Season II submission form will be available on the Anjoman dashboard by **2026-12-04 08:00 UTC**, and all participants have until **2026-12-08 08:00 UTC** to finalise entries. The submission must include all eligible contributions across Apps & Agents, Miners/Providers and Evaluators — one is not restricted to a single project or track. Everyone must complete the official form even if they already shared work on Discord/X/GitHub. The pre-drafted answer set for both our tracks is in [`TELEGRAPH_FORM_DRAFT.md`](./TELEGRAPH_FORM_DRAFT.md) (Providers entry from the maintained packet; Apps & Agents conditional-escrow entry with the five rules questions answered). Remaining pre-submit steps: complete the Anjoman email-OTP login, confirm showcase permission and contact identity with the operator, then submit before 2026-12-08 08:00 UTC.
 
 #### Official rules (read 2026-10-23, re-read 2026-11-12 from [hackathon.telegraphprotocol.com/rules](https://hackathon.telegraphprotocol.com/rules))
 - **Window:** Nov 1 – **Dec 1, 2026 23:59 UTC** (one deadline for all three
