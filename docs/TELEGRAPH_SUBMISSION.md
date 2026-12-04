@@ -289,10 +289,14 @@ Fourcast's Telegraph miner is a settlement/outcome reader for machine contracts.
 
 ### Demo video
 
-- MP4 (2m34, 1920×1080): `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/videos/telegraph-miner-demo/telegraph-miner-demo.mp4`
+- YouTube (unlisted, 2m54, 1920×1080): `https://youtu.be/PcVv2br6hxE`
+- MP4 (repo, 2m54, 1920×1080): `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/videos/telegraph-miner-demo/telegraph-miner-demo.mp4`
 - Project source: `https://github.com/thisyearnofear/fourcast/tree/main/videos/telegraph-miner-demo`
 
-The video was refreshed on 2026-12-01 23:10 UTC and now accurately presents validation as approved `3/5`, the miner as active/routable/catalogue-visible, and the paid Engine receipt as completed.
+The video was refreshed on 2026-12-04: ElevenLabs v4 narration (voice `Yu`), a gentle ElevenLabs
+music bed, and the scene timeline re-timed to the new narration (174 s). It accurately presents
+validation as approved `3/5`, the miner as active/routable/catalogue-visible, and the paid Engine
+receipt as completed.
 
 ### Evidence links
 

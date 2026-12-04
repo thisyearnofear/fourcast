@@ -27,7 +27,8 @@ current. Key fields:
   `0x20e49a5a0ff2fbaeeca638dcd7f544615c931f103a8cf1f21ff230ea20ad306d`,
   autonomous conditional-escrow purchase
   `0xcdbd9ae5812a76d36f00a4d936a3c0e91061f2dfd90b510f5a4a8bb847037865`)
-- Demo video (2m34s):
+- Demo video (YouTube unlisted, 2m54s): `https://youtu.be/PcVv2br6hxE`
+- Demo video (repo MP4, 2m54s):
   `https://raw.githubusercontent.com/thisyearnofear/fourcast/main/videos/telegraph-miner-demo/telegraph-miner-demo.mp4`
 - Short public summary, how-to-run curls, evidence links, and honest-gap
   disclosures: see the packet section (keep the caveats; do not trim them).
