@@ -1,11 +1,20 @@
 import { createEvidenceCandidate, isoDateOnly } from '../candidates.js';
 
+// WSV's stable Kaub gauge id; markets that name Kaub often link only the
+// human-readable gauge pages, so derive the REST measurements URL from it.
+const KAUB_STATION_ID = '1d26e504-7f9e-480a-b52c-5932be6549ab';
+const KAUB_MEASUREMENTS_URL = `https://pegelonline.wsv.de/webservices/rest-api/v2/stations/${KAUB_STATION_ID}/W/measurements.json`;
+
 function findMeasurementsUrl(market) {
-  return (market.dataSources || []).find((u) => /pegelonline\.wsv\.de\/webservices\/rest-api\/v2\/stations\/.*\/W\/measurements\.json/i.test(u));
+  const direct = (market.dataSources || []).find((u) => /pegelonline\.wsv\.de\/webservices\/rest-api\/v2\/stations\/.*\/W\/measurements\.json/i.test(u));
+  if (direct) return direct;
+  const namesKaub = /kaub/i.test(market.question || '');
+  const linksPegel = (market.dataSources || []).some((u) => /pegelonline\.wsv\.de/i.test(u));
+  return namesKaub && linksPegel ? KAUB_MEASUREMENTS_URL : undefined;
 }
 
 function extractThresholdCm(question) {
-  const m = String(question || '').match(/(?:above|over|greater than)\s*(\d+(?:\.\d+)?)\s*cm/i);
+  const m = String(question || '').match(/(?:above|over|greater than|at least|below|under|less than|at most)\s*(\d+(?:\.\d+)?)\s*cm/i);
   return m ? Number(m[1]) : null;
 }
 

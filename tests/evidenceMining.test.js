@@ -254,6 +254,29 @@ describe('deterministic scouts', () => {
     expect(auditEvidenceCandidate(candidates[0], { now: NOW }).status).toBe('pass');
   });
 
+  it('parses below-style Kaub thresholds and derives the gauge API URL', async () => {
+    const m = market({
+      question: 'Will the Rhine gauge at Kaub read below 85 cm at 12:00 UTC on Dec 7, 2026?',
+      category: 'weather_energy_crops',
+      dataSources: ['https://pegelonline.wsv.de/gast/pegelinformationen'],
+    });
+    const rows = [
+      { timestamp: '2026-12-04T21:30:00+01:00', value: 98 },
+      { timestamp: '2026-12-05T21:30:00+01:00', value: 92 },
+    ];
+    const urls = [];
+    const fetchImpl = async (url) => {
+      urls.push(String(url));
+      return mockResponse(rows);
+    };
+    expect(rhineKaubScout.supports(m)).toBe(true);
+    const candidates = await rhineKaubScout.scout(m, { fetchImpl, now: NOW });
+    expect(urls[0]).toContain('/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json');
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].extractedFacts.thresholdCm).toBe(85);
+    expect(candidates[0].extractedFacts.latestValueCm).toBe(92);
+  });
+
   it('extracts current evidence from official USDM state statistics', async () => {
     const m = market({
       question: 'Will the USDM map valid Dec 1, 2026 show 61.5%+ of Oklahoma in severe drought (D2+)?',
