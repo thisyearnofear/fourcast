@@ -31,6 +31,7 @@ const DECISIONS_PATH = path.join(OUT_DIR, 'review-decisions.jsonl');
 const MARKET_ADDRESS = '0x59e06230f8d86b1b0e35c87330c479012f2137b2';
 const MARKETS_URL = 'https://competition.delphi.fyi/markets.json';
 const RELEASES_URL = 'https://api.github.com/repos/huggingface/transformers/releases?per_page=30';
+const ATOM_URL = 'https://github.com/huggingface/transformers/releases.atom';
 const WINDOW_START_MS = Date.parse('2026-12-10T14:17:43.338Z');
 const POLL_MS = 4 * 60_000;
 const UA = 'fourcast-evidence-miner/0.1 (https://github.com/thisyearnofear/fourcast)';
@@ -84,6 +85,43 @@ async function findMarket() {
   return list.find((m) => m.address === MARKET_ADDRESS) || null;
 }
 
+function parseAtom(xml) {
+  const out = [];
+  for (const chunk of String(xml).split('<entry>').slice(1)) {
+    const tag = chunk.match(/<id>tag:github\.com,2008:Repository\/\d+\/([^<]+)<\/id>/)?.[1];
+    const title = chunk.match(/<title>([^<]*)<\/title>/)?.[1];
+    const updated = chunk.match(/<updated>([^<]+)<\/updated>/)?.[1];
+    const href = chunk.match(/<link[^>]*rel="alternate"[^>]*href="([^"]+)"/)?.[1] || null;
+    if (!tag || !updated) continue;
+    out.push({
+      tag_name: tag.trim(),
+      name: title || null,
+      draft: false,
+      prerelease: false,
+      published_at: updated,
+      html_url: href,
+      source: 'atom',
+    });
+  }
+  return out;
+}
+
+async function fetchReleases(state) {
+  try {
+    const releases = await fetchJson(RELEASES_URL, { headers: { Accept: 'application/vnd.github+json' } });
+    return { releases, source: 'api', etag: state.atomEtag || null };
+  } catch (err) {
+    await log({ type: 'api_fallback_atom', error: err.message });
+  }
+  const headers = { Accept: 'application/atom+xml', 'User-Agent': UA };
+  if (state.atomEtag) headers['If-None-Match'] = state.atomEtag;
+  const res = await fetch(ATOM_URL, { headers, signal: AbortSignal.timeout(30_000) });
+  if (res.status === 304) return { releases: [], source: 'atom-unchanged', etag: state.atomEtag || null };
+  if (!res.ok) throw new Error(`${ATOM_URL} -> ${res.status}`);
+  const etag = res.headers.get('etag');
+  return { releases: parseAtom(await res.text()), source: 'atom', etag: etag || state.atomEtag || null };
+}
+
 function pickRelease(releases, cutoffMs) {
   const candidates = (releases || [])
     .filter((r) => r && !r.draft && !r.prerelease && r.published_at)
@@ -99,38 +137,49 @@ function pickRelease(releases, cutoffMs) {
 function buildCandidate(market, release, now) {
   const claimDate = isoDateOnly(now);
   const tag = String(release.tag_name).trim();
-  const note =
-    `As of ${claimDate}: the GitHub releases API for huggingface/transformers lists the non-pre-release, non-draft release ` +
-    `${tag} with published_at ${release.published_at} (created_at ${release.created_at}). The market's resolution window ` +
-    `begins strictly after 2026-12-10T14:17:43Z, and this release's publication timestamp ${release.published_at} falls ` +
-    `strictly after that window start and at or before the market's evidence cutoff ${market.evidenceCutoffAt}. ` +
-    `The release page is ${release.html_url}.`;
-  const quote = JSON.stringify({
-    tag_name: tag,
-    name: release.name || null,
-    prerelease: release.prerelease,
-    draft: release.draft,
-    published_at: release.published_at,
-    html_url: release.html_url,
-  });
+  const viaAtom = release.source === 'atom';
+  const note = viaAtom
+    ? `As of ${claimDate}: the GitHub releases Atom feed for huggingface/transformers lists release ${tag} with entry updated ` +
+      `timestamp ${release.published_at}. The market's resolution window begins strictly after 2026-12-10T14:17:43Z, and this ` +
+      `feed timestamp falls strictly after that window start and at or before the market's evidence cutoff ` +
+      `${market.evidenceCutoffAt}. The release page is ${release.html_url}.`
+    : `As of ${claimDate}: the GitHub releases API for huggingface/transformers lists the non-pre-release, non-draft release ` +
+      `${tag} with published_at ${release.published_at} (created_at ${release.created_at}). The market's resolution window ` +
+      `begins strictly after 2026-12-10T14:17:43Z, and this release's publication timestamp ${release.published_at} falls ` +
+      `strictly after that window start and at or before the market's evidence cutoff ${market.evidenceCutoffAt}. ` +
+      `The release page is ${release.html_url}.`;
+  const quote = JSON.stringify(
+    viaAtom
+      ? { tag, atomUpdated: release.published_at, feed: ATOM_URL, html_url: release.html_url }
+      : {
+          tag_name: tag,
+          name: release.name || null,
+          prerelease: release.prerelease,
+          draft: release.draft,
+          published_at: release.published_at,
+          html_url: release.html_url,
+        }
+  );
   return createEvidenceCandidate({
     market,
-    scout: 'transformers-release-api',
+    scout: viaAtom ? 'transformers-release-atom' : 'transformers-release-api',
     note,
-    links: [release.html_url, 'https://api.github.com/repos/huggingface/transformers/releases'],
+    links: [release.html_url, viaAtom ? ATOM_URL : 'https://api.github.com/repos/huggingface/transformers/releases'],
     claimDate,
     quote,
     confidence: 'HIGH',
-    sourceClass: 'official_api',
+    sourceClass: viaAtom ? 'official_feed' : 'official_api',
     exactExtraction: true,
-    rationale:
-      'The GitHub releases API is the publication source named by the market; the release object carries the tag, prerelease flag and publication timestamp.',
+    rationale: viaAtom
+      ? 'The GitHub releases Atom feed is the publication source named by the market; the entry carries the exact stable tag and its update timestamp.'
+      : 'The GitHub releases API is the publication source named by the market; the release object carries the tag, prerelease flag and publication timestamp.',
     extra: {
       evidenceNature: 'observation',
       extractedFacts: {
         repository: 'huggingface/transformers',
         tag,
         publishedAt: release.published_at,
+        source: viaAtom ? 'releases.atom' : 'releases api',
         windowStart: '2026-12-10T14:17:43.338Z',
       },
     },
@@ -258,18 +307,27 @@ async function oneScan(client, state) {
     return { ...state, stopReason: 'evidence_closed' };
   }
 
-  let releases;
+  let fetched;
   try {
-    releases = await fetchJson(RELEASES_URL, { headers: { Accept: 'application/vnd.github+json' } });
+    fetched = await fetchReleases(state);
   } catch (err) {
     await log({ type: 'releases_error', error: err.message });
     return state;
   }
+  if (fetched.etag && fetched.etag !== state.atomEtag) state = { ...state, atomEtag: fetched.etag };
 
+  const releases = fetched.releases;
   const release = pickRelease(releases, cutoffMs);
-  const latest = (releases || []).find((r) => r && !r.draft)?.tag_name || null;
+  const latest =
+    (releases || []).find((r) => r && !r.draft)?.tag_name || (fetched.source === 'atom-unchanged' ? state.lastLatestTag || null : null);
+  if (latest && latest !== state.lastLatestTag) state = { ...state, lastLatestTag: latest };
   if (!release) {
-    await log({ type: 'no_release', latestTag: latest, minutesToCutoff: Math.round((cutoffMs - now.getTime()) / 60_000) });
+    await log({
+      type: 'no_release',
+      latestTag: latest,
+      source: fetched.source,
+      minutesToCutoff: Math.round((cutoffMs - now.getTime()) / 60_000),
+    });
     return state;
   }
   if (state.submittedTags?.includes(release.tag_name)) {
