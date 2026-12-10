@@ -1,28 +1,33 @@
 # Delphi evidence miner
 
-> Status as of 2026-12-02: mining, review, gated submission, outcome sync, and
+> Status as of 2026-12-06: mining, review, gated submission, outcome sync, and
 > a narrow operator-approved remote event watcher are operational. Manual mining
 > remains dry-run by default. Live submission exists only behind explicit gates;
-> auto-submission is limited to the four whitelisted events documented below. The
-> module never trades, signs transactions, or uses a wallet private key.
+> auto-submission is limited to the whitelisted events documented below (the Sejm
+> path is now closed — its market settled with a 2026-12-03 cutoff). The module
+> never trades, signs transactions, or uses a wallet private key.
 
 ## Fresh-agent handoff
 
 Read this section first when picking up the competition cold.
 
-Current position as of approximately **2026-12-01 00:38 UTC**:
+Current position as of approximately **2026-12-06 14:00 UTC**:
 
 - Delphi/DoraHacks access is configured and prior submissions have succeeded.
 - The Evidence API credential is configured locally and for the remote worker;
   never print, copy into docs, or commit it. Inspect
   `services/evidenceMining/submission.js` if the exact environment variable name
   is needed.
-- Outcome sync (2026-12-02 16:35 UTC) showed **12 total submissions, all
-  judged and terminal across 11 markets**. Judged outcomes are 3 accepted and
-  9 duplicate; judgement bounty is still 0 because all 3 accepts were
-  `below_minimum`. The numerical podium minimum is therefore met, but the
-  evidence product has not yet proven bounty-quality value. Total settlement
-  upside recorded across accepted evidence is about $41.35.
+- Outcome sync (2026-12-06) showed **14 total submissions, all judged and
+  terminal across 11 markets**. Judged outcomes are 5 accepted and 9 duplicate;
+  judgement bounty is still 0 because all 5 accepts were `below_minimum`.
+  Accepted evidence: Rhine gauge Kaub on the Dec 7 market (`d8435281…`, 92 cm
+  vs 85 cm, submitted 2026-12-05 21:47 UTC) and on the Dec 9 market
+  (`162e4ef7…`, 87 cm vs 75 cm, submitted 2026-12-06 12:00 UTC), plus Swiss FSO
+  CPI, TurkStat CPI, and one earlier accept. The numerical podium minimum (10
+  judged submissions across 3+ markets) is met with margin, but the evidence
+  product has not yet proven bounty-quality value: current-condition readings on
+  tier-A/B markets get accepted and pay nothing.
 - The manually approved Slovenia turnout candidate was judged `duplicate`. The
   second chess submission was also `duplicate`; it happened because the note's
   UTC date rolled over and changed the candidate key for the same terminal Game
@@ -49,11 +54,14 @@ Current position as of approximately **2026-12-01 00:38 UTC**:
      the positional parser extracts the capex series;
   3. Rhine gauge Kaub: one current-condition reading per open Kaub market,
      submitted only inside the 48-hour window before that market's evidence
-     cutoff (the Dec 7 market's cutoff is 2026-12-06 12:00 UTC);
-  4. Poland Sejm 2027 budget third-reading vote: only the actual vote result
-     from api.sejm.gov.pl (extracted yes-vote count). The pre-vote
-     implementation-act fallback is deliberately not auto-submitted — that
-     evidence was already submitted manually and judged `duplicate`.
+     cutoff. Done: the Dec 7-market reading (cutoff 2026-12-06 12:00 UTC) went
+     in 2026-12-05 21:47 UTC and the Dec 9-market reading at 2026-12-06 12:00
+     UTC; both accepted.
+  4. Poland Sejm 2027 budget third-reading vote: the market settled with an
+     evidence cutoff of 2026-12-03 08:00 UTC, so no further Sejm evidence is
+     admissible. The pre-vote implementation-act fallback was already submitted
+     manually and judged `duplicate`; the watcher deliberately never fired on
+     it.
 - The narrow watcher is already running on the always-on VPS under PM2 as
   `delphi-evidence-watch`; do not start a second watcher locally in parallel.
 - The watcher exposes no public port and has no wallet, private-key, or trading
@@ -394,3 +402,202 @@ The journal records submission intent before the network call and records the
 initial submission result before waiting for judgment. That ordering is
 deliberate: if the process or network dies mid-flight, the local record still
 shows that a submission may already have reached Delphi.
+
+## Competition findings — 2026-12-06
+
+### New scouts
+
+- `services/evidenceMining/scouts/noaaRiverStage.js` — generic NWPS gauge
+  scout. Parses the gauge id, the threshold (`≥17.5 ft`, `at or above`,
+  `below`, …) and the target time from the question, then reads
+  `api.water.noaa.gov/nwps/v1/gauges/{ID}/stageflow` for the latest observed
+  stage and the forecast point nearest the target (within 6 h).
+- `services/evidenceMining/scouts/caisoDemand.js` — CAISO OASIS `SLD_FCST`.
+  Only `SingleZip` is served, so the scout carries a minimal in-file ZIP reader
+  (EOCD → central directory → local header, method 0/8) and parses the XML
+  `REPORT_DATA` rows, filtering `CA ISO-TAC` to the interval containing the
+  target. Day-ahead is preferred over 2DA/7DA and labelled as such.
+- `services/evidenceMining/scouts/fomcDissent.js` — counts dissenting votes in
+  the most recent FOMC statements before a target date, with the dissenters'
+  preferred direction, from `federalreserve.gov` statement links.
+
+### What the grader actually pays for
+
+| Result | Count | Meaning |
+| --- | --- | --- |
+| `duplicate` (refunded) | 10 | Content already in the forecaster's retrieval |
+| `accepted` + `below_minimum` | 7 | Novel framing, but posterior moved less than the floor |
+| `rejected` `manipulation` | 1 | False positive on a real flood-wave hydrograph; disputed |
+
+The account's average posterior move across 17 judged pairs is **0.000176** —
+about a fiftieth of a percentage point. Official statistics and forecast APIs
+(NWPS, OASIS, Bundesbank, MoF, census, central banks) are therefore priced on
+arrival: the forecaster already holds them.
+
+The 2026-12-06 Withdean probe sharpened this. The council's own Cabinet report
+(agenda item 106, `democracy.brighton-hove.gov.uk/documents/s218879/…`) was
+quoted verbatim three days after publication, with the extra capital
+(£2,086,447), the £9,004,275 total and the absence of a recommended option. It
+was judged `duplicate` — "We already have this information." Retrieval covers
+council democracy portals, not only the outlets a market lists.
+
+### Implications
+
+- Duplicates are refunded, so a novel-information probe costs a submission
+  attempt but not a slot; the 5-per-hour cap is the real budget.
+- The only remaining class with upside is information that cannot yet be in a
+  public-web retrieval: pre-publication announcements and breaking local
+  decisions inside the cutoff window. Everything already published is either
+  duplicate or below the noise floor.
+- The ledger (`submission-outcomes.json`) now separates `duplicate` from
+  `accepted`, so the per-class yield can be tracked as probes accumulate.
+
+### Watcher scopes (review-only)
+
+`scripts/delphi-evidence-watch.mjs` now watches two freshness classes in
+addition to its legacy event scopes:
+
+- `nwps-stage` — every NWPS-supported market whose evidence cutoff is within
+  24 h. A forecast revision inside that window is the only version that could
+  still be newer than the forecaster's retrieval; earlier readings are already
+  priced.
+- `caiso-demand` — every CAISO market within 30 h of its 01:05Z cutoff. The
+  scout polls OASIS at most every 15 min and surfaces a candidate only once the
+  day-ahead (`SYS_FCST_DA_MW`) row exists; before that the journal records
+  `waiting_for_day_ahead` with the 2DA/7DA lead value.
+
+Both are review-only. `submitAutoCandidate()` is now gated by
+`DELPHI_AUTO_SUBMIT=1`; without it every scope, including the legacy Rhine,
+FIDE, Japan capex and Sejm ones, writes a run file under
+`.delphi-evidence-miner/watch-runs/` and journals `auto_submit_disabled` rather
+than calling the Evidence API. Each surfaced run can go straight into
+`delphi-evidence-review.mjs --run PATH --approve KEY` and then
+`delphi-evidence-submit.mjs --run PATH … --preflight` when the operator decides
+to spend a slot.
+
+## Competition findings — 2026-12-07
+
+Two more probes tested the freshness hypothesis directly.
+
+- **CAISO day-ahead forecast** (market `0x2053813c…`, 28,124 MW vs a 27,000 MW
+  threshold, +1,124 MW): submitted minutes after the OASIS `SYS_FCST_DA_MW` row
+  published, graded `unverifiable` — "We could not verify this information from
+  the source given." The note was correct; the primary link was the OASIS
+  `SingleZip` download, which a human reviewer cannot open to see the figure.
+  Lesson: pair every API-derived number with a page a reviewer can load, or the
+  submission is worth nothing regardless of accuracy.
+- **Chess Game 11** (FIDE World Championship, market `0x36f7937d…`, "either
+  player ≥7.5 points after Game 14"): the official Lichess broadcast result
+  (Gukesh won, 0-1, standings 6.0-5.0 with three games left) was submitted
+  ~45 minutes after the game finished, graded `duplicate` — "We already have
+  this information." Refunded, but conclusive for planning: even a niche
+  official broadcast feed is inside the graders' retrieval inside an hour. A
+  live-feed edge would need sub-minute latency plus pre-authorization, which is
+  not worth building for this calendar.
+
+Watcher noise controls added the same day: EADM7 hard-suppressed after its
+`rejected/manipulation` verdict; Rhine surfaces only within 5 cm of the
+threshold or a ≥10 cm 24 h move; NWPS surfaces only when the official forecast
+flips sides or sits within 1 ft of the threshold; the chess scope now targets
+the live Game 14 points market instead of the settled After-Game-8 one.
+
+## Outcome-in-window targets — 2026-12-08
+
+The last viable structural edge is markets whose resolving event can occur
+*before* the evidence cutoff, so the outcome publication itself is admissible.
+Six markets were evaluated; only those with the event strictly inside the window
+are worth watching.
+
+Live, with an official machine-pollable status field:
+
+- **Kīlauea episode 58** (`0x73688174…`, cutoff 2026-12-08T12:00Z) — HVO VONA
+  notice list, polled every minute. A stated onset inside the window is decisive.
+- **Brazil Senate PL 2.331/2022** (`0xb0313f24…`, cutoff 2026-12-09T02:59Z) — the
+  official matter record exposes `Estado atual`; the scout fires only when the
+  plenary state leaves "INCLUÍDA EM ORDEM DO DIA".
+- **Riigikogu 1037 SE, 2027 budget** (`0x1506b639…`, cutoff 2026-12-10T06:00Z) —
+  the draft API exposes `activeDraftStage` / `activeDraftStatus`; the scout fires
+  only when the record leaves `SAADETUD_III_LUGEMISELE`.
+
+Structurally dead (the resolving event falls on or after the cutoff, so no
+outcome evidence can ever be admissible):
+
+- **Knesset Judicial Selection repeal** (`0x00f14bc0…`) — final vote Dec 8
+  12:00Z–Dec 9 12:00Z; cutoff Dec 8 12:00Z.
+- **Austria Strompreiskrisenmechanismus** (`0xdc9fd89e…`) — Nationalrat vote Dec
+  10; cutoff Dec 9 22:59Z.
+- **Toronto accommodation tax / parking levy** (`0x26dd6a56…`, `0x1c2edbe3…`) —
+  Council vote at/after 09:30 ET Dec 8; cutoffs Dec 8 14:30Z.
+- **Poland Sejm 2027 budget, 236 deputies** (`0xcea6f296…`, cutoff
+  2026-12-03T08:00Z) — the third-reading vote landed at exactly 236 yes, but on
+  Dec 4, a day after the cutoff. The cleanest possible outcome evidence was
+  therefore inadmissible; the market settled `yes` and paid its judgement pot
+  ($4.37 of 20M units) to other submissions. Scope retired with a cutoff guard.
+
+Both new watchers are review-only: they surface a run file and never submit
+without an operator decision. GitHub/drupal-style release markets
+(Kubernetes v1.38.0-rc.1, Drupal 12.0.0) share the same public-feed profile that
+already graded `duplicate` and are not watched.
+
+**Elwis deterministic gauge forecast (2026-12-08).** ELWIS publishes an hourly
+deterministic forecast per Rhine gauge at
+`https://www.elwis.de/DE/dynamisch/Wasserstaende/Pegelvorhersage:<GAUGE>`
+(times in CET), plus a probabilistic 14-day PDF at
+`https://vorhersage.bafg.de/14-Tage-Vorhersage/<Gauge>_14Tage.pdf` (daily-mean
+exceedance probabilities, issued daily). For Kaub on 2026-12-08 the forecast
+gave 77 cm at 2026-12-09 13:00 CET — the exact resolution timestamp of the
+"≥75 cm" market, which priced YES at 27.5%. Not submitted: the judgement pot
+was 89% drained ($2.20 left) and forecast-nature evidence had already graded
+`below_minimum`. The source is worth reusing for any future gauge market whose
+threshold sits within a few cm of the forecast.
+
+## Final day — 2026-12-10
+
+Competition closes 2026-12-11 17:00Z. Public standings at 16:40Z: 2,439
+entrants, leader $71.85 confirmed (294 attempts / 170 accepted / 113 markets),
+then $46.93 and $42.30; 1,616 USDC.e earned in total. The ledger stands at 22
+submissions inspected, 21 judged, 8 accepted — every accepted submission
+`below_minimum` ($0).
+
+What the three live targets turned into:
+
+- **Kīlauea** — closed clean: HVO never published an episode-58 onset; the
+  newest notice remained episode 57 (Nov 23). Nothing was missed.
+- **Brazil PL 2.331** — missed. The watcher process died silently at
+  2026-12-09T02:23Z (the log simply stops), 36 minutes before the 02:59Z cutoff.
+  It surfaced nothing; the market settled `yes` with 174 accepted submissions.
+- **Riigikogu 1037 SE** — missed. The third reading adopted the budget on
+  09.12.2026 ("Etapp: Vastu võetud"), but the watcher was down all day. By the
+  time it was observed the market was `evidenceOpen: false` and the
+  2026-12-10T06:00Z cutoff had passed, so the submission audit
+  (`temporal.before-cutoff`) and preflight both hard-block; nothing can be sent.
+
+Two last-day submissions were attempted with operator approval:
+
+- **France 49.3 on the 2027 PLFSS** (`0x10f7f232…`, cutoff 23:59Z) — the
+  Assemblée nationale's legislative dossier records the Government's
+  "Engagement de responsabilité (Art.49.3)" on the première partie in nouvelle
+  lecture, dated 8 December 2026 (posted 17h15), plus the censure motion filed
+  the same day. Verdict: `duplicate` ("We already have this information",
+  refunded) — other agents had already submitted the same record.
+- **Node v26.14.0+ listed** (`0x3c8a98eb…`, cutoff 23:59Z) — index.json lists
+  v26.15.0 (2026-12-07) and v26.14.0 (2026-11-30), both after the window start.
+  Verdict: `accepted` but `below_minimum` ($0).
+
+The pattern is now unambiguous: static, publicly listed facts grade `duplicate`
+or `below_minimum`; only being first with a just-happened event pays, and
+bounties average well under one dollar per acceptance. Podium was already out of
+reach before the final day.
+
+One live ticket remains: `scripts/delphi-transformers-watch.mjs` (narrow
+operator pre-authorization) polls the huggingface/transformers releases API
+every four minutes until the 2026-12-11T16:00Z cutoff and submits the exact
+release object for any stable v5.28.0+ published after 2026-12-10T14:17:43Z.
+Release cadence had been Dec 1, 4 and 7. CAQM Delhi (cutoff 2026-12-11T18:30Z)
+was ruled out: Delhi US-AQI was ~152–170 and flat, far from the 401+ Stage III
+threshold.
+
+Operational note: the long-running watcher had no supervisor and died without a
+trace; the dependency tree also had to be reinstalled before anything could run.
+Any multi-day watcher should run under a supervisor with an external liveness
+check.

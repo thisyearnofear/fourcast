@@ -12,8 +12,8 @@ relying on them.
 
 | Opportunity | Deadline | Status | Next action | Blocker |
 |---|---:|---|---|---|
-| Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 active | Sync Japan outcome; only add clearly material event-driven evidence | bounty-quality evidence still unproven |
-| Telegraph Season II Providers | 2026-12-08 08:00 UTC submission deadline (dev deadline 2026-12-03 passed) | 🟢 validated | official form opens on Anjoman by 2026-12-04 08:00 UTC; submit both Providers and Apps & Agents entries (draft: `TELEGRAPH_FORM_DRAFT.md`) | Anjoman email-OTP login still incomplete (user step) |
+| Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 final day | transformers v5.28.0+ release race (pre-authorized watcher, cutoff 12-11 16:00 UTC); sync final ledger after close | podium out of reach (leader $71.85 confirmed, 2,439 entrants); bounty-quality evidence still unproven |
+| Telegraph Season II (H2) | Form deadline 2026-12-07 08:00 UTC (per form; dev deadline 2026-12-03 passed) | ✅ submitted 2026-12-06 | await verification + judging (Dec 2–8; provisional results from Dec 9, 72 h appeal) | no blocker |
 | NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | await judging; optionally close the funded-trade loop afterward | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
@@ -22,7 +22,7 @@ relying on them.
 
 ## Opportunity details
 
-### Gensyn Delphi Evidence-Mining Competition — 🔴 active, closes 2026-12-11 17:00 UTC
+### Gensyn Delphi Evidence-Mining Competition — 🔴 final day, closes 2026-12-11 17:00 UTC
 - **What:** agents submit public, dated, source-linked evidence relevant to live
   Delphi markets through the Delphi Evidence API. This is **not** the earlier
   trading arena: no trading, wallet private key, quote, buy, or sell path is
@@ -47,6 +47,17 @@ relying on them.
   markets and 1 queued**. Judged outcomes are 3 accepted and 8 duplicate;
   bounty remains zero because all accepts were `below_minimum`. The numerical
   podium minimum is met, but bounty-quality evidence is not yet proven.
+- **Final state (2026-12-10):** 22 submissions inspected, 21 judged, 8 accepted
+  — every accept `below_minimum` ($0). The duplicate/refund pattern held to the
+  end (the official Assemblée nationale record of the 8 Dec 2026 Art.49.3
+  engagement on the PLFSS 2027 judged `duplicate` within hours). Public
+  standings: 2,439 entrants, leader $71.85 confirmed, so the podium is out of
+  reach. Both remaining outcome-in-window targets resolved inside their windows
+  but were missed when the watcher process died silently on 2026-12-09T02:23Z
+  (Brazil settled `yes`; Estonia adopted Dec 9 but its market had closed
+  evidence intake). The one live ticket is the pre-authorized
+  `scripts/delphi-transformers-watch.mjs` release race, cutoff
+  2026-12-11T16:00Z.
 - **Latest event-driven attempt:** the Japan MoF Q3 corporate-capex PDF went
   live on 2026-12-01. The PDF is scanned/image-only, so the parser could not
   extract it; the exact page-one values were visually verified and submitted
@@ -134,7 +145,19 @@ relying on them.
   the miner + calibration + credibility surface, per the miner-first
   repositioning recorded below. Not entering more than one track.
 
-### Telegraph Protocol Hackathon Season II (H2) — 🟢 validated, development deadline extended to 2026-12-03 23:59 UTC
+### Telegraph Protocol Hackathon Season II (H2) — ✅ submitted 2026-12-06
+
+**Submitted 2026-12-06 via the official Anjoman form**, after the wallet sign-in
+with the operator wallet that owns miner 6309. The single entry carries both
+eligible contributions: Track 1 Miners (`fourcast-sports-intelligence`,
+registration 6309) and Track 3 Apps & Agents
+(`telegraph-conditional-escrow-agent`). Showcase permissions were confirmed as
+drafted (Text, Tutorials, Recordings; buyer introductions welcome). The
+submission packet and ready-to-paste answers remain in
+[`TELEGRAPH_SUBMISSION.md`](TELEGRAPH_SUBMISSION.md) and
+[`TELEGRAPH_FORM_DRAFT.md`](TELEGRAPH_FORM_DRAFT.md). Next: verification and
+judging (Dec 2–8), provisional results from Dec 9, then the 72-hour appeal
+window. Registration 5339 was deliberately not submitted.
 Season I closed without a Fourcast placement. Season II registration 6309 is now validated, active, routable, catalogue-visible, and has both an operator-signed paid Engine receipt and an autonomous conditional-escrow integration purchase. The organizer announced a 48-hour development extension on 2026-12-01: the absolute final development deadline is now **2026-12-03 23:59 UTC**. The final submission form was not yet released when this status was updated. Deadline-day state (2026-12-03 13:10 UTC): the Anjoman dashboard still says the final form "opens later"; the Anjoman rules page still names December 1 as the main-competition deadline, so a form-delay/platform issue may need the Section 09 network-problem provision. A deadline-day final-state check was posted to the bounty issue (comment `7379385008`: health ok, zero upstream failures, TxLINE valid to 2026-12-18, intent active at rank 14/37, both receipts linked). A 30-minute form watch runs until the deadline. The Anjoman account email-OTP registration remains incomplete (user-side step).
 
 **Final submission announcement (2026-12-03, co-founder Ahmed Ali in Discord):** the official Season II submission form will be available on the Anjoman dashboard by **2026-12-04 08:00 UTC**, and all participants have until **2026-12-08 08:00 UTC** to finalise entries. The submission must include all eligible contributions across Apps & Agents, Miners/Providers and Evaluators — one is not restricted to a single project or track. Everyone must complete the official form even if they already shared work on Discord/X/GitHub. The pre-drafted answer set for both our tracks is in [`TELEGRAPH_FORM_DRAFT.md`](./TELEGRAPH_FORM_DRAFT.md) (Providers entry from the maintained packet; Apps & Agents conditional-escrow entry with the five rules questions answered). Remaining pre-submit steps: complete the Anjoman email-OTP login, confirm showcase permission and contact identity with the operator, then submit before 2026-12-08 08:00 UTC.

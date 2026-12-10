@@ -1,5 +1,10 @@
 # Telegraph Season II — Providers submission packet
 
+**Status:** submitted 2026-12-06 at https://fourcastapp.vercel.app via the
+Anjoman form — single entry: Track 1 miner `fourcast-sports-intelligence`
+(registration `6309`) + Track 3 app `telegraph-conditional-escrow-agent`.
+Judging runs through Dec 8; provisional results from Dec 9 with a 72 h appeal.
+
 **Track:** Miners / Providers
 **Entry:** `fourcast-sports-intelligence`
 **Product:** settlement reader for named Polymarket and Kalshi markets

@@ -1,13 +1,23 @@
 # Telegraph H2 — official form answer draft
 
-> Prepared 2026-12-03 after the organizer's final submission announcement:
-> the official form opens on the Anjoman dashboard by 2026-12-04 08:00 UTC;
-> entries are due 2026-12-08 08:00 UTC. One submission may include every
-> eligible contribution across all tracks. This file is the ready-to-paste
-> answer set: the Providers entry is copied from the maintained packet in
+> Submitted 2026-12-06 from the Anjoman dashboard as a single entry: Track 1
+> miner `fourcast-sports-intelligence` (registration `6309`) plus the Track 3
+> app `telegraph-conditional-escrow-agent`. Showcase permissions were released
+> per the operator's choice (text, images, recordings, tutorials, Anjoman
+> experiences). Miner registration `5339` was deliberately left unsubmitted.
+> This file remains the ready-to-paste answer set for reference; the Providers
+> entry is copied from the maintained packet in
 > [`TELEGRAPH_SUBMISSION.md`](./TELEGRAPH_SUBMISSION.md); the Apps & Agents
-> entry is drafted here. Before submitting, confirm the showcase-permission
-> choice with the operator (user) and complete the Anjoman email-OTP login.
+> entry is drafted here.
+
+## Pre-submit checklist
+
+- [x] Anjoman account email-OTP login completed (operator/user step).
+- [x] Confirm showcase permission and contact identity with the operator.
+- [x] Paste Providers entry from the maintained packet (re-read it on the day).
+- [x] Paste Apps & Agents entry from this file.
+- [x] Attach/verify evidence links render publicly.
+- [x] Submit before 2026-12-08 08:00 UTC (submitted 2026-12-06).
 
 ## Track 1 entry — Miners / Providers
 

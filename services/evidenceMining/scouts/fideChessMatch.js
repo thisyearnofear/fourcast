@@ -4,10 +4,23 @@ const UA = 'fourcast-evidence-miner/0.1 (https://github.com/thisyearnofear/fourc
 const OFFICIAL_BROADCASTS = 'https://lichess.org/api/broadcast?nb=30';
 const TOUR_NAME = 'FIDE World Chess Championship 2026';
 const TOUR_SLUG = 'fide-world-chess-championship-2026';
-const MAX_TARGET_GAME = 8;
+const LEGACY_TARGET_GAME = 8;
+const LEGACY_MIN_GAME = 6;
+const POINTS_TARGET_GAME = 14;
+// Games 1-10 had completed before the points market was watched, so the first
+// genuinely fresh evidence is Game 11's result.
+const POINTS_MIN_GAME = 11;
+const POINTS_THRESHOLD = 7.5;
+
+function isPointsQuestion(question) {
+  return /at least 7\.5 points after Game 14/i.test(question || '') && /Gukesh/i.test(question || '') && /Sindarov/i.test(question || '');
+}
 
 function supportsQuestion(question) {
-  return /After Game 8/i.test(question || '') && /Sindarov/i.test(question || '') && /strictly more points/i.test(question || '');
+  return (
+    (/After Game 8/i.test(question || '') && /Sindarov/i.test(question || '') && /strictly more points/i.test(question || '')) ||
+    isPointsQuestion(question)
+  );
 }
 
 function statusPoints(status) {
@@ -54,8 +67,9 @@ export const fideChessMatchScout = {
     if (!tour) return [];
 
     const rounds = tour.rounds
-      .filter((r) => /^Game [1-8]$/.test(r.name || ''))
+      .filter((r) => /^Game \d+$/.test(r.name || ''))
       .map((r) => ({ ...r, gameNumber: Number(r.name.match(/Game (\d+)/)[1]) }))
+      .filter((r) => r.gameNumber <= POINTS_TARGET_GAME)
       .sort((a, b) => a.gameNumber - b.gameNumber);
     const detailed = [];
     for (const round of rounds) {
@@ -68,9 +82,10 @@ export const fideChessMatchScout = {
     if (!detailed.length) return [];
 
     const latest = detailed[detailed.length - 1];
-    // Game 5's result was broadly reported before this scout existed. The timing edge starts
-    // when Game 6 or later completes, so do not generate a candidate for stale Game 1-5 state.
-    if (latest.round.gameNumber < 6) return [];
+    const pointsQuestion = isPointsQuestion(market.question);
+    // Results from before this scope started watching were broadly reported
+    // already, so generate candidates only for genuinely fresh completed games.
+    if (latest.round.gameNumber < (pointsQuestion ? POINTS_MIN_GAME : LEGACY_MIN_GAME)) return [];
     const totals = detailed.reduce((acc, row) => {
       acc.sindarov += row.points.sindarov;
       acc.gukesh += row.points.gukesh;
@@ -79,13 +94,21 @@ export const fideChessMatchScout = {
     const latestStatus = latest.game.status;
     const latestPlayers = latest.game.players.map((p) => p.name).join(' vs ');
     const completed = detailed.map((row) => `Game ${row.round.gameNumber} ${row.game.status}`).join(', ');
-    const remainingGames = MAX_TARGET_GAME - latest.round.gameNumber;
+    const targetGame = pointsQuestion ? POINTS_TARGET_GAME : LEGACY_TARGET_GAME;
+    const remainingGames = targetGame - latest.round.gameNumber;
+    const clinched = pointsQuestion && (totals.sindarov >= POINTS_THRESHOLD || totals.gukesh >= POINTS_THRESHOLD);
 
-    const note =
-      `As of ${isoDateOnly(now)}: the Lichess official broadcast for the FIDE World Championship shows Game ${latest.round.gameNumber} finished ${latestStatus} (${latestPlayers}). ` +
-      `Completed results through Game ${latest.round.gameNumber}: ${completed}. This gives Sindarov ${totals.sindarov} points and Gukesh ${totals.gukesh} points, ` +
-      `${remainingGames} game${remainingGames === 1 ? '' : 's'} before the market's after-Game-8 checkpoint. ` +
-      `This is completed-game evidence, not a prediction of Games ${latest.round.gameNumber + 1}-8.`;
+    const note = pointsQuestion
+      ? `As of ${isoDateOnly(now)}: the Lichess official broadcast for the FIDE World Championship shows Game ${latest.round.gameNumber} finished ${latestStatus} (${latestPlayers}). ` +
+        `Completed results through Game ${latest.round.gameNumber}: ${completed}. That leaves Sindarov on ${totals.sindarov.toFixed(1)} points and Gukesh on ${totals.gukesh.toFixed(1)} ` +
+        (clinched
+          ? `so the market's 7.5-point condition is already met by one player whose total cannot fall in the remaining games. `
+          : `and, with ${remainingGames} game${remainingGames === 1 ? '' : 's'} left before the Game 14 checkpoint, reaching 7.5 points still needs ${(POINTS_THRESHOLD - totals.sindarov).toFixed(1)} more points from Sindarov and ${(POINTS_THRESHOLD - totals.gukesh).toFixed(1)} from Gukesh. `) +
+        `This is completed-game evidence, not a call on the remaining games.`
+      : `As of ${isoDateOnly(now)}: the Lichess official broadcast for the FIDE World Championship shows Game ${latest.round.gameNumber} finished ${latestStatus} (${latestPlayers}). ` +
+        `Completed results through Game ${latest.round.gameNumber}: ${completed}. This gives Sindarov ${totals.sindarov} points and Gukesh ${totals.gukesh} points, ` +
+        `${remainingGames} game${remainingGames === 1 ? '' : 's'} before the market's after-Game-8 checkpoint. ` +
+        `This is completed-game evidence, not a prediction of Games ${latest.round.gameNumber + 1}-8.`;
 
     return [createEvidenceCandidate({
       market,
@@ -106,6 +129,18 @@ export const fideChessMatchScout = {
           latestPlayers,
           totals,
           completedGames: detailed.map((row) => ({ game: row.round.gameNumber, status: row.game.status, sindarovPoints: row.points.sindarov })),
+          targetGame,
+          remainingGames,
+          ...(pointsQuestion
+            ? {
+                pointsThreshold: POINTS_THRESHOLD,
+                needed: {
+                  sindarov: Number((POINTS_THRESHOLD - totals.sindarov).toFixed(1)),
+                  gukesh: Number((POINTS_THRESHOLD - totals.gukesh).toFixed(1)),
+                },
+                clinched,
+              }
+            : {}),
         },
       },
     })];

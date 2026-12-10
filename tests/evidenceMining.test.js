@@ -13,15 +13,20 @@ import {
   validateApprovedSubmissionCandidate,
 } from '../services/evidenceMining/submission.js';
 import { arcAgiLeaderboardScout } from '../services/evidenceMining/scouts/arcAgiLeaderboard.js';
+import { brazilSenateStreamingScout } from '../services/evidenceMining/scouts/brazilSenateStreaming.js';
 import { caqmGrapOrdersScout } from '../services/evidenceMining/scouts/caqmGrapOrders.js';
 import { goReleaseHistoryScout } from '../services/evidenceMining/scouts/goReleaseHistory.js';
 import { fideChessMatchScout } from '../services/evidenceMining/scouts/fideChessMatch.js';
 import { ietfDiscussScout } from '../services/evidenceMining/scouts/ietfDiscuss.js';
 import { parseCapexPdfTextItems } from '../services/evidenceMining/scouts/japanCorporateCapex.js';
+import { kilaueaEpisodeScout } from '../services/evidenceMining/scouts/kilaueaEpisode.js';
 import { koreaBudgetNegotiationsScout } from '../services/evidenceMining/scouts/koreaBudgetNegotiations.js';
 import { nwsCentralParkScout } from '../services/evidenceMining/scouts/nwsCentralPark.js';
+import { noaaRiverStageScout } from '../services/evidenceMining/scouts/noaaRiverStage.js';
+import { caisoDemandScout, extractZipTexts, parseOasisLoadForecast } from '../services/evidenceMining/scouts/caisoDemand.js';
 import { githubReleaseWindowScout, nodeDistReleaseScout, wikipediaArticleCountScout } from '../services/evidenceMining/scouts/publicDataApis.js';
 import { rhineKaubScout } from '../services/evidenceMining/scouts/rhineKaub.js';
+import { riigikoguBudgetScout } from '../services/evidenceMining/scouts/riigikoguBudget.js';
 import { sloveniaZiursPollsScout } from '../services/evidenceMining/scouts/sloveniaZiursPolls.js';
 import { swissCpiConsensusScout } from '../services/evidenceMining/scouts/swissCpiConsensus.js';
 import { usdmStateDroughtScout } from '../services/evidenceMining/scouts/usdmStateDrought.js';
@@ -35,6 +40,34 @@ function mockResponse(body, { status = 200 } = {}) {
     json: async () => body,
     text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
   };
+}
+
+function makeStoredZip(name, text) {
+  const data = Buffer.from(text, 'utf8');
+  const fileName = Buffer.from(name, 'utf8');
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt16LE(0, 8);
+  local.writeUInt32LE(data.length, 18);
+  local.writeUInt32LE(data.length, 22);
+  local.writeUInt16LE(fileName.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt32LE(data.length, 20);
+  central.writeUInt32LE(data.length, 24);
+  central.writeUInt16LE(fileName.length, 28);
+  central.writeUInt32LE(0, 42);
+  const centralOffset = 30 + fileName.length + data.length;
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(central.length + fileName.length, 12);
+  eocd.writeUInt32LE(centralOffset, 16);
+  return Buffer.concat([local, fileName, data, central, fileName, eocd]);
 }
 
 function market(overrides = {}) {
@@ -277,6 +310,76 @@ describe('deterministic scouts', () => {
     expect(candidates[0].extractedFacts.latestValueCm).toBe(92);
   });
 
+  it('extracts a forecast pinned to the target time from the NWPS gauge feed', async () => {
+    const m = market({
+      question: 'Will NWS gauge CIRI2 (Ohio R. at Cairo, IL) read ≥17.5 ft at 12:00 UTC on Dec 8, 2026?',
+      category: 'weather_energy_crops',
+      dataSources: ['https://water.noaa.gov/gauges/ciri2'],
+    });
+    const stageflow = {
+      observed: {
+        issuedTime: '2026-11-29T21:00:00Z',
+        data: [
+          { validTime: '2026-11-29T18:00:00Z', generatedTime: '2026-11-29T18:24:00Z', primary: 23.0 },
+          { validTime: '2026-11-29T21:00:00Z', generatedTime: '2026-11-29T21:24:00Z', primary: 23.25 },
+        ],
+      },
+      forecast: {
+        issuedTime: '2026-11-29T16:54:00Z',
+        data: [
+          { validTime: '2026-12-08T06:00:00Z', generatedTime: '2026-11-29T17:09:00Z', primary: 25.2 },
+          { validTime: '2026-12-08T12:00:00Z', generatedTime: '2026-11-29T17:09:00Z', primary: 26.4 },
+          { validTime: '2026-12-08T18:00:00Z', generatedTime: '2026-11-29T17:09:00Z', primary: 26.9 },
+        ],
+      },
+    };
+    const fetchImpl = async () => mockResponse(stageflow);
+    expect(noaaRiverStageScout.supports(m)).toBe(true);
+    const candidates = await noaaRiverStageScout.scout(m, { fetchImpl, now: NOW });
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].note).toContain('23.25 ft');
+    expect(candidates[0].note).toContain('26.4 ft at 2026-12-08T12:00:00Z');
+    expect(candidates[0].extractedFacts.marginFt).toBeCloseTo(8.9, 5);
+    expect(candidates[0].evidenceNature).toBe('forecast');
+    expect(auditEvidenceCandidate(candidates[0], { now: NOW }).status).toBe('pass');
+  });
+
+  it('reads the exact CAISO interval from an OASIS SLD_FCST zip', async () => {
+    const m = market({
+      question: 'Will CAISO current demand at 17:00 Pacific (01:00 UTC Dec 9) on Dec 8, 2026 be 27,000 MW or higher?',
+      category: 'weather_energy_crops',
+      dataSources: ['https://www.caiso.com/todays-outlook'],
+    });
+    const row = (item, value) =>
+      `<REPORT_DATA><DATA_ITEM>${item}</DATA_ITEM><RESOURCE_NAME>CA ISO-TAC</RESOURCE_NAME>` +
+      `<INTERVAL_START_GMT>2026-12-09T01:00:00-00:00</INTERVAL_START_GMT>` +
+      `<INTERVAL_END_GMT>2026-12-09T02:00:00-00:00</INTERVAL_END_GMT><VALUE>${value}</VALUE></REPORT_DATA>`;
+    const xml =
+      '<?xml version="1.0"?><OASISReport>' +
+      row('SYS_FCST_2DA_MW', '27923.13') +
+      row('SYS_FCST_7DA_MW', '27763.05') +
+      '<REPORT_DATA><DATA_ITEM>SYS_FCST_2DA_MW</DATA_ITEM><RESOURCE_NAME>PGE-TAC</RESOURCE_NAME>' +
+      '<INTERVAL_START_GMT>2026-12-09T01:00:00-00:00</INTERVAL_START_GMT>' +
+      '<INTERVAL_END_GMT>2026-12-09T02:00:00-00:00</INTERVAL_END_GMT><VALUE>25711</VALUE></REPORT_DATA>' +
+      '</OASISReport>';
+    const zip = makeStoredZip('report.xml', xml);
+    const urls = [];
+    const fetchImpl = async (url) => {
+      urls.push(String(url));
+      return { ok: true, status: 200, arrayBuffer: async () => zip };
+    };
+    expect(extractZipTexts(zip).join('')).toContain('CA ISO-TAC');
+    expect(parseOasisLoadForecast(xml)).toHaveLength(3);
+    expect(caisoDemandScout.supports(m)).toBe(true);
+    const candidates = await caisoDemandScout.scout(m, { fetchImpl, now: NOW });
+    expect(urls[0]).toContain('startdatetime=20261208T01:00-0000');
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].note).toContain('27923 MW');
+    expect(candidates[0].note).toContain('923 MW above');
+    expect(candidates[0].extractedFacts).toMatchObject({ thresholdMw: 27000, dayAheadPublished: false, leadForecastMw: 27923.13 });
+    expect(auditEvidenceCandidate(candidates[0], { now: NOW }).status).toBe('pass');
+  });
+
   it('extracts current evidence from official USDM state statistics', async () => {
     const m = market({
       question: 'Will the USDM map valid Dec 1, 2026 show 61.5%+ of Oklahoma in severe drought (D2+)?',
@@ -449,6 +552,110 @@ describe('deterministic scouts', () => {
     expect(candidates[0].extractedFacts.totals).toEqual({ sindarov: 3.5, gukesh: 2.5 });
     expect(candidates[0].note).toContain('Game 6 finished ½-½');
     expect(auditEvidenceCandidate(candidates[0], { now: NOW }).status).toBe('pass');
+  });
+
+  it('surfaces the Game 14 points-market state only after Game 11 completes', async () => {
+    const rounds = Array.from({ length: 11 }, (_, i) => ({ id: `round${i + 1}x`, name: `Game ${i + 1}`, slug: `game-${i + 1}`, url: `https://lichess.org/broadcast/test/game-${i + 1}/round${i + 1}x` }));
+    const ndjson = `${JSON.stringify({ tour: { name: 'FIDE World Chess Championship 2026' }, rounds })}\n`;
+    const statuses = { 5: '1-0', 6: '0-1' };
+    const fetchImpl = async (url) => {
+      if (String(url).includes('api/broadcast?')) return mockResponse(ndjson);
+      const n = Number(String(url).match(/game-(\d+)/)[1]);
+      const pair = n % 2 ? ['Sindarov, Javokhir', 'Gukesh D'] : ['Gukesh D', 'Sindarov, Javokhir'];
+      return mockResponse({ games: [{ name: pair.join(' - '), players: pair.map((name) => ({ name })), status: statuses[n] || '½-½' }] });
+    };
+    const m = market({ question: 'Will either Gukesh or Sindarov have at least 7.5 points after Game 14 (Dec 11, 2026), making tiebreaks unnecessary, per fide.com?', category: 'niche_community' });
+    const candidates = await fideChessMatchScout.scout(m, { fetchImpl, now: NOW });
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].extractedFacts.latestGame).toBe(11);
+    expect(candidates[0].extractedFacts.totals).toEqual({ sindarov: 6.5, gukesh: 4.5 });
+    expect(candidates[0].extractedFacts.needed).toEqual({ sindarov: 1, gukesh: 3 });
+    expect(candidates[0].extractedFacts.clinched).toBe(false);
+    expect(candidates[0].note).toContain('1.0 more points');
+    expect(auditEvidenceCandidate(candidates[0], { now: NOW }).status).toBe('pass');
+  });
+
+  it('surfaces an HVO episode 58 onset notice with the onset converted to UTC', async () => {
+    const html =
+      '<a href="https://volcanoes.usgs.gov/hans-public/vona/DOI-USGS-HVO-2026-12-08T05:12:00+00:00">' +
+      'HVO Kilauea ORANGE/WATCH - Episode 58 of the ongoing Halemaʻumaʻu eruption began at 7:10 p.m. HST on December 7, 2026</a>';
+    const m = market({
+      question: 'Will Kīlauea lava fountaining episode 58 begin before Dec 9, 2026 00:00 HST (10:00 UTC), per the onset time HVO reports?',
+      category: 'niche_community',
+      evidenceCutoffAt: '2026-12-08T12:00:00.000Z',
+      closesAt: '2026-12-09T12:00:00.000Z',
+    });
+    const candidates = await kilaueaEpisodeScout.scout(m, { fetchImpl: async () => mockResponse(html), now: NOW });
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].extractedFacts.onsetUtc).toBe('2026-12-08T05:10:00.000Z');
+    expect(candidates[0].extractedFacts.onsetWithinMarketWindow).toBe(true);
+    expect(auditEvidenceCandidate(candidates[0], { now: NOW }).status).toBe('pass');
+  });
+
+  it('reports the absence of an episode 58 onset notice inside the final 90 minutes', async () => {
+    const html =
+      '<a href="https://volcanoes.usgs.gov/hans-public/vona/DOI-USGS-HVO-2026-11-23T12:00:58+00:00">' +
+      'HVO Kilauea YELLOW/ADVISORY - Episode 57 of the ongoing Halemaʻumaʻu eruption ended abruptly at 6:00 a.m. HST on November 23, 2026</a>';
+    const m = market({
+      question: 'Will Kīlauea lava fountaining episode 58 begin before Dec 9, 2026 00:00 HST (10:00 UTC), per the onset time HVO reports?',
+      category: 'niche_community',
+      evidenceCutoffAt: '2026-11-29T22:00:00.000Z',
+      closesAt: '2026-12-09T12:00:00.000Z',
+    });
+    const candidates = await kilaueaEpisodeScout.scout(m, { fetchImpl: async () => mockResponse(html), now: NOW });
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].extractedFacts.episode58NoticeCount).toBe(0);
+    expect(candidates[0].evidenceNature).toBe('current_state');
+    expect(auditEvidenceCandidate(candidates[0], { now: NOW }).status).toBe('pass');
+  });
+
+  it('holds the Brazil Senate streaming record until the plenary state moves', async () => {
+    const m = market({
+      question: "Will Brazil's Federal Senate approve the streaming bill (PL 2.331/2022, Câmara substitute) in plenary by Dec 9, 2026 23:59 Brasília time?",
+      category: 'politics_elections',
+      evidenceCutoffAt: '2026-12-09T02:59:00.000Z',
+      closesAt: '2026-12-10T02:59:00.000Z',
+    });
+    const page = (estado) =>
+      '<html><body>' +
+      `<p>Estado atual: 04/12/2026 - ${estado} Participe</p>` +
+      '<p>Relator atual: Senador Eduardo Gomes</p>' +
+      '<p>Último local: 08/05/2026 - Plenário do Senado Federal</p>' +
+      '<p>Última atualização de dados legislativos: 07/12/2026 10:50</p>' +
+      '</body></html>';
+    const now = new Date('2026-12-08T04:00:00.000Z');
+    expect(brazilSenateStreamingScout.supports(m)).toBe(true);
+    const queued = await brazilSenateStreamingScout.scout(m, { fetchImpl: async () => mockResponse(page('INCLUÍDA EM ORDEM DO DIA')), now });
+    expect(queued).toHaveLength(0);
+    const moved = await brazilSenateStreamingScout.scout(m, { fetchImpl: async () => mockResponse(page('APROVADA')), now });
+    expect(moved).toHaveLength(1);
+    expect(moved[0].extractedFacts.estadoAtual).toBe('APROVADA');
+    expect(moved[0].sourceClass).toBe('official_page');
+    expect(auditEvidenceCandidate(moved[0], { now }).status).toBe('pass');
+  });
+
+  it('holds the Riigikogu budget record until the third-reading status moves', async () => {
+    const m = market({
+      question: "Will the Riigikogu pass Estonia's 2027 State Budget Act (1037 SE) in its third reading vote by Dec 11, 2026 06:00 UTC?",
+      category: 'politics_elections',
+      evidenceCutoffAt: '2026-12-10T06:00:00.000Z',
+      closesAt: '2026-12-11T06:00:00.000Z',
+    });
+    const api = (status, proceeding) => ({
+      activeDraftStage: 'KOLMAS_LUGEMINE',
+      activeDraftStatus: status,
+      activeDraftStatusDate: '2026-11-17',
+      proceedingStatus: proceeding,
+    });
+    const now = new Date('2026-12-08T04:00:00.000Z');
+    expect(riigikoguBudgetScout.supports(m)).toBe(true);
+    const queued = await riigikoguBudgetScout.scout(m, { fetchImpl: async () => mockResponse(api('SAADETUD_III_LUGEMISELE', undefined)), now });
+    expect(queued).toHaveLength(0);
+    const voted = await riigikoguBudgetScout.scout(m, { fetchImpl: async () => mockResponse(api('VASTU_VOETUD', 'PROCESSED')), now });
+    expect(voted).toHaveLength(1);
+    expect(voted[0].extractedFacts.status).toBe('VASTU_VOETUD');
+    expect(voted[0].note).toContain('(adopted)');
+    expect(auditEvidenceCandidate(voted[0], { now }).status).toBe('pass');
   });
 
   it('parses Japanese corporate-capex PDF positional text items', () => {
