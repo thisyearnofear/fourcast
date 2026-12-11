@@ -590,14 +590,27 @@ bounties average well under one dollar per acceptance. Podium was already out of
 reach before the final day.
 
 One live ticket remains: `scripts/delphi-transformers-watch.mjs` (narrow
-operator pre-authorization) polls the huggingface/transformers releases API
-every four minutes until the 2026-12-11T16:00Z cutoff and submits the exact
-release object for any stable v5.28.0+ published after 2026-12-10T14:17:43Z.
-Release cadence had been Dec 1, 4 and 7. CAQM Delhi (cutoff 2026-12-11T18:30Z)
+operator pre-authorization) polls the huggingface/transformers releases API,
+with a quota-free Atom-feed fallback, every four minutes until the
+2026-12-11T16:00Z cutoff and submits the exact release object for any stable
+v5.28.0+ published after 2026-12-10T14:17:43Z. Release cadence had been Dec 1,
+4 and 7. CAQM Delhi (cutoff 2026-12-11T18:30Z)
 was ruled out: Delhi US-AQI was ~152–170 and flat, far from the 401+ Stage III
 threshold.
 
-Operational note: the long-running watcher had no supervisor and died without a
-trace; the dependency tree also had to be reinstalled before anything could run.
-Any multi-day watcher should run under a supervisor with an external liveness
-check.
+The France 49.3 window closed too: the Assemblée nationale record shows the
+censure motions filed 8 December are debated on Friday 11 December, after the
+market's 23:59Z evidence cutoff, so no second engagement could land in scope.
+
+**Outcome (2026-12-11T16:01Z):** the watch ran to the cutoff under launchd and
+stopped cleanly (`cutoff_passed`); the newest stable release at cutoff was
+v5.27.1, so no v5.28.0+ publication fell inside the window and nothing was
+submitted. Final ledger: 22 submissions inspected, 21 judged, 8 accepted —
+every accept `below_minimum`, $0 judgement and $0 settlement reward.
+
+Operational note: the long-running watcher originally had no supervisor and
+died without a trace twice (nohup and a bash supervisor both lost the process
+silently). It was moved under a launchd agent with KeepAlive on failure, which
+was verified by kill/restart, and it then ran to its cutoff without gaps. Any
+multi-day watcher should run under an OS-level supervisor with an external
+liveness check.
