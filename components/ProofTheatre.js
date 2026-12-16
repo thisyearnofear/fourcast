@@ -17,24 +17,57 @@ import ReceiptCall from '@/components/ReceiptCall';
      3. Versioned policy gates (including failures)
      4. Immutable decision receipt
      5. TxLINE Merkle proof + Solana validation
-     6. Reconciliation: decision quality, policy adherence, calibration
+     6. Escrow settlement effect verification (Solana devnet match-escrow)
+     7. Reconciliation: decision quality, policy adherence, calibration
 
-   Composed entirely from /api/txline/verify — no parallel data model.
-
-   Mode-aware emphasis: each audience has a primary stage (analyst →
-   evidence, operator → decision/policy, allocator → reconciliation). The
-   lead stage renders with a quiet emerald marker; the rest of the chain
-   stays in the linear custody order so nothing is hidden.
+   Composed entirely from /api/txline/verify (including its canonical
+   decision-evidence-timeline/v1 payload) — no parallel data model.
    -------------------------------------------------------------------------- */
 
+const SAMPLE_DEVNET_SETTLEMENT_TX =
+  '4UE3YM9xQHVRSxfGecAfs82h56k4hH6LevHCM5KMygJ2Vd4apzACSByPJfyUt6LaqtUgUZR7L96wntrGwSJYTPzX';
+
 // Maps audience dossierLead to the matching ProofTheatre stage index.
-// evidence → 01, decision/policy → 03, verification → 05, timing/reconcile → 06.
+// evidence → 01, decision/policy → 03, verification → 05, timing/reconcile → 07.
 const LEAD_STAGE = {
   evidence: '01',
   decision: '03',
   policy: '03',
   verification: '05',
-  timing: '06',
+  timing: '07',
+};
+
+const TIMELINE_STATE_STYLE = {
+  complete: {
+    border: 'var(--mc-reconciled)',
+    color: 'var(--mc-reconciled)',
+    label: 'complete',
+  },
+  partial: {
+    border: 'var(--mc-sealed)',
+    color: 'var(--mc-sealed)',
+    label: 'partial',
+  },
+  pending: {
+    border: 'var(--mc-evidence)',
+    color: 'var(--mc-evidence)',
+    label: 'pending',
+  },
+  failed: {
+    border: 'var(--mc-breach)',
+    color: 'var(--mc-breach)',
+    label: 'failed',
+  },
+  missing: {
+    border: 'var(--mc-rule-strong)',
+    color: 'var(--color-ink-faint)',
+    label: 'missing',
+  },
+  not_applicable: {
+    border: 'var(--mc-rule)',
+    color: 'var(--color-ink-faint)',
+    label: 'n/a',
+  },
 };
 
 function formatTime(value) {
@@ -58,16 +91,30 @@ function pct(p) {
   return `${(p * 100).toFixed(1)}%`;
 }
 
+function shortAddr(value) {
+  if (!value || value.length <= 12) return value || '—';
+  return `${value.slice(0, 6)}…${value.slice(-4)}`;
+}
+
 export function ProofTheatre({ fixture, onClose }) {
   const [state, setState] = useState({ loading: true, data: null, error: null });
+  const [settlementTx, setSettlementTx] = useState('');
+  const [settlementInput, setSettlementInput] = useState('');
+  const [verifyingSettlement, setVerifyingSettlement] = useState(false);
   const { mode } = useAudience();
   const leadStage = LEAD_STAGE[AUDIENCE_META[mode]?.dossierLead ?? 'decision'] ?? '03';
   const [call, setCall] = useState(null);
 
-  // Accordion disclosure: each stage opens independently. Lead stage (per
-  // audience mode) is open by default; everything else stays collapsed so
-  // the chain-of-custody narrative is opt-in per step rather than dumped
-  // on the reader.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tx = params.get('settlementTx') || '';
+    if (tx) {
+      setSettlementTx(tx);
+      setSettlementInput(tx);
+    }
+  }, []);
+
   const [openStages, setOpenStages] = useState(() => new Set([leadStage]));
   const toggleStage = useCallback((index) => {
     setOpenStages((prev) => {
@@ -78,28 +125,39 @@ export function ProofTheatre({ fixture, onClose }) {
     });
   }, []);
 
-  // Spine fill — the spine's emerald overlay grows from the top of the
-  // chain down to the highest-open stage. This is the design.md "proof
-  // progression" motion: the reader's progression through the chain
-  // becomes a visual rhythm rather than a checklist.
-  const stageKeys = ['01', '02', '03', '04', '05', '06'];
+  const stageKeys = ['01', '02', '03', '04', '05', '06', '07'];
   const openIndexList = stageKeys.filter((k) => openStages.has(k)).map((k) => stageKeys.indexOf(k));
   const maxOpenIndex = openIndexList.length ? Math.max(...openIndexList) : -1;
   const spineFill = maxOpenIndex >= 0 ? (maxOpenIndex + 1) / stageKeys.length : 0;
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (txOverride = undefined) => {
     if (!fixture?.id) return;
+    const activeTx = txOverride !== undefined ? txOverride : settlementTx;
+    const isRefetch = txOverride !== undefined;
+    if (isRefetch) setVerifyingSettlement(true);
     try {
-      const res = await fetch(`/api/txline/verify?fixtureId=${encodeURIComponent(fixture.id)}`, { cache: 'no-store' });
+      const qs = new URLSearchParams({ fixtureId: String(fixture.id) });
+      if (activeTx) qs.set('settlementTx', activeTx);
+      const res = await fetch(`/api/txline/verify?${qs.toString()}`, { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || 'Verification unavailable');
       setState({ loading: false, data, error: null });
     } catch (error) {
       setState({ loading: false, data: null, error: error.message });
+    } finally {
+      if (isRefetch) setVerifyingSettlement(false);
     }
-  }, [fixture?.id]);
+  }, [fixture?.id, settlementTx]);
 
   useEffect(() => { load(); }, [load]);
+
+  const handleVerifySettlement = useCallback((txSig) => {
+    const clean = (txSig || '').trim();
+    setSettlementInput(clean);
+    setSettlementTx(clean);
+    setOpenStages((prev) => new Set([...prev, '06']));
+    load(clean);
+  }, [load]);
 
   const receipt = state.data?.receipt || {};
   const decision = receipt.decision || {};
@@ -108,6 +166,11 @@ export function ProofTheatre({ fixture, onClose }) {
   const integrity = receipt.integrity || {};
   const reconciliation = state.data?.reconciliation || {};
   const verification = state.data?.verification || {};
+  const settlementVerification = state.data?.settlementVerification || null;
+  const timeline = state.data?.evidenceTimeline || null;
+  const timelineStages = timeline?.stages || [];
+  const timelineGaps = timeline?.gaps || [];
+  const settlementStage = timelineStages.find((s) => s.id === 'settlement') || null;
   const proof = state.data?.proof || {};
   const outcome = reconciliation.outcome || {};
   const comparison = reconciliation.decisionVsOutcome || {};
@@ -116,6 +179,14 @@ export function ProofTheatre({ fixture, onClose }) {
 
   const verdict = (decision.verdict || 'REVIEW').toUpperCase();
   const reconciled = reconciliation.status === 'reconciled';
+  const completeStagesCount = timelineStages.filter((s) => s.state === 'complete').length;
+
+  const settlementColor =
+    settlementStage?.state === 'complete'
+      ? 'var(--mc-reconciled)'
+      : settlementStage?.state === 'failed'
+        ? 'var(--mc-breach)'
+        : 'var(--mc-sealed)';
 
   const stages = [
     { key: 'evidence', label: 'Pre-match evidence', detail: 'TxLINE consensus + cross-venue prices recorded pre-match' },
@@ -123,6 +194,7 @@ export function ProofTheatre({ fixture, onClose }) {
     { key: 'policy', label: 'Versioned policy gates', detail: 'every gate must clear before capital moves' },
     { key: 'receipt', label: 'Immutable decision receipt', detail: 'evidence + policy + simulation bound into one hash' },
     { key: 'proof', label: 'TxLINE Merkle proof + Solana validation', detail: 'on-chain anchor of the finalised stat' },
+    { key: 'settlement', label: 'Escrow settlement effect', detail: 'independent Solana match-escrow & txoracle CPI verification' },
     { key: 'reconcile', label: 'Reconciliation', detail: 'decision quality, policy adherence, calibration' },
   ];
 
@@ -168,10 +240,51 @@ export function ProofTheatre({ fixture, onClose }) {
         </div>
       </div>
 
+      {/* Canonical Evidence Timeline Strip (decision-evidence-timeline/v1) */}
+      {!state.loading && !state.error && timeline && (
+        <div className="relative border-b border-[var(--mc-rule)] bg-[var(--color-paper-deep)]/60 px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+              <span className="uppercase tracking-wider text-[var(--color-ink-muted)]">
+                {timeline.schemaVersion}
+              </span>
+              <span className="text-[var(--color-ink-faint)]">·</span>
+              <span className="text-[var(--mc-reconciled)]">
+                {completeStagesCount}/{timelineStages.length} verified
+              </span>
+              <span className="text-[var(--color-ink-faint)]">·</span>
+              <span className={timelineGaps.length > 0 ? 'text-[var(--mc-sealed)]' : 'text-[var(--mc-reconciled)]'}>
+                {timelineGaps.length === 0 ? '0 visible gaps' : `${timelineGaps.length} visible ${timelineGaps.length === 1 ? 'gap' : 'gaps'}`}
+              </span>
+            </div>
+            <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--color-ink-faint)]">
+              absence stays visible
+            </span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5" role="list" aria-label="Canonical evidence timeline stages">
+            {timelineStages.map((item) => {
+              const st = TIMELINE_STATE_STYLE[item.state] || TIMELINE_STATE_STYLE.missing;
+              return (
+                <span
+                  key={item.id}
+                  role="listitem"
+                  title={item.summary}
+                  className="inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider"
+                  style={{ borderColor: st.border, color: st.color }}
+                >
+                  <span>{item.id}</span>
+                  <span className="opacity-70">· {st.label}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="relative px-4 py-5 sm:px-6">
         {state.loading && (
           <div className="space-y-3">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
+            {[1, 2, 3, 4, 5, 6, 7].map((i) => (
               <div key={i} className="h-16 animate-pulse border border-[var(--mc-rule)] bg-[var(--mc-panel-ink)]" />
             ))}
           </div>
@@ -185,9 +298,6 @@ export function ProofTheatre({ fixture, onClose }) {
 
         {!state.loading && !state.error && (
           <ol className="relative">
-            {/* Vertical spine — gray base + emerald overlay that fills from
-                the top down to the highest-open stage. Reads as "proof
-                progression from sealed evidence to reconciliation". */}
             <span className="absolute left-[11px] top-2 bottom-2 w-px bg-[var(--mc-rule)]" aria-hidden="true" />
             <span
               className="absolute left-[11px] top-2 w-px origin-top bg-[var(--mc-reconciled)]/70 transition-transform duration-500 ease-out"
@@ -277,7 +387,7 @@ export function ProofTheatre({ fixture, onClose }) {
                   className={`mc-stamp ${(verification.verdict === 'verified' || verification.verdict === 'proof-present') ? 'mc-signal-animate' : ''}`}
                   style={{
                     color: verification.verdict === 'verified' || verification.verdict === 'proof-present' ? 'var(--mc-reconciled)' : verification.verdict?.includes('error') ? 'var(--mc-breach)' : 'var(--mc-sealed)',
-                    background: verification.verdict === 'verified' || verification.verdict === 'proof-present' ? 'color-mix(in oklab, var(--color-accent) 8%, transparent)' : 'rgba(245,197,107,0.08)',
+                    background: verification.verdict === 'verified' || verification.verdict === 'proof-present' ? 'color-mix(in oklab, var(--color-accent) 8%, transparent)' : 'color-mix(in oklab, var(--mc-sealed) 8%, transparent)',
                   }}
                 >
                   Solana · {verification.verdict || 'pending'}
@@ -292,7 +402,7 @@ export function ProofTheatre({ fixture, onClose }) {
                 <ul className="mt-2 space-y-1">
                   {verification.checks.map((c) => (
                     <li key={c.name} className="flex items-start gap-2 font-mono text-[10px]">
-                      <span className={`mt-0.5 inline-block h-1.5 w-1.5 ${c.ok === true ? 'bg-[var(--mc-reconciled)]' : c.ok === false ? 'bg-[var(--mc-breach)]' : 'bg-white/30'}`} />
+                      <span className={`mt-0.5 inline-block h-1.5 w-1.5 ${c.ok === true ? 'bg-[var(--mc-reconciled)]' : c.ok === false ? 'bg-[var(--mc-breach)]' : 'bg-[var(--color-ink-faint)]'}`} />
                       <span className="text-[var(--color-ink-muted)]">{c.name}</span>
                       {c.detail && <span className="text-[var(--color-ink-faint)]"> — {c.detail}</span>}
                     </li>
@@ -301,8 +411,78 @@ export function ProofTheatre({ fixture, onClose }) {
               )}
             </TheatreStage>
 
-            {/* 6. Reconciliation */}
-            <TheatreStage index="06" stage={stages[5]} color={reconciled ? 'var(--mc-reconciled)' : 'var(--mc-sealed)'} last isLead={leadStage === '06'} isOpen={openStages.has('06')} onToggle={() => toggleStage('06')}>
+            {/* 6. Escrow settlement effect verification */}
+            <TheatreStage index="06" stage={stages[5]} color={settlementColor} isLead={leadStage === '06'} isOpen={openStages.has('06')} onToggle={() => toggleStage('06')}>
+              <p className="text-xs leading-5 text-[var(--color-ink-muted)]">
+                {settlementStage?.summary || 'No settlement transaction linked to this decision timeline.'}
+              </p>
+
+              {settlementVerification?.verified && (
+                <div className="mt-2.5 space-y-2">
+                  <div className="grid grid-cols-2 gap-px border border-[var(--mc-rule)] bg-[var(--mc-rule)] sm:grid-cols-4">
+                    <TheatreMetric label="Payout" value={`${settlementVerification.payoutSol} SOL`} accent />
+                    <TheatreMetric label="Slot" value={settlementVerification.slot?.toLocaleString() || '—'} />
+                    <TheatreMetric label="Instruction" value={settlementVerification.settlementInstruction || 'SettlePolicy'} />
+                    <TheatreMetric label="txoracle CPI" value={settlementVerification.txoracleCpiVerified ? 'verified' : 'not invoked'} accent={settlementVerification.txoracleCpiVerified} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-[var(--color-ink-faint)]">
+                    <span>escrow <span className="text-[var(--color-ink)]">{shortAddr(settlementVerification.escrowAccount)}</span>{settlementVerification.escrowClosed ? ' (closed → 0)' : ''}</span>
+                    <span>recipient <span className="text-[var(--color-ink)]">{shortAddr(settlementVerification.recipient)}</span></span>
+                    {settlementVerification.explorerUrl && (
+                      <a
+                        href={settlementVerification.explorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[var(--mc-reconciled)] underline decoration-[var(--mc-reconciled)]/40 underline-offset-4 hover:text-[var(--color-ink)]"
+                      >
+                        Solana Explorer <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {settlementVerification && !settlementVerification.verified && !settlementVerification.rpcUnavailable && (
+                <p className="mt-2 border-l-2 border-[var(--mc-breach)] pl-2.5 font-mono text-[10px] text-[var(--mc-breach)]">
+                  Verification rejected: {settlementVerification.reason}
+                </p>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleVerifySettlement(settlementInput);
+                }}
+                className="mt-3 flex flex-wrap items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={settlementInput}
+                  onChange={(e) => setSettlementInput(e.target.value)}
+                  placeholder="Paste Solana devnet settlement tx signature…"
+                  aria-label="Solana settlement transaction signature"
+                  className="min-w-[220px] flex-1 border border-[var(--mc-rule)] bg-[var(--color-paper-deep)] px-2.5 py-1.5 font-mono text-[10px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-faint)] focus:border-[var(--color-accent)] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={verifyingSettlement}
+                  className="border border-[var(--mc-rule-strong)] px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--color-ink)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:opacity-50"
+                >
+                  {verifyingSettlement ? 'Verifying…' : 'Verify on-chain'}
+                </button>
+                <button
+                  type="button"
+                  disabled={verifyingSettlement}
+                  onClick={() => handleVerifySettlement(SAMPLE_DEVNET_SETTLEMENT_TX)}
+                  className="border border-[var(--mc-rule)] px-2.5 py-1.5 font-mono text-[10px] text-[var(--color-ink-muted)] transition hover:border-[var(--mc-reconciled)] hover:text-[var(--mc-reconciled)] disabled:opacity-50"
+                >
+                  Test devnet tx (4UE3YM9x…)
+                </button>
+              </form>
+            </TheatreStage>
+
+            {/* 7. Reconciliation */}
+            <TheatreStage index="07" stage={stages[6]} color={reconciled ? 'var(--mc-reconciled)' : 'var(--mc-sealed)'} last isLead={leadStage === '07'} isOpen={openStages.has('07')} onToggle={() => toggleStage('07')}>
               {reconciled && <div className="mc-proof-flash mb-2" />}
               <div className="grid grid-cols-2 gap-px border border-[var(--mc-rule)] bg-[var(--mc-rule)] sm:grid-cols-4">
                 <TheatreMetric label="Outcome" value={outcome.homeScore != null ? `${outcome.homeScore}–${outcome.awayScore}` : 'pending'} />
@@ -329,6 +509,14 @@ export function ProofTheatre({ fixture, onClose }) {
 
 function TheatreStage({ index, stage, color, last = false, children, isLead = false, isOpen = false, onToggle }) {
   const contentId = `proof-stage-${index}-content`;
+  const badgeBg =
+    color === 'var(--mc-reconciled)'
+      ? 'color-mix(in oklab, var(--color-accent) 8%, transparent)'
+      : color === 'var(--mc-evidence)'
+        ? 'color-mix(in oklab, var(--mc-evidence) 8%, transparent)'
+        : color === 'var(--mc-breach)'
+          ? 'color-mix(in oklab, var(--mc-breach) 8%, transparent)'
+          : 'color-mix(in oklab, var(--mc-sealed) 8%, transparent)';
   return (
     <li
       className={`relative pl-9 pb-6 last:pb-0 ${isLead ? 'border-l-2 border-[var(--color-accent)]/60 pl-4' : ''}`}
@@ -337,7 +525,7 @@ function TheatreStage({ index, stage, color, last = false, children, isLead = fa
       <span
         aria-hidden="true"
         className="absolute left-0 top-0.5 inline-flex h-6 w-6 items-center justify-center border font-mono text-[10px]"
-        style={{ borderColor: color, color, background: `${color === 'var(--mc-reconciled)' ? 'color-mix(in oklab, var(--color-accent) 8%, transparent)' : color === 'var(--mc-evidence)' ? 'rgba(91,156,255,0.08)' : 'rgba(245,197,107,0.08)'}` }}
+        style={{ borderColor: color, color, background: badgeBg }}
       >
         {index}
       </span>
@@ -386,7 +574,7 @@ function SimulationRange({ simulation }) {
         <span className="text-[var(--mc-breach)]/80">{p05 > 0 ? '+' : ''}{p05?.toFixed(2)}</span>
         <div className="relative h-1 flex-1 bg-[var(--color-paper-soft)]">
           <div className="absolute inset-y-0 bg-gradient-to-r from-[var(--mc-breach)]/60 via-[var(--color-wash)] to-[var(--mc-reconciled)]/70" style={{ left: '15%', right: '10%' }} />
-          <div className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-[var(--color-paper-raised)]0" style={{ left: '50%' }} />
+          <div className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-[var(--color-paper-raised)]" style={{ left: '50%' }} />
         </div>
         <span className="text-[var(--mc-reconciled)]/90">+{p95?.toFixed(2)}</span>
       </div>

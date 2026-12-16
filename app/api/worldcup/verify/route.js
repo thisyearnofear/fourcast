@@ -10,6 +10,16 @@ import { query } from '@/services/db';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 async function resolveOptionalX402({ x402Tx, receiptId }) {
   try {
     if (x402Tx) {
@@ -56,43 +66,86 @@ async function resolveOptionalMemoryWrite({ memoryBlobId, receiptId }) {
   return null;
 }
 
+async function resolveNearCommitment({ nearTxParam, nearRecorded, contentHash, fixtureId }) {
+  if (!contentHash) return null;
+  const nearTxHash = nearTxParam || nearRecorded?.txHash || null;
+
+  const tryContractState = async (accountId) => {
+    const { readAnchoredCommitment } = await import('@/services/near/nearReceiptCommitment');
+    const found = await withTimeout(
+      readAnchoredCommitment({ accountId, fixtureId }),
+      3000,
+      'NEAR contract-state check'
+    );
+    if (found?.found && found.parsed?.contentHash === contentHash) {
+      return {
+        state: 'anchored',
+        ok: true,
+        match: true,
+        via: 'contract-state',
+        txHash: nearTxHash || undefined,
+        memo: found.memo,
+        socialKey: found.socialKey,
+      };
+    }
+    return null;
+  };
+
+  if (nearTxHash) {
+    try {
+      const { verifyCommitmentTx: verifyNearTx } = await import('@/services/near/nearReceiptCommitment');
+      const verified = await withTimeout(
+        verifyNearTx(nearTxHash, contentHash, {
+          senderId: nearRecorded?.accountId || undefined,
+        }),
+        3500,
+        'NEAR tx lookup'
+      );
+      return { state: 'anchored', ...verified };
+    } catch (err) {
+      // Public testnet archival RPC can stall on historical tx hashes; fall back
+      // to verifying the current NEAR Social contract state before degrading.
+      try {
+        const { getNearConfig } = await import('@/services/near/nearConfig');
+        const accountId = nearRecorded?.accountId || getNearConfig().accountId;
+        if (accountId) {
+          const fallback = await tryContractState(accountId);
+          if (fallback) return fallback;
+        }
+      } catch {
+        // fall through to honest degraded error
+      }
+      return { state: 'anchored', ok: false, reason: err.message, txHash: nearTxHash };
+    }
+  }
+
+  try {
+    const { getNearConfig } = await import('@/services/near/nearConfig');
+    const accountId = nearRecorded?.accountId || getNearConfig().accountId;
+    if (accountId) {
+      const found = await tryContractState(accountId);
+      if (found) return found;
+    }
+  } catch {
+    // contract-state check is a bonus — 'not-anchored' already tells the truth
+  }
+  return { state: 'not-anchored' };
+}
+
 /**
  * GET /api/worldcup/verify?fixtureId=...
  *   The flagship judge endpoint. Walks the full proof-of-decision chain for a
  *   fixture in one call:
  *
  *     pre-event receipt (hash + integrity)
- *       → optional on-chain receipt commitment (if commitmentTx is provided)
+ *       → optional on-chain receipt commitment (Solana Memo / NEAR Social)
  *       → TxLINE Merkle proof
  *       → on-chain Solana daily-root verification
  *       → optional independent Solana escrow settlement-effect verification
  *       → reconciliation (decision vs verified outcome + adherence)
  *
- *   No state is mutated. When Solana RPC is unreachable the reconciliation
- *   still completes on the proof alone — the on-chain anchor is a strengthening
- *   signal, not a hard dependency for the demo.
- *
- * Query params:
- *   fixtureId     — required, the TxLINE fixture id
- *   variant       — optional, 'allocate' (default) or 'pass'. Selects which
- *                   bound receipt to load when a fixture has multiple receipts
- *                   (e.g. the ALLOCATE flagship and the PASS-gate refusal).
- *   commitmentTx  — optional, a Solana tx signature that committed the receipt
- *                   contentHash on-chain via the Memo program.
- *   settlementTx  — optional, a Solana match-escrow settlement transaction.
- *                   Independently verified on-chain via Solana RPC (`meta.err`,
- *                   `match-escrow` program invocation, `txoracle` CPI, and net
- *                   lamport payout from escrow to recipient). Degrades cleanly
- *                   to `partial` when RPC is unreachable.
- *   x402Tx        — optional, a Sui x402 payment digest to link into the
- *                   canonical evidence timeline (also auto-resolved by receipt id).
- *   memoryBlobId  — optional, a Walrus memory blob id to link into the
- *                   canonical evidence timeline (also auto-resolved by receipt id).
- *   nearTx        — optional, a NEAR tx hash committing the same contentHash
- *                   via NEAR Social `set`.
- *
- * GET /api/worldcup/verify
- *   Returns TxLINE status only.
+ *   No state is mutated. External RPC checks run in parallel with bounded
+ *   timeouts so a slow devnet/testnet RPC never stalls the response.
  */
 export async function GET(request) {
   try {
@@ -119,101 +172,42 @@ export async function GET(request) {
       );
     }
 
-    // Select the receipt variant. 'allocate' (default) reads {fixtureId}.receipt.json;
-    // 'pass' reads {fixtureId}.pass.receipt.json. This lets the judge walkthrough
-    // show both the ALLOCATE flagship and the PASS-gate refusal on the same fixture.
     const variant = searchParams.get('variant') || 'allocate';
     const receiptFile = variant === 'pass' ? `${fixtureId}.pass.receipt.json` : `${fixtureId}.receipt.json`;
     const rawReceipt = txlineService.readReceiptFile(receiptFile);
     const receipt = rawReceipt ? accept(rawReceipt) : null;
+    const contentHash = rawReceipt?.proof?.integrity?.contentHash || null;
 
-    // On-chain verification is best-effort: a devnet/mainnet RPC failure must
-    // not break the judge walkthrough. The reconciliation layer falls back to
-    // proof-only verification when the verdict is null.
-    let verification = null;
-    try {
-      verification = await verifyFixtureProof(replay.proof, replay.fixture);
-    } catch (err) {
-      console.error('[GET /api/worldcup/verify] on-chain check failed:', err.message);
-      verification = { verdict: 'onchain-error', checks: [], nextStep: err.message };
-    }
-
-    // Optional on-chain receipt commitment verification. Only attempted when
-    // the caller passes a commitmentTx signature — the create-commitment route
-    // returns this signature after the client signs and submits.
-    let commitment = null;
     const commitmentTx = searchParams.get('commitmentTx');
-    if (commitmentTx && rawReceipt?.proof?.integrity?.contentHash) {
-      try {
-        commitment = await verifyCommitmentTx(commitmentTx, rawReceipt.proof.integrity.contentHash);
-      } catch (err) {
-        commitment = { ok: false, reason: err.message, signature: commitmentTx };
-      }
-    }
-
-    // NEAR receipt anchor — same commitment role as the Solana memo, verified
-    // server-side (the agent treasury signs, no client wallet step). Sources,
-    // in precedence order:
-    //   a) ?nearTx= param for ad-hoc verification
-    //   b) the receipt's integrity.onchainCommitments.near — written by the
-    //      anchor queue (services/near/nearAnchorQueue.js) after a drain
-    //   c) the social contract's current state, when an account id is known —
-    //      the judge-facing "no tx hash needed" check
-    // A NEAR RPC failure degrades to a reason, never a route failure.
-    let nearCommitment = null;
     const nearTxParam = searchParams.get('nearTx');
     const nearRecorded = rawReceipt?.proof?.integrity?.onchainCommitments?.near;
-    const nearTxHash = nearTxParam || nearRecorded?.txHash || null;
-    if (nearTxHash && rawReceipt?.proof?.integrity?.contentHash) {
-      try {
-        const { verifyCommitmentTx } = await import('@/services/near/nearReceiptCommitment');
-        nearCommitment = {
-          state: 'anchored',
-          ...(await verifyCommitmentTx(nearTxHash, rawReceipt.proof.integrity.contentHash, {
-            senderId: nearRecorded?.accountId || undefined,
-          })),
-        };
-      } catch (err) {
-        nearCommitment = { state: 'anchored', ok: false, reason: err.message, txHash: nearTxHash };
-      }
-    } else if (rawReceipt?.proof?.integrity?.contentHash) {
-      nearCommitment = { state: 'not-anchored' };
-      try {
-        const { readAnchoredCommitment } = await import('@/services/near/nearReceiptCommitment');
-        const { getNearConfig } = await import('@/services/near/nearConfig');
-        const accountId = nearRecorded?.accountId || getNearConfig().accountId;
-        if (accountId) {
-          const found = await readAnchoredCommitment({ accountId, fixtureId });
-          if (found.found && found.parsed?.contentHash === rawReceipt.proof.integrity.contentHash) {
-            nearCommitment = {
-              state: 'anchored',
-              ok: true,
-              match: true,
-              via: 'contract-state',
-              memo: found.memo,
-              socialKey: found.socialKey,
-            };
-          }
-        }
-      } catch {
-        // contract-state check is a bonus — 'not-anchored' already tells the truth
-      }
-    }
-
     const settlementTx = searchParams.get('settlementTx');
     const x402Tx = searchParams.get('x402Tx');
     const memoryBlobId = searchParams.get('memoryBlobId');
 
-    // Run independent settlement-effect verification and optional x402/Walrus
-    // ledger lookups concurrently so they never add serial latency.
-    const [settlementVerification, x402Payment, memoryWrite] = await Promise.all([
-      settlementTx ? verifySettlementTx(settlementTx) : Promise.resolve(null),
+    const [
+      verification,
+      commitment,
+      nearCommitment,
+      settlementVerification,
+      x402Payment,
+      memoryWrite,
+    ] = await Promise.all([
+      withTimeout(verifyFixtureProof(replay.proof, replay.fixture), 7000, 'Solana proof verification')
+        .catch((err) => {
+          console.error('[GET /api/worldcup/verify] on-chain check failed:', err.message);
+          return { verdict: 'onchain-error', checks: [], nextStep: err.message };
+        }),
+      commitmentTx && contentHash
+        ? withTimeout(verifyCommitmentTx(commitmentTx, contentHash), 5000, 'Solana commitment check')
+            .catch((err) => ({ ok: false, reason: err.message, signature: commitmentTx }))
+        : Promise.resolve(null),
+      resolveNearCommitment({ nearTxParam, nearRecorded, contentHash, fixtureId }),
+      settlementTx ? verifySettlementTx(settlementTx, { timeoutMs: 6000 }) : Promise.resolve(null),
       resolveOptionalX402({ x402Tx, receiptId: receipt?.id || null }),
       resolveOptionalMemoryWrite({ memoryBlobId, receiptId: receipt?.id || null }),
     ]);
 
-    // reconcile() accepts the raw (canonical) receipt and normalizes internally
-    // so Person 1's verifyDecisionReceipt hashes the original proof payload.
     const reconciliation = reconcile({
       receipt: rawReceipt,
       proof: replay.proof,
