@@ -944,7 +944,16 @@ function TraderAccountabilityBoard({ traderStats, avatarByTraderId, perfWindow, 
           </div>
           <div className="font-mono text-[11px] text-[var(--color-ink-faint)]">
             {t.perf.positionsCount} calls · {t.platform === 'TELEGRAM' ? 'TG' : t.platform || 'Feed'}
-            {t.directionBias ? ` · ${t.directionBias} bias` : ''}
+            {(() => {
+              const b = t.directionBias;
+              if (!b) return '';
+              if (typeof b === 'string') return ` · ${b} bias`;
+              if (b.label) {
+                const pct = b.label === 'short' ? b.shortPercentage : b.longPercentage;
+                return pct != null ? ` · ${Math.round(pct)}% ${b.label}` : ` · ${b.label} bias`;
+              }
+              return '';
+            })()}
           </div>
         </div>
       </div>
