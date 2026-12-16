@@ -1473,11 +1473,12 @@ async function renderEdgeReceiptOG(searchParams) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: "42px", position: "relative" }}>
-          <div style={{ fontSize: "22px", color: BRAND_HEX.inkMuted, fontFamily: "'DM Sans', system-ui" }}>
+          <div style={{ display: "flex", fontSize: "22px", color: BRAND_HEX.inkMuted, fontFamily: "'DM Sans', system-ui" }}>
             {trader}
           </div>
           <div
             style={{
+              display: "flex",
               marginTop: "18px",
               paddingLeft: "24px",
               borderLeft: `4px solid ${BRAND_HEX.accent}`,
@@ -1488,7 +1489,7 @@ async function renderEdgeReceiptOG(searchParams) {
               maxWidth: "1020px",
             }}
           >
-            “{quote}”
+            {`“${quote}”`}
           </div>
         </div>
 
@@ -1507,10 +1508,10 @@ async function renderEdgeReceiptOG(searchParams) {
             {winNum != null && (
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <span style={{ fontSize: "13px", color: BRAND_HEX.inkFaint, letterSpacing: "0.14em" }}>
-                  AUDITED {winLabel} WIN RATE
+                  {`AUDITED ${winLabel} WIN RATE`}
                 </span>
                 <span style={{ fontSize: "40px", fontWeight: 700, color: winColor, marginTop: "4px" }}>
-                  {winNum.toFixed(0)}%
+                  {`${winNum.toFixed(0)}%`}
                 </span>
               </div>
             )}
