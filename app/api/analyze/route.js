@@ -2,6 +2,7 @@ import { analyzeWeatherImpactServer, getAIStatus } from '@/services/aiService.se
 import { APIInputValidator, WeatherDataValidator, FuturesBetValidator } from '@/services/validators/index.js';
 import { polymarketService } from '@/services/polymarketService';
 import { kalshiService } from '@/services/kalshiService';
+import { findSocialEdgeForQuery } from '@/services/edgeAggregator';
 
 // Simple API auth for bot/external access
 export const runtime = 'nodejs';
@@ -289,8 +290,13 @@ export async function executeAnalysis(request, onStage = () => {}, { skipAuth = 
       }
     }
 
+    // Live Centaur Social Edge enrichment whenever the market mentions a tracked asset
+    const socialEdgeContext = await findSocialEdgeForQuery(title || eventType).catch(() => null);
+
     // ENHANCED: Perform AI analysis with Redis caching and roadmap alignment
-    report('forecast', 'Synthesizing evidence into a fair probability');
+    report('forecast', socialEdgeContext
+      ? `Synthesizing evidence + Centaur ${socialEdgeContext.symbol} positioning`
+      : 'Synthesizing evidence into a fair probability');
     const analysis = await analyzeWeatherImpactServer({
       eventType,
       location,
@@ -305,6 +311,7 @@ export async function executeAnalysis(request, onStage = () => {}, { skipAuth = 
       analysisTypes, // ← Finance analysis types (fundamental, technical, sentiment)
       includeThinking: true, // ← Enable deep reasoning for visualizer
       brightDataContext: brightDataIntel, // ← Bright Data web intelligence
+      socialEdgeContext, // ← Centaur Social Edge verified trader positioning
     });
 
     // Format weather conditions for display
@@ -333,6 +340,12 @@ export async function executeAnalysis(request, onStage = () => {}, { skipAuth = 
       chain_recommendation: analysis.chain_recommendation || 'BOTH',
       weather_conditions: weatherConditions,
       cached: analysis.cached || false,
+      social_edge: socialEdgeContext ? {
+        symbol: socialEdgeContext.symbol,
+        name: socialEdgeContext.name,
+        views: socialEdgeContext.views,
+        evidenceCount: socialEdgeContext.evidenceCount,
+      } : null,
       source: brightDataIntel ? 'brightdata+ai' : (analysis.source || 'unknown'),
       forecastSource: brightDataIntel ? 'brightdata+research' : analysis.source,
       citations: analysis.citations || [],

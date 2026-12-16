@@ -40,6 +40,7 @@ export async function analyzeWeatherImpactServer(params) {
     analysisTypes = [], // Finance analysis types: fundamental, technical, sentiment
     includeThinking = false,
     brightDataContext = null, // Bright Data web intelligence from MarketIntelligenceAnalyzer
+    socialEdgeContext = null, // Centaur Social Edge verified trader positioning
   } = params;
 
   // Auto-detect event type from title if not provided
@@ -349,7 +350,7 @@ Use this live web intelligence as the PRIMARY source for your analysis. These ar
           eventDate,
           isFuturesBet,
           analysisTypes, // Finance/stock analysis types
-          synthContext: brightDataContextStr || null,
+          synthContext: [brightDataContextStr, socialEdgeContext?.promptSummary].filter(Boolean).join('\n\n') || null,
         },
         {
           webSearch: !brightDataContext, // Skip Venice web search if Bright Data already provided intelligence

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
   RefreshCw,
@@ -27,6 +27,7 @@ import MagneticButton from '@/components/ui/MagneticButton';
 import TweenNumber from '@/components/motion/TweenNumber';
 import Reveal from '@/components/motion/Reveal';
 import { useBackdrop, BACKDROP_STATES, emitBackdropPulse } from '@/components/BackdropProvider';
+import { useAudience } from '@/hooks/useAudience';
 
 const POLL_MS = 60_000;
 const WINDOWS = [
@@ -40,6 +41,23 @@ const CLASS_FILTERS = [
   { key: 'stocks', label: 'Stocks' },
   { key: 'commodities', label: 'Commodities' },
 ];
+const MARKET_NATIVE_SYMBOLS = new Set([
+  'BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'MSTR', 'NVDA', 'TSLA', 'PLTR', 'META', 'GOOGL', 'SPX', 'QQQ',
+]);
+const AUDIENCE_COPY = {
+  analyst: {
+    subtitle: 'Analyst view — smart money vs the crowd, every call traced to its source post.',
+    defaultWindow: 'd30',
+  },
+  operator: {
+    subtitle: 'Operator view — live divergences, persisted SHA-256 thesis seals, and market cross-checks.',
+    defaultWindow: 'd7',
+  },
+  allocator: {
+    subtitle: 'Allocator view — 30D trader track-record accountability before positioning signals.',
+    defaultWindow: 'd30',
+  },
+};
 
 function fmtPct(value, digits = 1) {
   if (value == null || Number.isNaN(value)) return '—';
@@ -92,14 +110,6 @@ function buildReceiptOgUrl(item, perf, windowLabel) {
   if (perf?.positionsCount != null) params.set('calls', String(perf.positionsCount));
   if (item.text) params.set('quote', item.text.slice(0, 175));
   return `/api/og?${params.toString()}`;
-}
-
-async function sha256Hex(input) {
-  const bytes = new TextEncoder().encode(input);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
 }
 
 function TraderAvatar({ src, name, size = 'md' }) {
@@ -276,7 +286,7 @@ function TensionBar({ smart, crowd }) {
         <span>Divergence axis</span>
         <span>Crowd</span>
       </div>
-      <div className="grid grid-cols-[1fr_2px_1fr] items-center gap-0 border border-[var(--color-rule)] bg-[var(--color-paper-deep)] p-1.5">
+      <div className="grid grid-cols-[1fr_2px_1fr] items-center gap-0 bg-[var(--color-paper-deep)] p-1.5">
         <div className="flex justify-end overflow-hidden pr-1">
           <div
             className="h-2.5 transition-[width] duration-500 ease-out"
@@ -471,12 +481,14 @@ function LeadDivergenceStage({
   windowLabel,
   onWindowChange,
   sealedReceipt,
+  sealing,
   onSealThesis,
 }) {
   const [copiedHash, setCopiedHash] = useState(false);
   if (!row) return null;
   const asset = row.asset;
   const symbol = asset?.symbol || asset?.name || `Asset ${row.assetId}`;
+  const isMarketNative = MARKET_NATIVE_SYMBOLS.has(String(asset?.symbol || '').toUpperCase());
   const receipt = evidence?.[0] || fallbackReceipt || null;
   const isDirectEvidence = Boolean(evidence?.[0]);
   const receiptStats =
@@ -523,7 +535,7 @@ function LeadDivergenceStage({
         </div>
       </div>
 
-      {/* Main split stage */}
+      {/* Main split stage — single outer GlassPanel with hairline internal rules per design.md */}
       <div className="grid divide-y divide-[var(--color-rule)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
         {/* Left: Editorial asset, tension instrument & Fourcast bridge */}
         <div className="p-6 lg:col-span-7">
@@ -564,8 +576,9 @@ function LeadDivergenceStage({
             <TensionBar smart={row.smart} crowd={row.crowd} />
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="border border-[var(--color-rule)] bg-[var(--color-paper-deep)] p-4">
+          {/* Hairline split readouts (no nested bordered boxes inside GlassPanel) */}
+          <div className="mt-5 grid grid-cols-1 divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <div className="py-4 sm:pr-5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
                   Smart money
@@ -592,7 +605,7 @@ function LeadDivergenceStage({
               </div>
             </div>
 
-            <div className="border border-[var(--color-rule)] bg-[var(--color-paper-deep)] p-4">
+            <div className="py-4 sm:pl-5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
                   The crowd
@@ -620,33 +633,38 @@ function LeadDivergenceStage({
             </div>
           </div>
 
-          {/* Fourcast bridge actions — seal Centaur thesis or compare live odds */}
+          {/* Fourcast bridge actions */}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <MagneticButton
               type="button"
               intensity={0.18}
+              disabled={sealing}
               onClick={(e) => onSealThesis(row, evidence, e)}
-              className="inline-flex cursor-pointer items-center gap-2 border border-[var(--color-accent)] bg-[var(--color-accent-soft)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--color-accent)] transition-colors hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-ink)]"
+              className="inline-flex cursor-pointer items-center gap-2 border border-[var(--color-accent)] bg-[var(--color-accent-soft)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--color-accent)] transition-colors hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-ink)] disabled:opacity-60"
             >
               <Fingerprint className="h-3.5 w-3.5" />
-              {activeSealed ? 'Re-seal SHA-256 thesis' : 'Seal thesis receipt'}
+              {sealing
+                ? 'Sealing to ledger…'
+                : activeSealed
+                  ? 'Sealed to ledger · re-seal'
+                  : 'Seal thesis receipt'}
             </MagneticButton>
             <Link
               href={`/markets?q=${encodeURIComponent(asset?.symbol || asset?.name || '')}`}
               className="inline-flex items-center gap-1.5 border border-[var(--color-rule-strong)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--color-ink)] no-underline transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
             >
               <Compass className="h-3.5 w-3.5" />
-              Compare on Markets
+              {isMarketNative ? `Trade ${symbol} Markets` : `Search Markets (${symbol})`}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          {/* Sealed SHA-256 thesis receipt drawer */}
+          {/* Persisted SHA-256 confirmation strip (left-rule only, no nested box) */}
           {activeSealed && (
-            <div className="fc-unseal mt-4 border border-[var(--color-sealed)] bg-[var(--color-paper-deep)] p-4">
+            <div className="fc-unseal mt-4 border-l-2 border-[var(--color-sealed)] bg-[var(--color-paper-deep)] px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-sealed)]">
-                  Sealed thesis · SHA-256 snapshot
+                  Persisted SHA-256 thesis · Turso ledger
                 </span>
                 <span className="font-mono text-[10px] text-[var(--color-ink-faint)]">
                   {activeSealed.capturedAt}
@@ -744,6 +762,10 @@ function LeadDivergenceStage({
   );
 }
 
+/**
+ * Open evidence-strip vitals (per design.md: passive metric summaries stay in
+ * open sections rather than card containers).
+ */
 function VitalsStrip({ consensus, traders, feedItems, assetsResolved }) {
   const cells = [
     { icon: Radio, label: 'Consensus gaps', value: consensus },
@@ -752,7 +774,7 @@ function VitalsStrip({ consensus, traders, feedItems, assetsResolved }) {
     { icon: Layers, label: 'Assets resolved', value: assetsResolved },
   ];
   return (
-    <GlassPanel className="mb-8 grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] sm:grid-cols-4 sm:divide-y-0">
+    <div className="evidence-strip mb-8 grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] sm:grid-cols-4 sm:divide-y-0">
       {cells.map(({ icon: Icon, label, value }) => (
         <div key={label} className="px-5 py-4">
           <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
@@ -763,7 +785,111 @@ function VitalsStrip({ consensus, traders, feedItems, assetsResolved }) {
           </div>
         </div>
       ))}
-    </GlassPanel>
+    </div>
+  );
+}
+
+function SealedThesesLedger({ theses, livePriceByAssetId }) {
+  const [copiedKey, setCopiedKey] = useState(null);
+  if (!theses?.length) return null;
+
+  const copy = async (hash) => {
+    try {
+      await navigator.clipboard.writeText(hash);
+      setCopiedKey(hash);
+      setTimeout(() => setCopiedKey(null), 1600);
+    } catch {}
+  };
+
+  return (
+    <Reveal>
+      <section className="platform-open-section">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <p className="fc-kicker mb-1.5">Persisted commitments · Turso ledger</p>
+            <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+              Sealed thesis receipts
+            </h2>
+          </div>
+          <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
+            Timestamped SHA-256 snapshots reconciled against live spot
+          </span>
+        </div>
+
+        <div className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]">
+          {theses.slice(0, 6).map((t) => {
+            const liveSpot = livePriceByAssetId[t.assetId];
+            const movePct =
+              liveSpot != null && t.spotPrice != null && t.spotPrice > 0
+                ? ((liveSpot - t.spotPrice) / t.spotPrice) * 100
+                : null;
+            const smartAligned =
+              movePct != null && t.smartDirection
+                ? (t.smartDirection === 'long' && movePct >= 0) ||
+                  (t.smartDirection === 'short' && movePct <= 0)
+                : null;
+            return (
+              <div
+                key={t.hash}
+                className="flex flex-wrap items-center justify-between gap-4 py-3.5 text-sm"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-sealed)]" />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[var(--color-ink)]">{t.symbol}</span>
+                      <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
+                        smart
+                      </span>
+                      <DirectionMark direction={t.smartDirection} className="text-[11px]" />
+                      <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
+                        vs crowd
+                      </span>
+                      <DirectionMark direction={t.crowdDirection} className="text-[11px]" />
+                      {t.gap != null && (
+                        <span className="font-mono text-[11px] tabular-nums text-[var(--color-ink-muted)]">
+                          · {t.gap.toFixed(1)}pp
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-[var(--color-ink-faint)]">
+                      <span>sha256:{t.hash.slice(0, 14)}…</span>
+                      {t.spotPrice != null && <span>sealed @ {fmtPrice(t.spotPrice)}</span>}
+                      <span>{timeAgo(t.capturedAt)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
+                  {movePct != null && (
+                    <span
+                      style={{
+                        color:
+                          smartAligned === true
+                            ? 'var(--color-accent)'
+                            : smartAligned === false
+                              ? 'var(--color-breach)'
+                              : 'var(--color-ink-muted)',
+                      }}
+                    >
+                      {fmtPct(movePct, 2)} since seal
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => copy(t.hash)}
+                    className="inline-flex cursor-pointer items-center gap-1 border border-[var(--color-rule)] px-2 py-1 text-[10px] text-[var(--color-ink-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                  >
+                    {copiedKey === t.hash ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    {copiedKey === t.hash ? 'Copied' : 'Hash'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </Reveal>
   );
 }
 
@@ -849,8 +975,8 @@ function TraderAccountabilityBoard({ traderStats, avatarByTraderId, perfWindow, 
           <WindowSwitch value={perfWindow} onChange={onWindowChange} />
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          <GlassPanel className="p-5">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div>
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
                 Highest accuracy · {windowLabel}
@@ -858,9 +984,9 @@ function TraderAccountabilityBoard({ traderStats, avatarByTraderId, perfWindow, 
               <span className="font-mono text-[10px] text-[var(--color-ink-faint)]">min 3 calls</span>
             </div>
             {ranked.verified.map((t) => renderRow(t, 'var(--color-accent)'))}
-          </GlassPanel>
+          </div>
 
-          <GlassPanel className="p-5">
+          <div>
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-breach)]">
                 Most faded · {windowLabel}
@@ -868,7 +994,7 @@ function TraderAccountabilityBoard({ traderStats, avatarByTraderId, perfWindow, 
               <span className="font-mono text-[10px] text-[var(--color-ink-faint)]">contrarian watch</span>
             </div>
             {ranked.faded.map((t) => renderRow(t, 'var(--color-breach)'))}
-          </GlassPanel>
+          </div>
         </div>
       </section>
     </Reveal>
@@ -1003,16 +1129,10 @@ function EdgeSkeleton() {
             <div className={`${bar} h-3 w-40`} />
             <div className={`${bar} h-12 w-48`} />
             <div className={`${bar} h-6 w-full`} />
-            <div className="grid grid-cols-2 gap-4">
-              <div className={`${bar} h-24 w-full`} />
-              <div className={`${bar} h-24 w-full`} />
-            </div>
           </div>
           <div className="space-y-4 lg:col-span-5">
             <div className={`${bar} h-3 w-36`} />
-            <div className={`${bar} h-11 w-48`} />
             <div className={`${bar} h-20 w-full`} />
-            <div className={`${bar} h-4 w-full`} />
           </div>
         </div>
       </GlassPanel>
@@ -1021,21 +1141,40 @@ function EdgeSkeleton() {
   );
 }
 
-export default function EdgeBoardClient({ initialData = null }) {
+export default function EdgeBoardClient({ initialData = null, initialTheses = [] }) {
+  const { mode: audienceMode } = useAudience();
+  const audienceCfg = AUDIENCE_COPY[audienceMode] || AUDIENCE_COPY.analyst;
+  const userChoseWindow = useRef(false);
+
   const [data, setData] = useState(initialData);
+  const [theses, setTheses] = useState(initialTheses);
   const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState(null);
   const [selectedAssetId, setSelectedAssetId] = useState(null);
   const [expandedAsset, setExpandedAsset] = useState(null);
-  const [perfWindow, setPerfWindow] = useState('d30');
+  const [perfWindow, setPerfWindow] = useState(audienceCfg.defaultWindow);
   const [classFilter, setClassFilter] = useState('all');
   const [extraFeedByAsset, setExtraFeedByAsset] = useState({});
   const [extraTraderStats, setExtraTraderStats] = useState({});
   const [loadingAssetIds, setLoadingAssetIds] = useState({});
   const [sealedReceipt, setSealedReceipt] = useState(null);
+  const [sealing, setSealing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(() => (initialData ? new Date() : null));
   const [cacheAgeMs, setCacheAgeMs] = useState(initialData?.cacheAgeMs ?? null);
   const { setState: setBackdrop } = useBackdrop();
+
+  // Sync default scoring window when user flips the header AudienceSwitcher
+  // (unless they explicitly picked a custom window on this page).
+  useEffect(() => {
+    if (!userChoseWindow.current) {
+      setPerfWindow((AUDIENCE_COPY[audienceMode] || AUDIENCE_COPY.analyst).defaultWindow);
+    }
+  }, [audienceMode]);
+
+  const handleWindowChange = useCallback((next) => {
+    userChoseWindow.current = true;
+    setPerfWindow(next);
+  }, []);
 
   const windowLabel = WINDOWS.find((w) => w.key === perfWindow)?.label || '30D';
 
@@ -1067,7 +1206,6 @@ export default function EdgeBoardClient({ initialData = null }) {
     return () => clearInterval(t);
   }, [fetchEdge, initialData]);
 
-  // Merged evidence & trader stats (initial SSR/poll + on-demand row fetches).
   const mergedFeedByAsset = useMemo(
     () => ({ ...(data?.feedByAsset || {}), ...extraFeedByAsset }),
     [data?.feedByAsset, extraFeedByAsset]
@@ -1114,6 +1252,16 @@ export default function EdgeBoardClient({ initialData = null }) {
     () => allSmartRows.reduce((m, r) => Math.max(m, Math.abs(r.gap ?? 0)), 1),
     [allSmartRows]
   );
+
+  const livePriceByAssetId = useMemo(() => {
+    const map = {};
+    for (const r of allSmartRows) {
+      if (r.assetId != null && r.smart?.currentPrice != null) {
+        map[r.assetId] = r.smart.currentPrice;
+      }
+    }
+    return map;
+  }, [allSmartRows]);
 
   const activeSpotlightRow = useMemo(() => {
     if (!allSmartRows.length) return null;
@@ -1187,7 +1335,6 @@ export default function EdgeBoardClient({ initialData = null }) {
     []
   );
 
-  // Asset-class pill counts across all views.
   const classCounts = useMemo(() => {
     const counts = { all: 0, crypto: 0, stocks: 0, commodities: 0 };
     const seen = new Set();
@@ -1225,44 +1372,44 @@ export default function EdgeBoardClient({ initialData = null }) {
     [ensureAssetEvidence]
   );
 
+  // Persist authoritative SHA-256 thesis commitment to Turso via POST /api/edge/thesis.
   const handleSealThesis = useCallback(async (row, evidence, e) => {
-    const capturedAt = new Date().toISOString();
-    const snapshot = {
-      schema: 'fourcast.social-edge.thesis.v1',
-      source: 'centaur.v2',
-      capturedAt,
-      assetId: row.assetId,
-      symbol: row.asset?.symbol || null,
-      gap: row.gap ?? null,
-      spot: row.smart?.currentPrice ?? null,
-      smart: {
-        direction: row.smart?.direction ?? null,
-        openReturnPercent: row.smart?.openReturnPercent ?? null,
-        longs: row.smart?.longs ?? null,
-        shorts: row.smart?.shorts ?? null,
-      },
-      crowd: {
-        direction: row.crowd?.direction ?? null,
-        openReturnPercent: row.crowd?.openReturnPercent ?? null,
-        longs: row.crowd?.longs ?? null,
-        shorts: row.crowd?.shorts ?? null,
-      },
-      sourceUrls: (evidence || []).map((it) => it.sourceUrl).filter(Boolean),
-    };
-    const hash = await sha256Hex(JSON.stringify(snapshot));
-    setSealedReceipt({ assetId: row.assetId, hash, capturedAt, snapshot });
-    emitBackdropPulse({
-      x: e?.clientX,
-      y: e?.clientY,
-      state: BACKDROP_STATES.sealed,
-    });
+    setSealing(true);
+    try {
+      const res = await fetch('/api/edge/thesis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assetId: row.assetId,
+          symbol: row.asset?.symbol || row.asset?.name || `ASSET-${row.assetId}`,
+          assetName: row.asset?.name || null,
+          gap: row.gap ?? null,
+          spotPrice: row.smart?.currentPrice ?? null,
+          smart: row.smart || null,
+          crowd: row.crowd || null,
+          sourceUrls: (evidence || []).map((it) => it.sourceUrl).filter(Boolean),
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json?.thesis) {
+        setSealedReceipt(json.thesis);
+        setTheses((prev) => [json.thesis, ...prev.filter((t) => t.hash !== json.thesis.hash)].slice(0, 8));
+        emitBackdropPulse({
+          x: e?.clientX,
+          y: e?.clientY,
+          state: BACKDROP_STATES.sealed,
+        });
+      }
+    } finally {
+      setSealing(false);
+    }
   }, []);
 
   if (!data && loading) {
     return (
       <>
         <LiquidField />
-        <AppShell title="Social Edge" subtitle="Smart money vs the crowd — every call traced to a source post.">
+        <AppShell title="Social Edge" subtitle={audienceCfg.subtitle}>
           <EdgeSkeleton />
         </AppShell>
       </>
@@ -1273,7 +1420,7 @@ export default function EdgeBoardClient({ initialData = null }) {
     return (
       <>
         <LiquidField />
-        <AppShell title="Social Edge" subtitle="Smart money vs the crowd — every call traced to a source post.">
+        <AppShell title="Social Edge" subtitle={audienceCfg.subtitle}>
           <GlassPanel className="p-6">
             <p className="fc-kicker mb-2">Setup</p>
             <h2 className="font-display text-lg font-semibold text-[var(--color-ink)]">
@@ -1298,62 +1445,9 @@ export default function EdgeBoardClient({ initialData = null }) {
     ? mergedFeedByAsset[activeSpotlightRow.assetId] || []
     : [];
 
-  return (
-    <>
-      <LiquidField />
-      <AppShell
-        title="Social Edge"
-        subtitle="Smart money vs the crowd — every call traced to its source post and verified track record."
-        actions={
-          <PulseStrip
-            live={live}
-            loading={loading}
-            lastUpdated={lastUpdated}
-            cacheAgeMs={cacheAgeMs}
-            onRefresh={(e) => {
-              emitBackdropPulse({ x: e?.clientX, y: e?.clientY, state: BACKDROP_STATES.scanning });
-              fetchEdge(false);
-            }}
-          />
-        }
-      >
-        {error && (
-          <div
-            className="fc-status mb-5 inline-flex items-center gap-2 px-3 py-1.5 text-[11px]"
-            style={{
-              color: 'var(--color-breach)',
-              background: 'color-mix(in oklab, var(--color-breach) 10%, transparent)',
-            }}
-          >
-            {error}
-          </div>
-        )}
-
-        {/* Lead divergence hero stage + Fourcast thesis seal & Markets bridge */}
-        <LeadDivergenceStage
-          row={activeSpotlightRow}
-          smartRows={allSmartRows}
-          selectedId={activeSpotlightRow?.assetId}
-          onSelect={handleSelectSpotlight}
-          evidence={spotlightEvidence}
-          fallbackReceipt={recentReceipts[0] || null}
-          traderStats={mergedTraderStats}
-          perfWindow={perfWindow}
-          windowLabel={windowLabel}
-          onWindowChange={setPerfWindow}
-          sealedReceipt={sealedReceipt}
-          onSealThesis={handleSealThesis}
-        />
-
-        {/* Board vitals */}
-        <VitalsStrip
-          consensus={allSmartRows.length}
-          traders={Object.keys(mergedTraderStats).length}
-          feedItems={data?.meta?.feedItems ?? 0}
-          assetsResolved={data?.meta?.assetsResolved ?? 0}
-        />
-
-        {/* Asset-class filter bar */}
+  const divergenceSection = (
+    <Reveal key="divergence">
+      <section className="platform-open-section">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {CLASS_FILTERS.map((f) => {
@@ -1382,143 +1476,223 @@ export default function EdgeBoardClient({ initialData = null }) {
           )}
         </div>
 
-        {/* Smart money vs crowd — interactive divergence board */}
-        <Reveal>
-          <section className="platform-open-section">
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <div>
-                <p className="fc-kicker mb-1.5">Positioning divergence</p>
-                <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
-                  Smart money vs crowd
-                </h2>
-              </div>
-              <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
-                Click any row to spotlight + fetch source receipts
-              </span>
-            </div>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <p className="fc-kicker mb-1.5">Positioning divergence</p>
+            <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+              Smart money vs crowd
+            </h2>
+          </div>
+          <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
+            Click any row to spotlight + fetch source receipts
+          </span>
+        </div>
 
-            {smartRows.length === 0 ? (
-              <GlassPanel className="p-6 text-sm text-[var(--color-ink-muted)]">
-                No smart-money divergences in this asset class right now — switch to All to view every active split.
-              </GlassPanel>
-            ) : (
-              <GlassPanel className="overflow-x-auto">
-                <table className="w-full min-w-[740px] text-sm">
-                  <thead>
-                    <tr className="border-b border-[var(--color-rule)] text-left font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
-                      <th className="py-3 pl-5 pr-4 font-medium">Asset</th>
-                      <th className="px-3 py-3 font-medium">Smart side</th>
-                      <th className="px-3 py-3 font-medium">Crowd side</th>
-                      <th className="px-3 py-3 text-right font-medium">Gap</th>
-                      <th className="px-3 py-3 text-right font-medium">Spot</th>
-                      <th className="py-3 pl-3 pr-5 text-right font-medium">Receipts</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--color-rule)]">
-                    {smartRows.map((row) => {
-                      const asset = row.asset;
-                      const expanded = expandedAsset === row.assetId;
-                      const isSpotlight = activeSpotlightRow?.assetId === row.assetId;
-                      const evidence = mergedFeedByAsset[row.assetId] || [];
-                      return (
-                        <React.Fragment key={row.assetId}>
-                          <tr
-                            onClick={(e) => {
-                              handleSelectSpotlight(row.assetId, e);
-                              const nextExpanded = expanded ? null : row.assetId;
-                              setExpandedAsset(nextExpanded);
-                              if (nextExpanded != null) ensureAssetEvidence(row.assetId);
-                            }}
-                            className={`cursor-pointer transition-colors hover:bg-[var(--color-grid)] ${
-                              isSpotlight ? 'bg-[var(--color-accent-quiet)]' : ''
-                            }`}
-                          >
-                            <td
-                              className={`border-l-2 py-3.5 pl-4 pr-4 ${
-                                isSpotlight ? 'border-[var(--color-accent)]' : 'border-transparent'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5">
-                                <AssetLogo src={asset?.logoUrl} symbol={asset?.symbol} />
-                                <div>
-                                  <div className="font-semibold text-[var(--color-ink)]">
-                                    {asset?.symbol || asset?.name || `Asset ${row.assetId}`}
-                                  </div>
-                                  <div className="text-[11px] text-[var(--color-ink-faint)]">
-                                    {asset?.name}
-                                  </div>
-                                </div>
+        {smartRows.length === 0 ? (
+          <div className="border-y border-[var(--color-rule)] py-6 text-sm text-[var(--color-ink-muted)]">
+            No smart-money divergences in this asset class right now — switch to All to view every active split.
+          </div>
+        ) : (
+          <GlassPanel className="overflow-x-auto">
+            <table className="w-full min-w-[740px] text-sm">
+              <thead>
+                <tr className="border-b border-[var(--color-rule)] text-left font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
+                  <th className="py-3 pl-5 pr-4 font-medium">Asset</th>
+                  <th className="px-3 py-3 font-medium">Smart side</th>
+                  <th className="px-3 py-3 font-medium">Crowd side</th>
+                  <th className="px-3 py-3 text-right font-medium">Gap</th>
+                  <th className="px-3 py-3 text-right font-medium">Spot</th>
+                  <th className="py-3 pl-3 pr-5 text-right font-medium">Receipts</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-rule)]">
+                {smartRows.map((row) => {
+                  const asset = row.asset;
+                  const expanded = expandedAsset === row.assetId;
+                  const isSpotlight = activeSpotlightRow?.assetId === row.assetId;
+                  const evidence = mergedFeedByAsset[row.assetId] || [];
+                  return (
+                    <React.Fragment key={row.assetId}>
+                      <tr
+                        onClick={(e) => {
+                          handleSelectSpotlight(row.assetId, e);
+                          const nextExpanded = expanded ? null : row.assetId;
+                          setExpandedAsset(nextExpanded);
+                          if (nextExpanded != null) ensureAssetEvidence(row.assetId);
+                        }}
+                        className={`cursor-pointer transition-colors hover:bg-[var(--color-grid)] ${
+                          isSpotlight ? 'bg-[var(--color-accent-quiet)]' : ''
+                        }`}
+                      >
+                        <td
+                          className={`border-l-2 py-3.5 pl-4 pr-4 ${
+                            isSpotlight ? 'border-[var(--color-accent)]' : 'border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <AssetLogo src={asset?.logoUrl} symbol={asset?.symbol} />
+                            <div>
+                              <div className="font-semibold text-[var(--color-ink)]">
+                                {asset?.symbol || asset?.name || `Asset ${row.assetId}`}
                               </div>
-                            </td>
-                            <td className="px-3 py-3.5">
-                              <SideStat side={row.smart} />
-                            </td>
-                            <td className="px-3 py-3.5">
-                              <SideStat side={row.crowd} />
-                            </td>
-                            <td className="px-3 py-3.5">
-                              <GapBar gap={row.gap} maxGap={maxGap} />
-                            </td>
-                            <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums text-[var(--color-ink-muted)]">
-                              {fmtPrice(row.smart?.currentPrice, null)}
-                            </td>
-                            <td className="py-3.5 pl-3 pr-5 text-right">
-                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
-                                {evidence.length > 0 ? (
-                                  <span className="text-[var(--color-accent)]">
-                                    {evidence.length} {evidence.length === 1 ? 'post' : 'posts'}
-                                  </span>
-                                ) : (
-                                  <span>inspect</span>
-                                )}
-                                <ChevronDown
-                                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                                    expanded ? 'rotate-180 text-[var(--color-accent)]' : ''
-                                  }`}
-                                />
+                              <div className="text-[11px] text-[var(--color-ink-faint)]">
+                                {asset?.name}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <SideStat side={row.smart} />
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <SideStat side={row.crowd} />
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <GapBar gap={row.gap} maxGap={maxGap} />
+                        </td>
+                        <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums text-[var(--color-ink-muted)]">
+                          {fmtPrice(row.smart?.currentPrice, null)}
+                        </td>
+                        <td className="py-3.5 pl-3 pr-5 text-right">
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                            {evidence.length > 0 ? (
+                              <span className="text-[var(--color-accent)]">
+                                {evidence.length} {evidence.length === 1 ? 'post' : 'posts'}
                               </span>
-                            </td>
-                          </tr>
-                          {expanded && (
-                            <tr>
-                              <td colSpan={6} className="p-0">
-                                <EvidenceList
-                                  items={evidence}
-                                  traderStats={mergedTraderStats}
-                                  perfWindow={perfWindow}
-                                  windowLabel={windowLabel}
-                                  loadingEvidence={Boolean(loadingAssetIds[row.assetId])}
-                                />
-                              </td>
-                            </tr>
-                          )}
-                        </React.Fragment>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </GlassPanel>
-            )}
-          </section>
-        </Reveal>
+                            ) : (
+                              <span>inspect</span>
+                            )}
+                            <ChevronDown
+                              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                                expanded ? 'rotate-180 text-[var(--color-accent)]' : ''
+                              }`}
+                            />
+                          </span>
+                        </td>
+                      </tr>
+                      {expanded && (
+                        <tr>
+                          <td colSpan={6} className="p-0">
+                            <EvidenceList
+                              items={evidence}
+                              traderStats={mergedTraderStats}
+                              perfWindow={perfWindow}
+                              windowLabel={windowLabel}
+                              loadingEvidence={Boolean(loadingAssetIds[row.assetId])}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </GlassPanel>
+        )}
+      </section>
+    </Reveal>
+  );
 
-        {/* Live audited calls with 1D/7D/30D switch & shareable OG cards */}
-        <AuditedTape
-          receipts={recentReceipts}
+  const receiptsSection = (
+    <AuditedTape
+      key="receipts"
+      receipts={recentReceipts}
+      traderStats={mergedTraderStats}
+      perfWindow={perfWindow}
+      windowLabel={windowLabel}
+      onWindowChange={handleWindowChange}
+    />
+  );
+
+  const accountabilitySection = (
+    <TraderAccountabilityBoard
+      key="accountability"
+      traderStats={mergedTraderStats}
+      avatarByTraderId={avatarByTraderId}
+      perfWindow={perfWindow}
+      windowLabel={windowLabel}
+      onWindowChange={handleWindowChange}
+    />
+  );
+
+  const thesesSection = (
+    <SealedThesesLedger
+      key="theses"
+      theses={theses}
+      livePriceByAssetId={livePriceByAssetId}
+    />
+  );
+
+  // Audience-aware section ordering (mirrors SearchLanding & ProofTheatre):
+  // - allocator: accountability & persisted commitments first
+  // - operator : divergence board & persisted thesis ledger first
+  // - analyst  : divergence board & audited source receipts first
+  const orderedSections =
+    audienceMode === 'allocator'
+      ? [accountabilitySection, thesesSection, divergenceSection, receiptsSection]
+      : audienceMode === 'operator'
+        ? [divergenceSection, thesesSection, receiptsSection, accountabilitySection]
+        : [divergenceSection, receiptsSection, accountabilitySection, thesesSection];
+
+  return (
+    <>
+      <LiquidField />
+      <AppShell
+        title="Social Edge"
+        subtitle={audienceCfg.subtitle}
+        actions={
+          <PulseStrip
+            live={live}
+            loading={loading}
+            lastUpdated={lastUpdated}
+            cacheAgeMs={cacheAgeMs}
+            onRefresh={(e) => {
+              emitBackdropPulse({ x: e?.clientX, y: e?.clientY, state: BACKDROP_STATES.scanning });
+              fetchEdge(false);
+            }}
+          />
+        }
+      >
+        {error && (
+          <div
+            className="fc-status mb-5 inline-flex items-center gap-2 px-3 py-1.5 text-[11px]"
+            style={{
+              color: 'var(--color-breach)',
+              background: 'color-mix(in oklab, var(--color-breach) 10%, transparent)',
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {/* Lead divergence hero stage */}
+        <LeadDivergenceStage
+          row={activeSpotlightRow}
+          smartRows={allSmartRows}
+          selectedId={activeSpotlightRow?.assetId}
+          onSelect={handleSelectSpotlight}
+          evidence={spotlightEvidence}
+          fallbackReceipt={recentReceipts[0] || null}
           traderStats={mergedTraderStats}
           perfWindow={perfWindow}
           windowLabel={windowLabel}
-          onWindowChange={setPerfWindow}
+          onWindowChange={handleWindowChange}
+          sealedReceipt={sealedReceipt}
+          sealing={sealing}
+          onSealThesis={handleSealThesis}
         />
 
-        {/* Verified vs Faded Trader Accountability Leaderboard */}
-        <TraderAccountabilityBoard
-          traderStats={mergedTraderStats}
-          avatarByTraderId={avatarByTraderId}
-          perfWindow={perfWindow}
-          windowLabel={windowLabel}
-          onWindowChange={setPerfWindow}
+        {/* Open evidence-strip vitals */}
+        <VitalsStrip
+          consensus={allSmartRows.length}
+          traders={Object.keys(mergedTraderStats).length}
+          feedItems={data?.meta?.feedItems ?? 0}
+          assetsResolved={data?.meta?.assetsResolved ?? 0}
         />
+
+        {/* Audience-ordered core workbench sections */}
+        {orderedSections}
 
         {/* Secondary Centaur signal views */}
         <div className="mt-2 grid gap-6 lg:grid-cols-3">

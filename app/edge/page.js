@@ -1,4 +1,5 @@
 import { getEdgePayload } from '@/services/edgeAggregator';
+import { listEdgeTheses } from '@/services/db';
 import EdgeBoardClient from './EdgeBoardClient';
 
 export const dynamic = 'force-dynamic';
@@ -23,11 +24,9 @@ export const metadata = {
 };
 
 export default async function EdgePage() {
-  let initialData = null;
-  try {
-    initialData = await getEdgePayload();
-  } catch {
-    initialData = null;
-  }
-  return <EdgeBoardClient initialData={initialData} />;
+  const [initialData, initialTheses] = await Promise.all([
+    getEdgePayload().catch(() => null),
+    listEdgeTheses(8).catch(() => []),
+  ]);
+  return <EdgeBoardClient initialData={initialData} initialTheses={initialTheses} />;
 }

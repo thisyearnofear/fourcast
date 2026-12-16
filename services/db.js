@@ -1829,5 +1829,59 @@ export async function deletePushSubscription(endpoint) {
   await execute(`DELETE FROM push_subscriptions WHERE endpoint = ?`, [endpoint]);
 }
 
+export async function saveEdgeThesis(thesis) {
+  await migrationsReady;
+  await execute(
+    `INSERT OR IGNORE INTO edge_theses (
+      hash, asset_id, symbol, asset_name, gap, spot_price,
+      smart_direction, smart_open_return, crowd_direction, crowd_open_return,
+      source_urls, snapshot_json, captured_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      thesis.hash,
+      thesis.assetId,
+      thesis.symbol,
+      thesis.assetName ?? null,
+      thesis.gap ?? null,
+      thesis.spotPrice ?? null,
+      thesis.smartDirection ?? null,
+      thesis.smartOpenReturn ?? null,
+      thesis.crowdDirection ?? null,
+      thesis.crowdOpenReturn ?? null,
+      JSON.stringify(thesis.sourceUrls || []),
+      thesis.snapshotJson,
+      thesis.capturedAt,
+    ]
+  );
+  return { success: true };
+}
+
+export async function listEdgeTheses(limit = 12) {
+  await migrationsReady;
+  const rows = await query(
+    `SELECT hash, asset_id, symbol, asset_name, gap, spot_price,
+            smart_direction, smart_open_return, crowd_direction, crowd_open_return,
+            source_urls, captured_at, created_at
+     FROM edge_theses
+     ORDER BY created_at DESC
+     LIMIT ?`,
+    [limit]
+  );
+  return (rows || []).map((r) => ({
+    hash: r.hash,
+    assetId: r.asset_id,
+    symbol: r.symbol,
+    assetName: r.asset_name,
+    gap: r.gap,
+    spotPrice: r.spot_price,
+    smartDirection: r.smart_direction,
+    smartOpenReturn: r.smart_open_return,
+    crowdDirection: r.crowd_direction,
+    crowdOpenReturn: r.crowd_open_return,
+    sourceUrls: (() => { try { return JSON.parse(r.source_urls || '[]'); } catch { return []; } })(),
+    capturedAt: r.captured_at,
+  }));
+}
+
 // Export db instance, helpers, and migrations readiness
 export { db, execute, query, migrationsReady };

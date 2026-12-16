@@ -272,3 +272,110 @@ export async function getAssetEvidence(assetId) {
     traderStats: compactTraderStats(statsData),
   };
 }
+
+
+const SYMBOL_ALIASES = {
+  BTC: ['bitcoin', 'btc'],
+  ETH: ['ethereum', 'ether', 'eth'],
+  SOL: ['solana', 'sol'],
+  MSTR: ['microstrategy', 'strategy', 'mstr'],
+  PLTR: ['palantir', 'pltr'],
+  NVDA: ['nvidia', 'nvda'],
+  GOOGL: ['google', 'alphabet', 'googl', 'goog'],
+  META: ['meta', 'facebook'],
+  TSLA: ['tesla', 'tsla'],
+  QQQ: ['nasdaq', 'qqq'],
+  SPX: ['s&p', 's&p 500', 'spx', 'spy'],
+  COPPER: ['copper'],
+};
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesQuery(queryLower, asset) {
+  const sym = (asset?.symbol || '').toUpperCase();
+  const terms = new Set();
+  if (sym && sym.length >= 2) terms.add(sym.toLowerCase());
+  if (asset?.name && asset.name.length >= 3) terms.add(asset.name.toLowerCase());
+  for (const alias of SYMBOL_ALIASES[sym] || []) terms.add(alias);
+  for (const term of terms) {
+    if (term.length <= 2) continue;
+    const rx = new RegExp(`(^|[^a-z0-9])${escapeRegExp(term)}([^a-z0-9]|$)`, 'i');
+    if (rx.test(queryLower)) return true;
+  }
+  return false;
+}
+
+/**
+ * Match a prediction-market title or query against live Centaur Social Edge
+ * positioning. Used by /api/analyze so Fourcast's AI forecaster cites verified
+ * smart-money vs crowd signals whenever a market references a tracked asset.
+ *
+ * Non-blocking: capped at 2.5s when cache is cold and returns null on miss or
+ * when CENTAUR_API_KEY is unset.
+ */
+export async function findSocialEdgeForQuery(text) {
+  if (!text || typeof text !== 'string' || !isCentaurConfigured()) return null;
+  const queryLower = text.toLowerCase();
+  try {
+    const payload = await Promise.race([
+      getEdgePayload(),
+      new Promise((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]);
+    if (!payload || !payload.configured) return null;
+
+    const views = payload.views || {};
+    const smartList = views.smartMoney?.results || [];
+    const fadeList = views.crowdFade?.results || [];
+    const earlyList = views.earlyOpportunities?.results || [];
+    const trendList = views.trending?.results || [];
+
+    const allAssets = Object.values(payload.assets || {});
+    const matched = allAssets.find((asset) => matchesQuery(queryLower, asset));
+    if (!matched) return null;
+
+    const smartMoney = smartList.find((r) => r.assetId === matched.id) || null;
+    const crowdFade = fadeList.find((r) => r.assetId === matched.id) || null;
+    const earlyOpportunity = earlyList.find((r) => r.assetId === matched.id) || null;
+    const trending = trendList.find((r) => r.assetId === matched.id) || null;
+    const evidence = (payload.feedByAsset?.[matched.id] || []).slice(0, 3);
+
+    const lines = [`CENTAUR SOCIAL EDGE (${matched.symbol || matched.name}, live positioning):`];
+    if (smartMoney) {
+      lines.push(
+        `- Smart Money vs Crowd: gap ${smartMoney.gap?.toFixed(1) ?? '?'}pp | Smart ${smartMoney.smart?.direction ?? '?'} (${smartMoney.smart?.openReturnPercent != null ? `${smartMoney.smart.openReturnPercent.toFixed(1)}% open` : 'open'}) vs Crowd ${smartMoney.crowd?.direction ?? '?'} (${smartMoney.crowd?.openReturnPercent != null ? `${smartMoney.crowd.openReturnPercent.toFixed(1)}% open` : 'open'})`
+      );
+    }
+    if (crowdFade) {
+      lines.push(`- Crowd Fade signal: fade ${crowdFade.fadeDirection || crowdFade.direction || '?'} (${crowdFade.traderCount ?? '?'} traders)`);
+    }
+    if (earlyOpportunity) {
+      lines.push(`- Early Opportunity: ${earlyOpportunity.direction || '?'} (${earlyOpportunity.traderCount ?? '?'} traders)`);
+    }
+    if (trending) {
+      lines.push(`- Trending positioning: ${trending.direction || '?'} (${trending.traderCount ?? '?'} traders)`);
+    }
+    for (const ev of evidence) {
+      const stats = ev.trader?.id != null ? payload.traderStats?.[ev.trader.id]?.d30 : null;
+      const wr = stats?.winRatePercentage != null ? ` [30D ${stats.winRatePercentage.toFixed(0)}% win over ${stats.positionsCount} calls]` : '';
+      lines.push(`- Source call (${ev.trader?.name || 'Trader'}${wr}, ${ev.direction || 'trade'}): "${(ev.text || '').slice(0, 140)}"`);
+    }
+
+    return {
+      assetId: matched.id,
+      symbol: matched.symbol || matched.name,
+      name: matched.name || matched.symbol,
+      views: {
+        smartMoney: smartMoney ? { gap: smartMoney.gap, smart: smartMoney.smart, crowd: smartMoney.crowd } : null,
+        crowdFade: crowdFade ? { direction: crowdFade.fadeDirection || crowdFade.direction, traderCount: crowdFade.traderCount } : null,
+        earlyOpportunity: earlyOpportunity ? { direction: earlyOpportunity.direction, traderCount: earlyOpportunity.traderCount } : null,
+        trending: trending ? { direction: trending.direction, traderCount: trending.traderCount } : null,
+      },
+      evidenceCount: evidence.length,
+      promptSummary: lines.join('\n'),
+    };
+  } catch {
+    return null;
+  }
+}
