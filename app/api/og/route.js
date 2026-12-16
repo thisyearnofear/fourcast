@@ -52,6 +52,10 @@ export async function GET(req) {
     return renderReceiptOG(searchParams);
   }
 
+  if (type === "edge-receipt") {
+    return renderEdgeReceiptOG(searchParams);
+  }
+
   if (type === "calibration") {
     return renderCalibrationOG(searchParams);
   }
@@ -110,6 +114,11 @@ const ROUTE_CARDS = {
     eyebrow: "STATUS",
     headline: "Live system health",
     line: "Provider uptime, latency, and operational status for the Fourcast platform.",
+  },
+  edge: {
+    eyebrow: "SOCIAL EDGE · CENTAUR",
+    headline: "Smart money vs the crowd",
+    line: "Live positioning divergences, source-linked trader calls, and audited 1D/7D/30D track records.",
   },
 };
 
@@ -1380,6 +1389,156 @@ async function renderSignalOG(searchParams) {
             </div>
             <span style={{ fontSize: "18px", color: "#60a5fa", fontWeight: 500 }}>
               Analyze on Fourcast →
+            </span>
+          </div>
+        </div>
+      </div>
+    ),
+    await ogOptions()
+  );
+}
+
+
+async function renderEdgeReceiptOG(searchParams) {
+  const trader = (searchParams.get("trader") || "Tracked trader").slice(0, 48);
+  const asset = (searchParams.get("asset") || "MARKET").slice(0, 20);
+  const dir = (searchParams.get("dir") || "").toUpperCase();
+  const win = searchParams.get("win");
+  const ret = searchParams.get("ret");
+  const calls = searchParams.get("calls");
+  const winLabel = (searchParams.get("window") || "30D").toUpperCase();
+  const quote = (searchParams.get("quote") || "Source-linked position tracked via Centaur Position Intelligence.").slice(0, 180);
+
+  const dirColor = dir === "LONG" ? BRAND_HEX.accent : dir === "SHORT" ? BRAND_HEX.breach : BRAND_HEX.inkMuted;
+  const winNum = win != null && !Number.isNaN(Number(win)) ? Math.max(0, Math.min(100, Number(win))) : null;
+  const winColor = winNum == null ? BRAND_HEX.inkMuted : winNum >= 50 ? BRAND_HEX.accent : winNum >= 40 ? BRAND_HEX.sealed : BRAND_HEX.breach;
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          height: "100%",
+          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          backgroundColor: BRAND_HEX.paperDeep,
+          color: BRAND_HEX.ink,
+          fontFamily: OG_FONTS,
+          position: "relative",
+          padding: "56px 64px",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(circle at 86% 12%, rgba(99,240,168,0.16), transparent 42%), radial-gradient(circle at 12% 88%, rgba(253,116,102,0.10), transparent 42%)",
+          }}
+        />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <span style={{ fontSize: "24px", fontWeight: 700, color: BRAND_HEX.ink }}>fourcast</span>
+            <span
+              style={{
+                fontSize: "13px",
+                padding: "5px 12px",
+                border: "1px solid rgba(99,240,168,0.35)",
+                background: "rgba(99,240,168,0.12)",
+                color: BRAND_HEX.accent,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+              }}
+            >
+              SOCIAL EDGE RECEIPT
+            </span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <span style={{ fontSize: "28px", fontWeight: 700, color: BRAND_HEX.ink }}>{asset}</span>
+            {dir && (
+              <span
+                style={{
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  padding: "6px 14px",
+                  border: `1px solid ${dirColor}`,
+                  color: dirColor,
+                  letterSpacing: "0.12em",
+                }}
+              >
+                {dir}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", marginTop: "42px", position: "relative" }}>
+          <div style={{ fontSize: "22px", color: BRAND_HEX.inkMuted, fontFamily: "'DM Sans', system-ui" }}>
+            {trader}
+          </div>
+          <div
+            style={{
+              marginTop: "18px",
+              paddingLeft: "24px",
+              borderLeft: `4px solid ${BRAND_HEX.accent}`,
+              fontSize: "34px",
+              lineHeight: 1.32,
+              color: BRAND_HEX.ink,
+              fontFamily: "'DM Sans', system-ui",
+              maxWidth: "1020px",
+            }}
+          >
+            “{quote}”
+          </div>
+        </div>
+
+        <div
+          style={{
+            marginTop: "auto",
+            paddingTop: "28px",
+            borderTop: "1px solid rgba(242,238,227,0.14)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            position: "relative",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "36px" }}>
+            {winNum != null && (
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <span style={{ fontSize: "13px", color: BRAND_HEX.inkFaint, letterSpacing: "0.14em" }}>
+                  AUDITED {winLabel} WIN RATE
+                </span>
+                <span style={{ fontSize: "40px", fontWeight: 700, color: winColor, marginTop: "4px" }}>
+                  {winNum.toFixed(0)}%
+                </span>
+              </div>
+            )}
+            {ret && (
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <span style={{ fontSize: "13px", color: BRAND_HEX.inkFaint, letterSpacing: "0.14em" }}>
+                  AVG RETURN
+                </span>
+                <span style={{ fontSize: "40px", fontWeight: 700, color: BRAND_HEX.ink, marginTop: "4px" }}>
+                  {ret}
+                </span>
+              </div>
+            )}
+            {calls && (
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <span style={{ fontSize: "13px", color: BRAND_HEX.inkFaint, letterSpacing: "0.14em" }}>
+                  SCORED CALLS
+                </span>
+                <span style={{ fontSize: "40px", fontWeight: 700, color: BRAND_HEX.inkMuted, marginTop: "4px" }}>
+                  {calls}
+                </span>
+              </div>
+            )}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <span style={{ fontSize: "15px", color: BRAND_HEX.accent }}>fourcastapp.vercel.app/edge</span>
+            <span style={{ fontSize: "13px", color: BRAND_HEX.inkFaint, marginTop: "4px" }}>
+              Verified via @centaur_io Position Intelligence
             </span>
           </div>
         </div>

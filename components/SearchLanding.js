@@ -66,6 +66,7 @@ const HERO_VENUES = [
   { name: 'Polymarket' },
   { name: 'Kalshi' },
   { name: 'Delphi' },
+  { name: 'Centaur Edge', href: '/edge' },
   { name: 'Canton', href: '/proof?chain=canton', quiet: true },
 ];
 

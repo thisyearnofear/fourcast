@@ -9,34 +9,33 @@ Social Edge is Fourcast's verified social-positioning surface, built on the
 Centaur turns public trader posts on X and Telegram into structured,
 source-backed trade events, open positions, and aggregate stats. `/edge`
 joins four Position Intelligence views — computed server-side by Centaur —
-with the partner feed evidence and per-trader verified track records:
+with source-linked feed evidence and per-trader verified 1D/7D/30D track records:
 
 | View | Endpoint | Question it answers |
 |---|---|---|
-| Smart money vs crowd | `GET /v2/signals/smart-money` | Where top leaders + same-asset specialists position against the rest of eligible tracked traders |
-| Crowd fade | `GET /v2/signals/crowd-fade` | Where positioning is crowded, and the opposite fade direction |
-| Early opportunities | `GET /v2/signals/early-opportunities` | Lightly held assets already moving ≥5% in the held direction (7d window) |
-| Trending | `GET /v2/signals/trending` | Assets where net open trader count is shifting fastest |
+| Smart money vs crowd | `GET /v2/signals/smart-money` | Where top leaders & specialists disagree with the crowd |
+| Crowd fade | `GET /v2/signals/crowd-fade` | Where the crowd is crowded and which side smart positioning leans |
+| Early opportunities | `GET /v2/signals/early-opportunities` | Lightly held assets already moving in the held direction |
+| Trending positioning | `GET /v2/signals/trending` | Where net open trader count is shifting fastest |
 
-Supporting reads: `GET /v2/assets` (ID → ticker/name resolution),
-`GET /v2/feed` (source-message groups with extracted events), and
-`GET /v2/traders/stats` (1D/7D/30D verified performance per trader).
+On top of the live views, Social Edge adds:
+- **Lead Divergence spotlight** with an opposing Smart-vs-Crowd tension bar, asset switcher, **Compare on Markets** bridge (`/markets?q=<symbol>`), and client-side **SHA-256 thesis receipt sealing** (`fourcast.social-edge.thesis.v1`).
+- **On-demand receipt hydration** (`GET /api/edge?assetId=<id>`) so expanding any row fetches asset-filtered Centaur posts + trader stats if not already in the global feed window.
+- **1D · 7D · 30D accountability switcher** driving both the Live Audited Receipts grid and the **Verified Callers vs Sharpest Fades** scoreboard.
+- **Shareable OG receipt cards** via `GET /api/og?type=edge-receipt` (1200×630 PNG) and route metadata (`/api/og?type=route&name=edge`).
 
 ## Files
 
-- `services/centaurService.js` — read-only client over `fetchWithBudget`
-  (60s cache, `x-api-key` auth, graceful null on failure).
-- `app/api/edge/route.js` — assembles views + asset resolution + per-asset
-  feed evidence + trader stats into one payload. Sanitizes `source.text`
-  (Telegram HTML subset / escaped entities) before it reaches the client.
-- `app/edge/page.js` — the board: consensus table, three signal columns,
-  expandable source-linked evidence per asset.
+- `services/centaurService.js` — read-only client over `fetchWithBudget` (`x-api-key` auth, 60s cache, graceful null on failure).
+- `services/edgeAggregator.js` — 2-stage parallel assembler (runs `resolveAssets`, `getTraderStats`, and missing Smart Money feed backfill concurrently), strips Telegram HTML + trailing `t.co` shortlinks, and exposes `getEdgePayload()` + `getAssetEvidence(assetId)`.
+- `app/api/edge/route.js` — `GET /api/edge` (and `?assetId=<id>`) with `Cache-Control: public, s-maxage=60, stale-while-revalidate=600`.
+- `app/api/og/route.js` — `type=route&name=edge` and `type=edge-receipt` dynamic OG image generation.
+- `app/edge/page.js` — Server Component entry point that SSR-hydrates `EdgeBoardClient` with zero client-fetch skeleton delay.
+- `app/edge/EdgeBoardClient.js` — interactive workbench over Fourcast's WebGL `LiquidField` and frosted `GlassPanel` instruments.
 
 ## Honesty notes
 
-- Centaur data is **self-reported public trades** from a curated trader set —
-  not complete records, not on-chain wallets. The page says so.
-- Without `CENTAUR_API_KEY` the route returns `configured:false` and the
-  page renders a setup card. No demo data is fabricated.
-- Feed `source.text` is sanitized server-side; source links open the
-  original X/Telegram post.
+Centaur extracts *self-reported* public trades from curated X and Telegram
+accounts — not complete exchange books or wallets. That caveat is surfaced
+directly in the page footer, and every position links back to its source post
+so readers can inspect the raw claim alongside the trader's verified record.
