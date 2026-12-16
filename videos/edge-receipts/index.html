@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "SyneB"; src: url("assets/fonts/Syne-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "DMSans"; src: url("assets/fonts/DMSans-Regular.ttf") format("truetype"); font-weight: 400; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07070c; }
+      body { font-family: "DMSans", sans-serif; color: #f2f4f8; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", monospace; }
+      .syne { font-family: "SyneB", sans-serif; font-weight: 700; }
+      .clip { position: absolute; inset: 0; }
+      .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+      /* film grain + vignette */
+      .grain { position: absolute; inset: -100px; pointer-events: none; opacity: .07;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+        animation: grain-shift 0.9s steps(4) infinite; }
+      @keyframes grain-shift { 0%{transform:translate(0,0)} 25%{transform:translate(-30px,20px)} 50%{transform:translate(20px,-30px)} 75%{transform:translate(-20px,-20px)} 100%{transform:translate(0,0)} }
+      .vig { position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6) 100%); }
+
+      /* speed-line flash used on hard cuts */
+      .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+      /* S1 hook */
+      #hook-line1 { font-size: 96px; color: #f2f4f8; text-align: center; line-height: 1.02; }
+      #hook-line1 .hot { color: #ff3d81; }
+      #hook-line2 { margin-top: 26px; font-size: 44px; color: #8b93a7; text-align: center; }
+      #hook-line2 b { color: #ffd23f; font-weight: 700; }
+
+      /* ticker marquee */
+      .ticker { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; overflow: hidden;
+        background: linear-gradient(90deg,#0d0d14,#14141f 50%,#0d0d14); border-top: 1px solid #23233a;
+        display: flex; align-items: center; }
+      .ticker-track { display: flex; gap: 56px; white-space: nowrap; font-family: "JetBrains Mono", monospace;
+        font-size: 26px; color: #6d7690; will-change: transform; }
+      .ticker-track b { color: #00ec97; font-weight: 600; }
+      .ticker-track i { color: #ff3d81; font-style: normal; }
+
+      /* tweet cards */
+      .tweet { position: absolute; width: 760px; background: rgba(16,17,26,.92); border: 1px solid #2a2d3d;
+        border-radius: 22px; padding: 26px 30px; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.03) inset;
+        backdrop-filter: blur(6px); }
+      .tweet::before { content: ''; position: absolute; left: 0; top: 22px; bottom: 22px; width: 5px; border-radius: 3px; }
+      .tweet.t-moon::before { background: #ff3d81; } .tweet.t-flow::before { background: #4cc9ff; }
+      .tweet.t-rek::before { background: #ffd23f; } .tweet.t-pop::before { background: #00ec97; }
+      .t-head { display: flex; align-items: center; gap: 14px; }
+      .t-ava { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid #33364a; }
+      .t-name { font-size: 24px; font-weight: 700; color: #f2f4f8; }
+      .t-handle { font-size: 18px; color: #7d86a0; font-family: "JetBrains Mono", monospace; }
+      .t-time { margin-left: auto; font-size: 17px; color: #7d86a0; font-family: "JetBrains Mono", monospace; }
+      .t-badge { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 20px;
+        font-size: 13px; font-family: "JetBrains Mono", monospace; font-weight: 700; letter-spacing: .08em; }
+      .t-badge.x { background: rgba(76,201,255,.15); color: #4cc9ff; }
+      .t-badge.tg { background: rgba(255,61,129,.15); color: #ff3d81; }
+      .t-text { margin-top: 16px; font-size: 25px; line-height: 1.45; color: #dfe4f0; }
+      .t-text .hl { color: #ffd23f; }
+      .t-text .up { color: #00ec97; font-weight: 700; }
+      .t-text .dn { color: #ff3d81; font-weight: 700; }
+      .t-foot { margin-top: 18px; display: flex; gap: 34px; font-family: "JetBrains Mono", monospace;
+        font-size: 18px; color: #7d86a0; }
+      .t-foot span b { color: #aab2c8; font-weight: 600; }
+
+      /* S3 stamp */
+      #stamp { font-family: "SyneB"; font-size: 150px; color: #ff3d81; border: 10px solid #ff3d81;
+        border-radius: 18px; padding: 10px 50px; transform: rotate(-9deg); letter-spacing: .02em;
+        text-shadow: 0 0 60px rgba(255,61,129,.5); box-shadow: 0 0 80px rgba(255,61,129,.25); }
+      #turn-line { margin-top: 60px; font-size: 46px; color: #f2f4f8; text-align: center; }
+      #turn-line b { color: #ff3d81; }
+
+      /* S4 audit scorecards */
+      .score { width: 520px; background: rgba(14,15,22,.94); border: 1px solid #2a2d3d; border-radius: 20px;
+        padding: 30px 34px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+      .score .who { display: flex; align-items: center; gap: 14px; }
+      .score .who img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; }
+      .score .wn { font-size: 23px; font-weight: 700; }
+      .score .wh { font-size: 16px; color: #7d86a0; font-family: "JetBrains Mono", monospace; }
+      .score .big { margin-top: 18px; font-family: "SyneB"; font-size: 74px; line-height: 1; }
+      .score .big small { font-size: 30px; color: #8b93a7; font-family: "DMSans"; font-weight: 400; }
+      .score .win-good { color: #00ec97; } .score .win-bad { color: #ff3d81; } .score .win-mid { color: #ffd23f; }
+      .score .bar { margin-top: 16px; height: 10px; border-radius: 5px; background: #1b1d2a; overflow: hidden; }
+      .score .bar i { display: block; height: 100%; border-radius: 5px; }
+      .score .meta { margin-top: 14px; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace;
+        font-size: 17px; color: #8b93a7; }
+      .score .meta b { color: #dfe4f0; }
+      .audit-tag { margin-bottom: 26px; font-family: "JetBrains Mono", monospace; font-size: 22px;
+        letter-spacing: .3em; color: #00ec97; text-transform: uppercase; }
+
+      /* S5 board */
+      .shot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+      .shot img { width: 1560px; border-radius: 14px; border: 1px solid #2a2d3d;
+        box-shadow: 0 40px 120px rgba(0,0,0,.7); }
+      .shot-tag { position: absolute; top: 84px; left: 120px; z-index: 5; }
+      .shot-tag .k { font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: .28em; color: #00ec97; }
+      .shot-tag .v { font-family: "SyneB"; font-size: 54px; margin-top: 6px; }
+      .hl-box { position: absolute; border: 3px solid #ffd23f; border-radius: 10px; z-index: 4;
+        box-shadow: 0 0 0 4px rgba(255,210,63,.15), 0 0 60px rgba(255,210,63,.3); }
+
+      /* S6 end card */
+      #end-title { font-size: 120px; color: #f2f4f8; }
+      #end-title .accent { color: #00ec97; }
+      #end-url { margin-top: 30px; font-family: "JetBrains Mono", monospace; font-size: 34px; color: #00ec97;
+        background: rgba(0,236,151,.08); border: 1px solid rgba(0,236,151,.35); border-radius: 12px; padding: 14px 32px; }
+      #end-sub { margin-top: 34px; font-size: 28px; color: #8b93a7; text-align: center; line-height: 1.5; }
+      #end-sub b { color: #f2f4f8; }
+      #end-credit { margin-top: 26px; font-family: "JetBrains Mono", monospace; font-size: 20px;
+        letter-spacing: .2em; color: #8b93a7; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="33" data-width="1920" data-height="1080">
+
+      <!-- S1 hook -->
+      <div class="clip" id="s-hook" data-start="0" data-duration="2.4" data-track-index="1">
+        <div class="inner">
+          <div class="syne" id="hook-line1">everybody's a trader now.</div>
+          <div id="hook-line2"><b>nobody's accountable.</b></div>
+        </div>
+      </div>
+
+      <!-- S2 timeline chaos -->
+      <div class="clip" id="s-chaos" data-start="2.4" data-duration="7.8" data-track-index="2">
+        <div class="inner">
+          <div class="tweet t-moon" id="c1" style="top:96px; left:120px; transform:rotate(-3deg)">
+            <div class="t-head"><img class="t-ava" src="assets/avatars/moonowl.jpg"><div><div class="t-name">Moon Owl</div><div class="t-handle">@OwlPrints · Telegram</div></div><span class="t-badge tg">TG</span><span class="t-time">now</span></div>
+            <div class="t-text"><span class="dn">🔴 SHORT $ETH</span> | Cross <span class="hl">30X</span> ✅ Entry: <span class="hl">1375–1390</span> 🎯 TP: 1300 🛑 SL: 1430</div>
+            <div class="t-foot"><span><b>212</b> reposts</span><span><b>1.4K</b> likes</span><span>copy-trade alert</span></div>
+          </div>
+          <div class="tweet t-flow" id="c2" style="top:96px; left:1040px; transform:rotate(2.5deg)">
+            <div class="t-head"><img class="t-ava" src="assets/avatars/flowseidon.jpg"><div><div class="t-name">Flowseidon</div><div class="t-handle">@flowseidon · X</div></div><span class="t-badge x">X</span><span class="t-time">1m</span></div>
+            <div class="t-text"><span class="up">"I took SPX puts!"</span></div>
+            <div class="t-foot"><span><b>89</b> reposts</span><span><b>640</b> likes</span><span>$SPX $SPY</span></div>
+          </div>
+          <div class="tweet t-rek" id="c3" style="top:540px; left:120px; transform:rotate(-2deg)">
+            <div class="t-head"><img class="t-ava" src="assets/avatars/rektober.jpg"><div><div class="t-name">rektober</div><div class="t-handle">@rektober · X</div></div><span class="t-badge x">X</span><span class="t-time">4m</span></div>
+            <div class="t-text"><span class="dn">"Mistakes were made in a wallet i control…"</span> Now for real, apologies at the copytraders. It was a bad time to lose money.</div>
+            <div class="t-foot"><span><b>1.1K</b> reposts</span><span><b>4.2K</b> likes</span><span>receipts pending</span></div>
+          </div>
+          <div class="tweet t-pop" id="c4" style="top:540px; left:1040px; transform:rotate(1.5deg)">
+            <div class="t-head"><img class="t-ava" src="assets/avatars/poppe.jpg"><div><div class="t-name">Michaël van de Poppe</div><div class="t-handle">@CryptoMichNL · X</div></div><span class="t-badge x">X</span><span class="t-time">12m</span></div>
+            <div class="t-text">The reason I've been buying <span class="hl">#Bitcoin</span> here is that it's simply one of the cheapest valuations ever…</div>
+            <div class="t-foot"><span><b>3.1K</b> reposts</span><span><b>18K</b> likes</span><span>#BTC</span></div>
+          </div>
+        </div>
+        <div class="ticker"><div class="ticker-track" id="tick">
+          <span><b>$BTC</b> 43,400 <i>-3.2%</i></span><span><b>$ETH</b> 1,339 <i>-2.1%</i></span><span><b>$SPX</b> puts flowing</span><span><b>$ANT</b> +12%</span><span><b>$UVXY</b> +25% wk</span><span><b>$PLTR</b> crowd long</span><span><b>30X leverage</b> posted</span><span><b>copy-traders</b> notified</span><span><b>$BTC</b> 43,400 <i>-3.2%</i></span><span><b>$ETH</b> 1,339 <i>-2.1%</i></span><span><b>$SPX</b> puts flowing</span><span><b>$ANT</b> +12%</span><span><b>$UVXY</b> +25% wk</span><span><b>$PLTR</b> crowd long</span><span><b>30X leverage</b> posted</span><span><b>copy-traders</b> notified</span>
+        </div></div>
+      </div>
+
+      <!-- S3 the turn -->
+      <div class="clip" id="s-turn" data-start="10.2" data-duration="3" data-track-index="3">
+        <div class="inner">
+          <div id="stamp" class="syne">UNVERIFIED</div>
+          <div id="turn-line">calls are not <b>track records.</b></div>
+        </div>
+      </div>
+
+      <!-- S4 the audit -->
+      <div class="clip" id="s-audit" data-start="13.2" data-duration="7.2" data-track-index="4">
+        <div class="inner">
+          <div class="audit-tag">centaur scores every call · 1D / 7D / 30D</div>
+          <div style="display:flex; gap:44px;">
+            <div class="score" id="a1">
+              <div class="who"><img src="assets/avatars/value-trader.jpg"><div><div class="wn">The Value Trader</div><div class="wh">@TheValueTrade · X</div></div></div>
+              <div class="big win-good">65.1<small>% win · 30D</small></div>
+              <div class="bar"><i style="width:65%; background:#00ec97"></i></div>
+              <div class="meta"><span>avg <b>+12.5%</b></span><span><b>63</b> positions scored</span></div>
+            </div>
+            <div class="score" id="a2">
+              <div class="who"><img src="assets/avatars/rektober.jpg"><div><div class="wn">rektober</div><div class="wh">@rektober · X</div></div></div>
+              <div class="big win-mid">51.5<small>% win · 30D</small></div>
+              <div class="bar"><i style="width:52%; background:#ffd23f"></i></div>
+              <div class="meta"><span>avg <b>+0.6%</b></span><span><b>66</b> positions scored</span></div>
+            </div>
+            <div class="score" id="a3">
+              <div class="who"><img src="assets/avatars/poppe.jpg"><div><div class="wn">Michaël van de Poppe</div><div class="wh">@CryptoMichNL · X</div></div></div>
+              <div class="big win-bad">34.2<small>% win · 30D</small></div>
+              <div class="bar"><i style="width:34%; background:#ff3d81"></i></div>
+              <div class="meta"><span>avg <b>−10.0%</b></span><span><b>82</b> positions scored</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S5 the board -->
+      <div class="clip" id="s-board" data-start="20.4" data-duration="7.8" data-track-index="5">
+        <div class="shot" id="b1"><img src="assets/edge/board-top.png" style="width:1500px"><div class="shot-tag" id="bt1"><div class="k">LIVE BOARD</div><div class="v syne" style="color:#f2f4f8">smart money <span style="color:#ff3d81">vs</span> crowd</div></div></div>
+        <div class="shot" id="b2"><img src="assets/edge/board-table.png" style="width:1500px"><div class="shot-tag" id="bt2"><div class="k">POSITIONING GAP</div><div class="v syne" style="color:#f2f4f8">3.37<span style="font-size:30px;color:#8b93a7">pp</span></div></div></div>
+        <div class="shot" id="b3"><img src="assets/edge/board-evidence.png" style="width:1500px"><div class="shot-tag" id="bt3"><div class="k">EVERY ROW</div><div class="v syne" style="color:#f2f4f8">links to <span style="color:#00ec97">the source</span></div></div></div>
+        <div class="hl-box" id="hb"></div>
+      </div>
+
+      <!-- S6 end card -->
+      <div class="clip" id="s-end" data-start="28.2" data-duration="4.8" data-track-index="6">
+        <div class="inner">
+          <div class="syne" id="end-title">Social <span class="accent">Edge</span></div>
+          <div id="end-url">fourcastapp.vercel.app/edge</div>
+          <div id="end-sub">consensus across <b>smart money vs crowd</b>, crowd-fade, early opportunities &amp; trending —<br/>every position <b>source-linked</b>, every trader <b>scored</b>.</div>
+          <div id="end-credit">built on @centaur_io · centaur builder challenge</div>
+        </div>
+      </div>
+
+      <div class="flash" id="flash"></div>
+      <div class="grain"></div>
+      <div class="vig"></div>
+
+      <audio id="bgm" src="assets/bgm.mp3" data-start="0" data-duration="33" data-track-index="20" data-volume="0.9"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const punch = { scale: 1.35, opacity: 0, duration: .32, ease: 'power4.out' };
+      const flash = (t) => { tl.set('#flash', { opacity: .85 }, t); tl.to('#flash', { opacity: 0, duration: .18, ease: 'power1.out' }, t + .02); };
+
+      // ============ S1 hook ============
+      tl.from('#hook-line1', { ...punch, y: 60 }, 0.15);
+      tl.from('#hook-line2', { y: 40, opacity: 0, duration: .5, ease: 'power3.out' }, 0.55);
+      flash(1.9);
+      tl.to('#s-hook', { scale: 1.12, opacity: 0, duration: .4, ease: 'power2.in' }, 2.15);
+
+      // ============ S2 chaos — cards snap in one at a time ============
+      tl.fromTo('#s-chaos', { opacity: 0 }, { opacity: 1, duration: .15 }, 2.4);
+      const cards = ['#c1', '#c2', '#c3', '#c4'];
+      const enters = [2.55, 4.15, 5.75, 7.35];
+      cards.forEach((sel, i) => {
+        tl.from(sel, { scale: 1.5, opacity: 0, rotation: i % 2 ? 8 : -8, duration: .3, ease: 'power4.out' }, enters[i]);
+        if (i > 0) tl.to(cards[i - 1], { scale: .82, opacity: .28, duration: .3, ease: 'power2.in' }, enters[i]);
+        tl.to(sel, { scale: 1.04, duration: .5, ease: 'power1.out' }, enters[i] + .32);
+      });
+      // ticker scroll — two identical copies, -50% = one copy width = seamless
+      tl.fromTo('#tick', { xPercent: 0 }, { xPercent: -50, duration: 7.6, ease: 'none' }, 2.4);
+      flash(4.1); flash(5.7); flash(7.3);
+      tl.to('#s-chaos', { scale: 1.18, opacity: 0, duration: .45, ease: 'power2.in' }, 9.95);
+
+      // ============ S3 stamp ============
+      tl.fromTo('#s-turn', { opacity: 0 }, { opacity: 1, duration: .12 }, 10.2);
+      tl.from('#stamp', { scale: 3.2, opacity: 0, rotation: -20, duration: .28, ease: 'power4.in' }, 10.35);
+      tl.to('#stamp', { scale: 1, rotation: -9, duration: .3, ease: 'power4.out' }, 10.55);
+      tl.from('#turn-line', { y: 40, opacity: 0, duration: .45, ease: 'power3.out' }, 10.9);
+      // shake on stamp
+      tl.to('#s-turn .inner', { x: -14, duration: .06 }, 10.62).to('#s-turn .inner', { x: 12, duration: .06 }, 10.68)
+        .to('#s-turn .inner', { x: -8, duration: .06 }, 10.74).to('#s-turn .inner', { x: 0, duration: .08 }, 10.8);
+      tl.to('#s-turn', { scale: 1.1, opacity: 0, duration: .4, ease: 'power2.in' }, 12.85);
+
+      // ============ S4 audit ============
+      tl.fromTo('#s-audit', { opacity: 0 }, { opacity: 1, duration: .2 }, 13.2);
+      tl.from('.audit-tag', { y: -24, opacity: 0, duration: .5 }, 13.35);
+      tl.from('#a1', { y: 90, opacity: 0, rotation: -4, duration: .55, ease: 'power3.out' }, 13.7);
+      tl.from('#a2', { y: 90, opacity: 0, duration: .55, ease: 'power3.out' }, 14.15);
+      tl.from('#a3', { y: 90, opacity: 0, rotation: 4, duration: .55, ease: 'power3.out' }, 14.6);
+      tl.from('#a1 .big', { scale: .4, opacity: 0, duration: .6, ease: 'back.out(2)' }, 14.1);
+      tl.from('#a2 .big', { scale: .4, opacity: 0, duration: .6, ease: 'back.out(2)' }, 14.55);
+      tl.from('#a3 .big', { scale: .4, opacity: 0, duration: .6, ease: 'back.out(2)' }, 15.0);
+      tl.from('.score .bar i', { scaleX: 0, transformOrigin: 'left', duration: .7, stagger: .3, ease: 'power2.out' }, 15.3);
+      tl.to('#s-audit', { scale: 1.12, opacity: 0, duration: .45, ease: 'power2.in' }, 20.1);
+
+      // ============ S5 board ============
+      tl.fromTo('#s-board', { opacity: 0 }, { opacity: 1, duration: .18 }, 20.4);
+      tl.from('#b1', { scale: 1.25, opacity: 0, duration: .5, ease: 'power2.out' }, 20.55);
+      tl.from('#bt1', { y: -30, opacity: 0, duration: .4 }, 20.9);
+      tl.to('#b1', { scale: 1.04, duration: 2.2, ease: 'none' }, 21.1);
+      tl.to('#b1', { opacity: 0, scale: 1.15, duration: .3 }, 23.35);
+      tl.from('#b2', { scale: 1.25, opacity: 0, duration: .4, ease: 'power2.out' }, 23.5);
+      tl.from('#bt2', { y: -30, opacity: 0, duration: .35 }, 23.8);
+      tl.set('#hb', { opacity: 0, left: 560, top: 330, width: 420, height: 120 }, 0);
+      tl.to('#hb', { opacity: 1, duration: .2 }, 24.3);
+      tl.to('#hb', { opacity: 0, duration: .2 }, 25.0);
+      tl.to('#b2', { opacity: 0, scale: 1.1, duration: .3 }, 25.6);
+      tl.from('#b3', { scale: 1.2, opacity: 0, duration: .45, ease: 'power2.out' }, 25.8);
+      tl.from('#bt3', { y: -30, opacity: 0, duration: .35 }, 26.1);
+      tl.to('#b3', { scale: 1.03, duration: 1.6, ease: 'none' }, 26.3);
+      tl.to('#s-board', { opacity: 0, duration: .35 }, 27.9);
+
+      // ============ S6 end ============
+      tl.fromTo('#s-end', { opacity: 0 }, { opacity: 1, duration: .25 }, 28.2);
+      tl.from('#end-title', { scale: 1.6, opacity: 0, duration: .5, ease: 'power4.out' }, 28.4);
+      tl.from('#end-url', { y: 30, opacity: 0, duration: .45, ease: 'back.out(1.8)' }, 29.0);
+      tl.from('#end-sub', { y: 26, opacity: 0, duration: .5 }, 29.6);
+      tl.from('#end-credit', { opacity: 0, duration: .6 }, 30.3);
+      flash(28.2);
+
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
