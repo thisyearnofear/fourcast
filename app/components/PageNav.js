@@ -41,6 +41,7 @@ const OVERFLOW_NAV = [
   { name: BRAND.navLabels.signals ?? "Signals", href: "/signals", match: "/signals", description: BRAND.nav.signals, onboardId: "publish" },
   { name: BRAND.navLabels.agent ?? "Agent", href: "/arena?lane=mandate", match: "/arena", description: BRAND.nav.agent, onboardId: "agent" },
   { name: BRAND.navLabels.labs ?? "Labs", href: "/labs", match: "/labs", description: BRAND.nav.labs },
+  { name: "Edge", href: "/edge", match: "/edge", description: "Social Edge — verified trader positioning from Centaur" },
 ];
 
 // Utility entry — replaying the tour also navigates to a live lane (the
