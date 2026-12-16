@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { saveEdgeThesis, listEdgeTheses } from '@/services/db';
+import { summarizeEdgeReconciliation } from '@/services/edgeReconciler';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,8 +10,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
-    const theses = await listEdgeTheses(12);
-    return Response.json({ theses });
+    const theses = await listEdgeTheses(24);
+    const summary = summarizeEdgeReconciliation(theses);
+    return Response.json({ theses, summary });
   } catch (err) {
     return Response.json({ theses: [], error: err?.message || 'Failed to read theses' }, { status: 500 });
   }

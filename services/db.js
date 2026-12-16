@@ -1856,18 +1856,8 @@ export async function saveEdgeThesis(thesis) {
   return { success: true };
 }
 
-export async function listEdgeTheses(limit = 12) {
-  await migrationsReady;
-  const rows = await query(
-    `SELECT hash, asset_id, symbol, asset_name, gap, spot_price,
-            smart_direction, smart_open_return, crowd_direction, crowd_open_return,
-            source_urls, captured_at, created_at
-     FROM edge_theses
-     ORDER BY created_at DESC
-     LIMIT ?`,
-    [limit]
-  );
-  return (rows || []).map((r) => ({
+function mapEdgeThesisRow(r) {
+  return {
     hash: r.hash,
     assetId: r.asset_id,
     symbol: r.symbol,
@@ -1880,7 +1870,83 @@ export async function listEdgeTheses(limit = 12) {
     crowdOpenReturn: r.crowd_open_return,
     sourceUrls: (() => { try { return JSON.parse(r.source_urls || '[]'); } catch { return []; } })(),
     capturedAt: r.captured_at,
-  }));
+    reconciled7dPrice: r.reconciled_7d_price ?? null,
+    reconciled7dReturnPct: r.reconciled_7d_return_pct ?? null,
+    reconciled7dWinner: r.reconciled_7d_winner ?? null,
+    reconciled7dAt: r.reconciled_7d_at ?? null,
+    reconciled30dPrice: r.reconciled_30d_price ?? null,
+    reconciled30dReturnPct: r.reconciled_30d_return_pct ?? null,
+    reconciled30dWinner: r.reconciled_30d_winner ?? null,
+    reconciled30dAt: r.reconciled_30d_at ?? null,
+  };
+}
+
+export async function listEdgeTheses(limit = 12) {
+  await migrationsReady;
+  const rows = await query(
+    `SELECT hash, asset_id, symbol, asset_name, gap, spot_price,
+            smart_direction, smart_open_return, crowd_direction, crowd_open_return,
+            source_urls, captured_at, created_at,
+            reconciled_7d_price, reconciled_7d_return_pct, reconciled_7d_winner, reconciled_7d_at,
+            reconciled_30d_price, reconciled_30d_return_pct, reconciled_30d_winner, reconciled_30d_at
+     FROM edge_theses
+     ORDER BY created_at DESC
+     LIMIT ?`,
+    [limit]
+  );
+  return (rows || []).map(mapEdgeThesisRow);
+}
+
+export async function listUnreconciledEdgeTheses(limit = 100) {
+  await migrationsReady;
+  const rows = await query(
+    `SELECT hash, asset_id, symbol, asset_name, gap, spot_price,
+            smart_direction, smart_open_return, crowd_direction, crowd_open_return,
+            source_urls, captured_at, created_at,
+            reconciled_7d_price, reconciled_7d_return_pct, reconciled_7d_winner, reconciled_7d_at,
+            reconciled_30d_price, reconciled_30d_return_pct, reconciled_30d_winner, reconciled_30d_at
+     FROM edge_theses
+     WHERE reconciled_7d_at IS NULL OR reconciled_30d_at IS NULL
+     ORDER BY created_at ASC
+     LIMIT ?`,
+    [limit]
+  );
+  return (rows || []).map(mapEdgeThesisRow);
+}
+
+export async function recordEdgeThesisReconciliation({
+  hash,
+  windowKey,
+  price,
+  returnPct,
+  winner,
+  reconciledAt,
+}) {
+  await migrationsReady;
+  if (windowKey === '7d') {
+    await execute(
+      `UPDATE edge_theses
+       SET reconciled_7d_price = ?,
+           reconciled_7d_return_pct = ?,
+           reconciled_7d_winner = ?,
+           reconciled_7d_at = ?
+       WHERE hash = ? AND reconciled_7d_at IS NULL`,
+      [price, returnPct, winner, reconciledAt, hash]
+    );
+  } else if (windowKey === '30d') {
+    await execute(
+      `UPDATE edge_theses
+       SET reconciled_30d_price = ?,
+           reconciled_30d_return_pct = ?,
+           reconciled_30d_winner = ?,
+           reconciled_30d_at = ?
+       WHERE hash = ? AND reconciled_30d_at IS NULL`,
+      [price, returnPct, winner, reconciledAt, hash]
+    );
+  } else {
+    throw new Error(`Unsupported reconciliation window: ${windowKey}`);
+  }
+  return { success: true };
 }
 
 // Export db instance, helpers, and migrations readiness

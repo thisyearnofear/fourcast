@@ -789,9 +789,50 @@ function VitalsStrip({ consensus, traders, feedItems, assetsResolved }) {
   );
 }
 
-function SealedThesesLedger({ theses, livePriceByAssetId }) {
+function formatCountdown(capturedAt, days) {
+  const capMs = Date.parse(capturedAt || '');
+  if (!Number.isFinite(capMs)) return `${days}D pending`;
+  const remainingMs = capMs + days * 24 * 60 * 60 * 1000 - Date.now();
+  if (remainingMs <= 0) return `${days}D due`;
+  const remDays = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
+  const remHours = Math.floor((remainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+  if (remDays > 0) return `${days}D in ${remDays}d ${remHours}h`;
+  return `${days}D in ${Math.max(1, remHours)}h`;
+}
+
+function WindowReconcileBadge({ label, winner, returnPct, reconciledAt, capturedAt, days }) {
+  if (reconciledAt) {
+    const color =
+      winner === 'smart'
+        ? 'var(--color-accent)'
+        : winner === 'crowd'
+          ? 'var(--color-breach)'
+          : 'var(--color-ink-muted)';
+    return (
+      <span
+        className="inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider"
+        style={{ borderColor: color, color }}
+      >
+        {label} {winner || 'tie'}
+        {returnPct != null ? ` ${fmtPct(returnPct, 1)}` : ''}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center border border-[var(--color-rule)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-ink-faint)]">
+      {formatCountdown(capturedAt, days)}
+    </span>
+  );
+}
+
+function SealedThesesLedger({ theses, livePriceByAssetId, onReconcile, reconciling, reconcileNote }) {
   const [copiedKey, setCopiedKey] = useState(null);
   if (!theses?.length) return null;
+
+  const rec7 = theses.filter((t) => t.reconciled7dAt);
+  const smart7 = rec7.filter((t) => t.reconciled7dWinner === 'smart').length;
+  const rec30 = theses.filter((t) => t.reconciled30dAt);
+  const smart30 = rec30.filter((t) => t.reconciled30dWinner === 'smart').length;
 
   const copy = async (hash) => {
     try {
@@ -806,15 +847,38 @@ function SealedThesesLedger({ theses, livePriceByAssetId }) {
       <section className="platform-open-section">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="fc-kicker mb-1.5">Persisted commitments · Turso ledger</p>
+            <p className="fc-kicker mb-1.5">Persisted commitments · Turso ledger · 7D / 30D auto-reconciliation</p>
             <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
               Sealed thesis receipts
             </h2>
           </div>
-          <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
-            Timestamped SHA-256 snapshots reconciled against live spot
-          </span>
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[var(--color-ink-faint)]">
+            <span>
+              {rec7.length > 0
+                ? `7D smart ${smart7}/${rec7.length}`
+                : `7D: ${theses.length} pending`}
+              {' · '}
+              {rec30.length > 0
+                ? `30D smart ${smart30}/${rec30.length}`
+                : `30D: ${theses.length} pending`}
+            </span>
+            {onReconcile && (
+              <button
+                type="button"
+                disabled={reconciling}
+                onClick={onReconcile}
+                className="inline-flex cursor-pointer items-center gap-1 border border-[var(--color-rule)] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[var(--color-ink-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:opacity-50"
+              >
+                {reconciling ? 'Scoring…' : 'Reconcile due'}
+              </button>
+            )}
+          </div>
         </div>
+        {reconcileNote && (
+          <p className="mb-2.5 font-mono text-[11px] text-[var(--color-ink-faint)]">
+            {reconcileNote}
+          </p>
+        )}
 
         <div className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]">
           {theses.slice(0, 6).map((t) => {
@@ -860,7 +924,7 @@ function SealedThesesLedger({ theses, livePriceByAssetId }) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
+                <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
                   {movePct != null && (
                     <span
                       style={{
@@ -872,9 +936,25 @@ function SealedThesesLedger({ theses, livePriceByAssetId }) {
                               : 'var(--color-ink-muted)',
                       }}
                     >
-                      {fmtPct(movePct, 2)} since seal
+                      {fmtPct(movePct, 2)} live
                     </span>
                   )}
+                  <WindowReconcileBadge
+                    label="7D"
+                    winner={t.reconciled7dWinner}
+                    returnPct={t.reconciled7dReturnPct}
+                    reconciledAt={t.reconciled7dAt}
+                    capturedAt={t.capturedAt}
+                    days={7}
+                  />
+                  <WindowReconcileBadge
+                    label="30D"
+                    winner={t.reconciled30dWinner}
+                    returnPct={t.reconciled30dReturnPct}
+                    reconciledAt={t.reconciled30dAt}
+                    capturedAt={t.capturedAt}
+                    days={30}
+                  />
                   <button
                     type="button"
                     onClick={() => copy(t.hash)}
@@ -1168,6 +1248,8 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
   const [loadingAssetIds, setLoadingAssetIds] = useState({});
   const [sealedReceipt, setSealedReceipt] = useState(null);
   const [sealing, setSealing] = useState(false);
+  const [reconcilingTheses, setReconcilingTheses] = useState(false);
+  const [reconcileNote, setReconcileNote] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(() => (initialData ? new Date() : null));
   const [cacheAgeMs, setCacheAgeMs] = useState(initialData?.cacheAgeMs ?? null);
   const { setState: setBackdrop } = useBackdrop();
@@ -1414,6 +1496,27 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
     }
   }, []);
 
+  const handleReconcileTheses = useCallback(async () => {
+    setReconcilingTheses(true);
+    setReconcileNote(null);
+    try {
+      const res = await fetch('/api/edge/thesis/reconcile', { method: 'POST' });
+      const json = await res.json();
+      if (res.ok && json?.ok) {
+        const refreshed = await fetch('/api/edge/thesis', { cache: 'no-store' }).then((r) => r.json());
+        if (Array.isArray(refreshed?.theses)) setTheses(refreshed.theses);
+        const scored = (json.updated7d || 0) + (json.updated30d || 0);
+        setReconcileNote(
+          scored > 0
+            ? `Scored ${json.updated7d || 0} 7D and ${json.updated30d || 0} 30D thesis window(s) from live Centaur spot.`
+            : `Checked ${json.checked || 0} thesis record(s) — none have reached their 7D/30D maturity window yet.`
+        );
+      }
+    } finally {
+      setReconcilingTheses(false);
+    }
+  }, []);
+
   if (!data && loading) {
     return (
       <>
@@ -1630,6 +1733,9 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
       key="theses"
       theses={theses}
       livePriceByAssetId={livePriceByAssetId}
+      onReconcile={handleReconcileTheses}
+      reconciling={reconcilingTheses}
+      reconcileNote={reconcileNote}
     />
   );
 
