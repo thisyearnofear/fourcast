@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "SyneB"; src: url("assets/fonts/Syne-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "DMSans"; src: url("assets/fonts/DMSans-Regular.ttf") format("truetype"); font-weight: 400; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      body { font-family: "DMSans", sans-serif; color: #f2f4f8; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", monospace; }
+      .syne { font-family: "SyneB", sans-serif; font-weight: 700; }
+      .clip { position: absolute; inset: 0; }
+      .inner { position: absolute; inset: 0; }
+      video.footage { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+
+      /* letterbox + grade */
+      .bar { position: absolute; left: 0; right: 0; height: 118px; background: #000; z-index: 40; }
+      .bar.top { top: 0; } .bar.bot { bottom: 0; }
+      .grade { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+      .grade.cold { background: linear-gradient(180deg, rgba(40,80,160,.14), rgba(0,0,0,.05)); mix-blend-mode: screen; }
+      .grade.hot { background: linear-gradient(180deg, rgba(255,40,80,.10), rgba(120,0,30,.22)); mix-blend-mode: multiply; }
+      .grade.dark { background: rgba(0,0,0,.42); }
+      .grade.warm { background: linear-gradient(180deg, rgba(255,170,60,.08), transparent 60%); mix-blend-mode: screen; }
+
+      .grain { position: absolute; inset: -100px; pointer-events: none; opacity: .08; z-index: 45;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+        animation: grain-shift .8s steps(4) infinite; }
+      @keyframes grain-shift { 0%{transform:translate(0,0)} 25%{transform:translate(-30px,20px)} 50%{transform:translate(20px,-30px)} 75%{transform:translate(-20px,-20px)} 100%{transform:translate(0,0)} }
+      .vig { position: absolute; inset: 0; pointer-events: none; z-index: 44;
+        background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.72) 100%); }
+      .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 60; }
+      .fadeblack { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 50; }
+
+      /* caption — lower third inside letterbox */
+      .cap { position: absolute; left: 0; right: 0; bottom: 190px; text-align: center; z-index: 46; }
+      .cap .k { font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: .35em; color: #7d86a0; text-transform: uppercase; }
+      .cap .t { margin-top: 14px; font-size: 52px; color: #f2f4f8; }
+      .cap .t em { font-style: italic; color: #ffd9a0; }
+      .cap .sub { margin-top: 12px; font-size: 26px; color: #9aa3bd; }
+
+      /* quote card */
+      .quote { position: absolute; left: 50%; bottom: 210px; transform: translateX(-50%); width: 1180px; z-index: 46;
+        background: rgba(8,9,14,.82); border: 1px solid rgba(255,255,255,.09); border-left: 4px solid #4cc9ff;
+        padding: 34px 44px; backdrop-filter: blur(8px); }
+      .quote.r { border-left-color: #ff3d81; }
+      .quote .who { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+      .quote .who img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+      .quote .who .n { font-size: 24px; font-weight: 700; }
+      .quote .who .h { font-size: 17px; color: #7d86a0; font-family: "JetBrains Mono", monospace; }
+      .quote .txt { font-size: 34px; line-height: 1.4; color: #e8ecf6; }
+      .quote .txt .hl { color: #ffd23f; }
+
+      /* stat cards */
+      .stat { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 640px; z-index: 46;
+        background: rgba(8,9,14,.85); border: 1px solid rgba(255,255,255,.09); padding: 34px 40px; text-align: center; }
+      .stat .row { display: flex; align-items: center; justify-content: center; gap: 18px; }
+      .stat img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+      .stat .nm { font-size: 30px; font-weight: 700; text-align: left; }
+      .stat .sb { font-size: 18px; color: #7d86a0; font-family: "JetBrains Mono", monospace; text-align: left; }
+      .stat .nums { margin-top: 22px; display: flex; justify-content: center; gap: 60px; }
+      .stat .num .v { font-family: "SyneB", sans-serif; font-size: 64px; line-height: 1; }
+      .stat .num .l { margin-top: 8px; font-size: 17px; letter-spacing: .2em; color: #7d86a0; font-family: "JetBrains Mono", monospace; text-transform: uppercase; }
+      .stat .num.bad .v { color: #ff3d81; } .stat .num.good .v { color: #00ec97; }
+      .stat .note { margin-top: 16px; font-size: 19px; color: #9aa3bd; font-style: italic; }
+
+      /* board shots */
+      .boardshot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+      .boardshot img { width: 1560px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 40px 120px rgba(0,0,0,.7); filter: brightness(1.18) saturate(1.1); }
+      #b2, #b3 { opacity: 0; }
+      .boardtag { position: absolute; top: 170px; left: 0; right: 0; text-align: center; z-index: 46;
+        font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: .3em; color: #7d86a0; text-transform: uppercase; }
+      .boardtag b { color: #00ec97; }
+
+      /* end card */
+      #end-title { font-family: "SyneB", sans-serif; font-size: 110px; color: #f2f4f8; text-align: center; letter-spacing: .02em; }
+      #end-title .e { color: #00ec97; }
+      #end-url { margin-top: 34px; font-family: "JetBrains Mono", monospace; font-size: 34px; color: #ffd23f; }
+      #end-sub { margin-top: 20px; font-size: 30px; color: #9aa3bd; }
+      #end-sub b { color: #f2f4f8; }
+      #end-credit { margin-top: 60px; font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: .3em; color: #8b93a7; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+
+      <!-- footage clips (top-level timed media) -->
+      <video class="footage clip" id="v-dawn" src="assets/gen/pre_dawn.mp4" muted playsinline data-start="0" data-duration="4.6" data-track-index="1"></video>
+      <video class="footage clip" id="v-feed" src="assets/gen/screen_face.mp4" muted playsinline data-start="4.6" data-duration="7.2" data-track-index="2"></video>
+      <video class="footage clip" id="v-reck" src="assets/gen/ticker_wall.mp4" muted playsinline data-start="11.8" data-duration="6.8" data-track-index="3"></video>
+
+      <!-- S1 · dawn (0–4.6) -->
+      <div class="clip" id="s-dawn" data-start="0" data-duration="4.6" data-track-index="11">
+        <div class="inner">
+        <div class="grade cold"></div><div class="grade dark"></div>
+        <div class="cap" id="cap-dawn"><div class="k" id="kd">the last trader awake</div></div>
+        </div>
+      </div>
+
+      <!-- S2 · the feed (4.6–11.8) -->
+      <div class="clip" id="s-feed" data-start="4.6" data-duration="7.2" data-track-index="12">
+        <div class="inner">
+        <div class="grade cold"></div><div class="grade dark"></div>
+        <div class="quote" id="q1">
+          <div class="who"><img src="assets/avatars/rektober.jpg" alt=""><div><div class="n">rektober</div><div class="h">@rektober · telegram</div></div></div>
+          <div class="txt">"Mistakes were made in a wallet I control… apologies at the <span class="hl">copytraders</span>."</div>
+        </div>
+        <div class="quote r" id="q2">
+          <div class="who"><img src="assets/avatars/poppe.jpg" alt=""><div><div class="n">Michaël van de Poppe</div><div class="h">@CryptoMichNL · x</div></div></div>
+          <div class="txt">"BTC is going to make new <span class="hl">all-time highs</span> soon. I'm heavily exposed."</div>
+        </div>
+        <div class="quote" id="q3">
+          <div class="who"><img src="assets/avatars/moonowl.jpg" alt=""><div><div class="n">Moon Owl</div><div class="h">@the__moonowl__ · x</div></div></div>
+          <div class="txt">"$MU calls. <span class="hl">30X incoming.</span> 🚀🚀🚀 trust me bro"</div>
+        </div>
+        </div>
+      </div>
+
+      <!-- S3 · reckoning (11.8–18.6) -->
+      <div class="clip" id="s-reck" data-start="11.8" data-duration="6.8" data-track-index="13">
+        <div class="inner">
+        <div class="grade hot"></div><div class="grade dark"></div>
+        <div class="cap" id="cap-reck"><div class="k" id="kr">then the numbers</div><div class="t" id="rt">calls are not <em>track records</em>.</div></div>
+        <div class="stat" id="st1">
+          <div class="row"><img src="assets/avatars/value-trader.jpg" alt=""><div><div class="nm">The Value Trader</div><div class="sb">audited · 30d</div></div></div>
+          <div class="nums"><div class="num good"><div class="v">65%</div><div class="l">win rate</div></div><div class="num good"><div class="v">+12.5%</div><div class="l">avg return</div></div></div>
+        </div>
+        <div class="stat" id="st2">
+          <div class="row"><img src="assets/avatars/rektober.jpg" alt=""><div><div class="nm">rektober</div><div class="sb">audited · 30d</div></div></div>
+          <div class="nums"><div class="num good"><div class="v">52%</div><div class="l">win rate</div></div></div>
+          <div class="note">"apologies at the copytraders" — he knows.</div>
+        </div>
+        <div class="stat" id="st3">
+          <div class="row"><img src="assets/avatars/poppe.jpg" alt=""><div><div class="nm">van de Poppe</div><div class="sb">audited · 30d</div></div></div>
+          <div class="nums"><div class="num bad"><div class="v">34%</div><div class="l">win rate</div></div><div class="num bad"><div class="v">−10%</div><div class="l">avg return</div></div></div>
+        </div>
+        </div>
+      </div>
+
+      <!-- S4 · the instrument (18.6–25.8) -->
+      <div class="clip" id="s-board" data-start="18.6" data-duration="7.2" data-track-index="4">
+        <div class="inner">
+        <div class="grade dark"></div><div class="grade warm"></div>
+        <div class="boardtag" id="bt">one board · <b>every call</b> · every receipt</div>
+        <div class="boardshot"><img id="b1" src="assets/edge/board-top.png" alt=""></div>
+        <div class="boardshot"><img id="b2" src="assets/edge/board-table.png" alt=""></div>
+        <div class="boardshot"><img id="b3" src="assets/edge/board-evidence.png" alt=""></div>
+        </div>
+      </div>
+
+      <!-- S5 · end card (25.8–30) -->
+      <div class="clip" id="s-end" data-start="25.8" data-duration="4.2" data-track-index="5">
+        <div class="grade dark"></div>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:46">
+          <div id="end-title">SOCIAL <span class="e">EDGE</span></div>
+          <div id="end-url">fourcastapp.vercel.app/edge</div>
+          <div id="end-sub">smart money vs the crowd — <b>every position, source-linked</b></div>
+          <div id="end-credit">built on @centaur_io · centaur builder challenge</div>
+        </div>
+      </div>
+
+      <!-- global overlays -->
+      <div class="clip" id="s-fx" data-start="0" data-duration="30" data-track-index="9" style="pointer-events:none">
+        <div class="bar top"></div><div class="bar bot"></div>
+        <div class="vig"></div><div class="grain"></div>
+        <div class="fadeblack" id="fb"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+
+      <audio id="bgm" src="assets/bgm.mp3" data-start="0" data-duration="30" data-track-index="20" data-volume="0.85"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const flash = (t) => { tl.set('#flash', { opacity: .7 }, t); tl.to('#flash', { opacity: 0, duration: .22, ease: 'power1.out' }, t + .02); };
+      const clipIn = (sel, t, dur=.4) => { tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: dur, ease: 'power1.out' }, t); tl.to(sel, { opacity: 0, duration: .38, ease: 'power2.in' }, t + dur - .38 + (dur === 4.2 ? 0 : 0)); };
+
+      // videos play from their clip start automatically; add slow push-ins
+      tl.fromTo('#v-dawn', { scale: 1.02 }, { scale: 1.14, ease: 'none', duration: 4.6 }, 0);
+      tl.fromTo('#v-feed', { scale: 1.0 }, { scale: 1.1, ease: 'none', duration: 7.2 }, 4.6);
+      tl.fromTo('#v-reck', { scale: 1.05 }, { scale: 1.18, ease: 'none', duration: 6.8 }, 11.8);
+
+      // S1
+      tl.from('#kd', { y: 26, opacity: 0, duration: .7, ease: 'power3.out' }, .8);
+      tl.to('#s-dawn .inner', { opacity: 0, duration: .5, ease: 'power2.in' }, 4.15);
+      tl.set('#s-dawn .inner', { opacity: 0 }, 4.6);
+
+      // S2 quotes — each replaces the last
+      const qs = ['#q1', '#q2', '#q3'];
+      const qt = [5.0, 7.9, 10.5];
+      qs.forEach((q, i) => {
+        tl.fromTo(q, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .55, ease: 'power3.out' }, qt[i]);
+        if (i < qs.length - 1) tl.to(q, { opacity: 0, y: -40, duration: .4, ease: 'power2.in' }, qt[i] + 2.35);
+      });
+      tl.to('#s-feed .inner', { opacity: 0, duration: .45, ease: 'power2.in' }, 11.35);
+      tl.set('#s-feed .inner', { opacity: 0 }, 11.8);
+      flash(4.6); flash(11.8);
+
+      // S3 caption + stats
+      tl.from('#kr', { y: 20, opacity: 0, duration: .5 }, 12.1);
+      tl.from('#rt', { scale: .85, opacity: 0, duration: .6, ease: 'power4.out' }, 12.3);
+      const st = ['#st1', '#st2', '#st3']; const stt = [13.1, 14.9, 16.7];
+      st.forEach((s, i) => {
+        tl.fromTo(s, { opacity: 0, scale: .8, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: .55, ease: 'back.out(1.6)' }, stt[i]);
+        if (i < st.length - 1) tl.to(s, { opacity: 0, scale: 1.06, y: -30, duration: .4, ease: 'power2.in' }, stt[i] + 1.55);
+      });
+      tl.to('#cap-reck', { opacity: 0, duration: .4 }, 13.0);
+      tl.to('#s-reck .inner', { opacity: 0, duration: .5, ease: 'power2.in' }, 18.1);
+      tl.set('#s-reck .inner', { opacity: 0 }, 18.6);
+      flash(13.1); flash(16.7);
+
+      // S4 board sequence
+      tl.from('#bt', { y: -24, opacity: 0, duration: .5 }, 18.9);
+      tl.fromTo('#b1', { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1.02, duration: .8, ease: 'power2.out' }, 19.0);
+      tl.to('#b1', { opacity: 0, duration: .35 }, 21.6);
+      tl.fromTo('#b2', { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1.02, duration: .8, ease: 'power2.out' }, 21.75);
+      tl.to('#b2', { opacity: 0, duration: .35 }, 23.9);
+      tl.fromTo('#b3', { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1.02, duration: .8, ease: 'power2.out' }, 24.05);
+      tl.to('#s-board .inner', { opacity: 0, duration: .5, ease: 'power2.in' }, 25.3);
+      tl.set('#s-board .inner', { opacity: 0 }, 25.8);
+
+      // S5 end card — fade from black
+      tl.fromTo('#fb', { opacity: 1 }, { opacity: 0, duration: .8, ease: 'power1.out', immediateRender: false }, 25.8);
+      tl.from('#end-title', { scale: 1.5, opacity: 0, duration: .6, ease: 'power4.out' }, 26.1);
+      tl.from('#end-url', { y: 30, opacity: 0, duration: .5, ease: 'back.out(1.8)' }, 26.8);
+      tl.from('#end-sub', { y: 24, opacity: 0, duration: .5 }, 27.3);
+      tl.from('#end-credit', { opacity: 0, duration: .7 }, 27.8);
+
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
