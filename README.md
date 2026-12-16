@@ -29,6 +29,8 @@ Three pillars, working as one system:
 
 Status is tracked in [docs/EXECUTION_PLAN.md](docs/EXECUTION_PLAN.md) and [docs/SURFACES.md](docs/SURFACES.md) (dated, read from running services — not aspirational).
 
+- **Social Edge** — [`/edge`](https://fourcastapp.vercel.app/edge): a consensus board built on [Centaur](https://centaur.io)'s verified-trader data (smart-money vs crowd positioning, crowd-fade, early opportunities, trending) with source-linked trade evidence and trader track records. Entry for the Centaur Builder Challenge — see [docs/CENTAUR_EDGE.md](docs/CENTAUR_EDGE.md) for the data flow and setup (`CENTAUR_API_KEY`).
+
 ## Tech stack
 
 Node.js 24+, Next.js 16, React 19 · Polymarket CLOB, Delphi (LMSR), Canton DApp SDK · EVM, Solana (Anchor), Gensyn · TxLINE/TxOdds, Venice AI, Bright Data · Vercel, VPS+PM2, Redis/Upstash, Turso
