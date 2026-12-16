@@ -15,6 +15,14 @@ export const dynamic = 'force-dynamic';
 const MAX_FEED_ITEMS_PER_ASSET = 4;
 const MAX_TRADERS_WITH_STATS = 12;
 
+// Social Edge assembles ~6 upstream Centaur calls; cache the joined payload so
+// repeat page loads and the 60s client poll don't re-fan-out. Fresh for 90s,
+// then stale-while-revalidate out to 10min.
+const EDGE_FRESH_MS = 90_000;
+const EDGE_STALE_MS = 10 * 60_000;
+let edgeCache = null; // { at: number, payload: object }
+let edgeRefresh = null; // in-flight background refresh promise
+
 /** Strip the Telegram-HTML subset / escaped entities Centaur stores in source.text. */
 function sanitizeSourceText(text) {
   if (!text || typeof text !== 'string') return null;
@@ -123,6 +131,30 @@ export async function GET() {
     return Response.json({ configured: false }, { status: 503 });
   }
 
+  const now = Date.now();
+  if (edgeCache) {
+    const age = now - edgeCache.at;
+    if (age < EDGE_FRESH_MS) {
+      return Response.json({ ...edgeCache.payload, cacheAgeMs: age });
+    }
+    if (age < EDGE_STALE_MS) {
+      // Stale-while-revalidate: serve immediately, refresh in background.
+      if (!edgeRefresh) {
+        edgeRefresh = buildEdgePayload()
+          .then((payload) => { edgeCache = { at: Date.now(), payload }; })
+          .catch(() => {})
+          .finally(() => { edgeRefresh = null; });
+      }
+      return Response.json({ ...edgeCache.payload, cacheAgeMs: age, stale: true });
+    }
+  }
+
+  const payload = await buildEdgePayload();
+  edgeCache = { at: Date.now(), payload };
+  return Response.json({ ...payload, cacheAgeMs: 0 });
+}
+
+async function buildEdgePayload() {
   const [smartMoney, crowdFade, earlyOpportunities, trending, feed] = await Promise.all([
     getSmartMoney({ limit: 20 }),
     getCrowdFade({ limit: 20 }),
@@ -178,7 +210,7 @@ export async function GET() {
     };
   };
 
-  return Response.json({
+  return {
     configured: true,
     generatedAt: new Date().toISOString(),
     assets,
@@ -195,5 +227,5 @@ export async function GET() {
       assetsResolved: Object.keys(assets).length,
       assetIdsRequested: assetIds.length,
     },
-  });
+  };
 }

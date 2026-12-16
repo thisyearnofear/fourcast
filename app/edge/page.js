@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Link from 'next/link';
 import {
   RefreshCw,
   TrendingUp,
@@ -10,11 +9,12 @@ import {
   ExternalLink,
   Radio,
   Users,
-  LineChart,
   ShieldCheck,
 } from 'lucide-react';
 import { AppShell } from '@/app/components/PageNav';
 import Reveal from '@/components/motion/Reveal';
+import { useCountUp } from '@/hooks/useCountUp';
+import { useBackdrop, BACKDROP_STATES } from '@/components/BackdropProvider';
 
 const POLL_MS = 60_000;
 
@@ -43,14 +43,14 @@ function timeAgo(iso) {
 function DirectionMark({ direction, className = '' }) {
   if (direction === 'long') {
     return (
-      <span className={`inline-flex items-center gap-1 font-medium text-emerald-600 ${className}`}>
+      <span className={`inline-flex items-center gap-1 font-medium text-[var(--color-accent)] ${className}`}>
         <TrendingUp className="h-3.5 w-3.5" /> long
       </span>
     );
   }
   if (direction === 'short') {
     return (
-      <span className={`inline-flex items-center gap-1 font-medium text-rose-600 ${className}`}>
+      <span className={`inline-flex items-center gap-1 font-medium text-[var(--color-breach)] ${className}`}>
         <TrendingDown className="h-3.5 w-3.5" /> short
       </span>
     );
@@ -62,14 +62,30 @@ function DirectionMark({ direction, className = '' }) {
   );
 }
 
-function SideStat({ label, side }) {
+function SideStat({ side }) {
   if (!side) return <div className="text-xs text-[var(--color-ink-faint)]">—</div>;
   return (
     <div>
       <DirectionMark direction={side.direction} className="text-xs" />
-      <div className="mt-0.5 text-[11px] text-[var(--color-ink-faint)]">
+      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--color-ink-faint)]">
         net {side.netPercent != null ? `${side.netPercent.toFixed(0)}%` : '—'} · {side.longs}L/{side.shorts}S
       </div>
+    </div>
+  );
+}
+
+function GapBar({ gap }) {
+  if (gap == null) return null;
+  const pct = Math.min(100, Math.abs(gap) * 18);
+  return (
+    <div className="flex items-center justify-end gap-2">
+      <div className="h-[3px] w-16 overflow-hidden rounded-full bg-[var(--color-paper-soft)]">
+        <div
+          className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-500"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <span className="font-mono text-xs tabular-nums text-[var(--color-ink)]">{gap.toFixed(1)}pp</span>
     </div>
   );
 }
@@ -77,47 +93,55 @@ function SideStat({ label, side }) {
 function EvidenceList({ assetId, items, traderStats }) {
   const rows = items || [];
   if (rows.length === 0) {
-    return <div className="px-4 py-3 text-xs text-[var(--color-ink-faint)]">No feed evidence cached for this asset yet.</div>;
+    return (
+      <div className="border-l-2 border-[var(--color-accent)] px-5 py-3 pl-4 text-xs text-[var(--color-ink-faint)]">
+        No feed evidence cached for this asset yet — the next Centaur feed cycle may surface it.
+      </div>
+    );
   }
   return (
-    <div className="divide-y divide-[var(--color-rule)]">
+    <div className="border-l-2 border-[var(--color-accent)]">
       {rows.map((item, i) => {
         const stats = item.trader.id != null ? traderStats?.[item.trader.id] : null;
         const d30 = stats?.d30;
         return (
-          <div key={i} className="px-4 py-3">
+          <div key={i} className="border-b border-[var(--color-rule)] px-5 py-3 pl-4 last:border-b-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="text-sm font-medium text-[var(--color-ink)]">{item.trader.name || 'Unknown trader'}</span>
-              <span className="rounded bg-[var(--color-paper-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">
+              <span className="text-sm font-medium text-[var(--color-ink)]">
+                {item.trader.name || 'Unknown trader'}
+              </span>
+              <span className="rounded-sm border border-[var(--color-rule)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-[var(--color-ink-muted)]">
                 {item.eventType || 'trade'}
               </span>
-              <span className="text-xs capitalize text-[var(--color-ink-muted)]">
-                <DirectionMark direction={item.direction} className="text-xs" />
-              </span>
+              <DirectionMark direction={item.direction} className="text-xs" />
               {item.price != null && (
-                <span className="text-xs tabular-nums text-[var(--color-ink-muted)]">
+                <span className="font-mono text-xs tabular-nums text-[var(--color-ink-muted)]">
                   {fmtPrice(item.price, item.quoteSymbol)}
                 </span>
               )}
               {d30?.winRatePercentage != null && (
                 <span
-                  className="rounded bg-[var(--color-paper-soft)] px-1.5 py-0.5 text-[10px] tabular-nums text-[var(--color-ink-muted)]"
+                  className="rounded-sm border border-[var(--color-rule)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--color-ink-muted)]"
                   title="Verified 30-day track record (Centaur-scored positions)"
                 >
                   30D {d30.winRatePercentage.toFixed(0)}% win · {fmtPct(d30.medianReturnPercentage)} med
                 </span>
               )}
-              <span className="ml-auto text-[11px] text-[var(--color-ink-faint)]">{timeAgo(item.timeOfEvent || item.writtenAt)}</span>
+              <span className="ml-auto font-mono text-[11px] text-[var(--color-ink-faint)]">
+                {timeAgo(item.timeOfEvent || item.writtenAt)}
+              </span>
             </div>
             {item.text && (
-              <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-[var(--color-ink-muted)]">{item.text}</p>
+              <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-[var(--color-ink-muted)]">
+                “{item.text}”
+              </p>
             )}
             {item.sourceUrl && (
               <a
                 href={item.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1 text-[11px] text-[var(--color-accent-ink)] hover:underline"
+                className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-[var(--color-accent-ink)] hover:underline"
               >
                 source post <ExternalLink className="h-3 w-3" />
               </a>
@@ -129,12 +153,107 @@ function EvidenceList({ assetId, items, traderStats }) {
   );
 }
 
+function StatCell({ icon: Icon, label, value, suffix }) {
+  return (
+    <div className="bg-[var(--color-paper)] p-4">
+      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
+        {Icon && <Icon className="h-3 w-3" />} {label}
+      </div>
+      <div className="mt-1.5 font-mono text-2xl font-light tabular-nums text-[var(--color-ink)]">
+        {value}
+        {suffix && <span className="ml-1 text-xs text-[var(--color-ink-faint)]">{suffix}</span>}
+      </div>
+    </div>
+  );
+}
+
+function PulseStrip({ live, loading, lastUpdated, onRefresh, cacheAgeMs }) {
+  const stale = cacheAgeMs != null && cacheAgeMs > 90_000;
+  return (
+    <div className="operator-pulse">
+      <div className="operator-pulse__primary">
+        <span className={`operator-pulse__lamp ${live && !loading ? 'is-active' : ''}`} />
+        <strong>SOCIAL EDGE</strong>
+        <span className="operator-pulse__label">
+          {loading ? 'SYNCING CENTAUR VIEWS' : live ? (stale ? 'STALE · REVALIDATING' : 'LIVE') : 'OFFLINE'}
+        </span>
+      </div>
+      <div className="operator-pulse__metrics">
+        {lastUpdated && (
+          <span className="operator-pulse__quiet">updated {lastUpdated.toLocaleTimeString()}</span>
+        )}
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="fc-chip inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[11px] font-medium"
+        >
+          <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+          Sync
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function EdgeSkeleton() {
+  const bar = 'animate-pulse rounded bg-[var(--color-paper-soft)]';
+  return (
+    <div aria-hidden="true">
+      <div className="operator-pulse mb-6">
+        <div className="operator-pulse__primary">
+          <span className="operator-pulse__lamp" />
+          <strong>SOCIAL EDGE</strong>
+        </div>
+      </div>
+      <section className="evidence-strip mb-8 grid grid-cols-2 gap-px sm:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="bg-[var(--color-paper)] p-4">
+            <div className={`${bar} h-3 w-24`} />
+            <div className={`${bar} mt-3 h-7 w-16`} />
+          </div>
+        ))}
+      </section>
+      <section className="platform-open-section">
+        <div className={`${bar} h-4 w-56`} />
+        <div className="mt-4 space-y-px border-y border-[var(--color-rule)]">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex items-center gap-6 py-4">
+              <div className={`${bar} h-5 w-20`} />
+              <div className={`${bar} h-4 w-32`} />
+              <div className={`${bar} h-4 w-24`} />
+              <div className={`${bar} ml-auto h-4 w-16`} />
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="platform-open-section grid gap-8 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i}>
+            <div className={`${bar} h-4 w-40`} />
+            <div className="mt-3 space-y-3">
+              {[0, 1, 2, 3].map((j) => (
+                <div key={j} className="border-t border-[var(--color-rule)] py-3">
+                  <div className={`${bar} h-4 w-24`} />
+                  <div className={`${bar} mt-2 h-3 w-40`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+      <p className="sr-only">Loading Centaur positioning…</p>
+    </div>
+  );
+}
+
 export default function EdgePage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [expandedAsset, setExpandedAsset] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [cacheAgeMs, setCacheAgeMs] = useState(null);
+  const { setState: setBackdrop } = useBackdrop();
 
   const fetchEdge = useCallback(async (initial = false) => {
     if (initial) setLoading(true);
@@ -144,13 +263,15 @@ export default function EdgePage() {
       const json = await res.json();
       if (!res.ok) {
         setError(json?.error || `Edge feed unavailable (${res.status})`);
-        setData(null);
+        if (initial) setData(null);
         return;
       }
       setData(json);
       setLastUpdated(new Date());
+      setCacheAgeMs(json.cacheAgeMs ?? null);
     } catch (e) {
       setError(e?.name === 'TimeoutError' ? 'Centaur feed timed out' : 'Failed to load edge data');
+      if (initial) setData(null);
     } finally {
       setLoading(false);
     }
@@ -163,31 +284,45 @@ export default function EdgePage() {
   }, [fetchEdge]);
 
   const smartRows = useMemo(() => data?.views?.smartMoney?.results || [], [data]);
-  const signalRows = useMemo(() => {
-    const rows = [];
-    for (const [view, payload] of Object.entries(data?.views || {})) {
-      if (view === 'smartMoney') continue;
-      for (const r of payload?.results || []) rows.push({ view, ...r });
-    }
-    return rows;
-  }, [data]);
+  const signalViews = useMemo(
+    () =>
+      [
+        {
+          key: 'crowdFade',
+          title: 'Crowd fade',
+          hint: 'Where the crowd is crowded — and which way smart positioning leans.',
+        },
+        {
+          key: 'earlyOpportunities',
+          title: 'Early opportunities',
+          hint: 'Lightly held assets already moving in the held direction.',
+        },
+        {
+          key: 'trending',
+          title: 'Trending positioning',
+          hint: 'Assets where net open trader count is shifting fastest.',
+        },
+      ],
+    []
+  );
 
-  const statStrip = useMemo(() => {
-    if (!data?.configured) return [];
-    return [
-      { icon: LineChart, label: 'Consensus assets', value: data.meta?.assetsResolved ?? '—' },
-      { icon: Radio, label: 'Verified trades in view', value: smartRows.length },
-      { icon: Users, label: 'Traders with records', value: Object.keys(data.traderStats || {}).length },
-      { icon: ShieldCheck, label: 'Source-linked', value: '100%' },
-    ];
-  }, [data, smartRows.length]);
+  // Backdrop mirrors the feed lifecycle like the other live surfaces.
+  useEffect(() => {
+    if (loading && !data) { setBackdrop(BACKDROP_STATES.scanning); return; }
+    if (error && !data) { setBackdrop(BACKDROP_STATES.breach); return; }
+    if (data?.configured) { setBackdrop(BACKDROP_STATES.review); return; }
+    setBackdrop(BACKDROP_STATES.idle);
+  }, [loading, error, data, setBackdrop]);
 
-  if (loading && !data) {
+  const [consensusRef, consensusValue] = useCountUp(smartRows.length);
+  const [tradersRef, tradersValue] = useCountUp(Object.keys(data?.traderStats || {}).length);
+  const [feedRef, feedValue] = useCountUp(data?.meta?.feedItems ?? 0);
+  const [assetsRef, assetsValue] = useCountUp(data?.meta?.assetsResolved ?? 0);
+
+  if (!data && loading) {
     return (
       <AppShell title="Social Edge" subtitle="Verified trader positioning, joined to the evidence.">
-        <div className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-panel)] p-8 text-sm text-[var(--color-ink-muted)]">
-          Loading Centaur positioning…
-        </div>
+        <EdgeSkeleton />
       </AppShell>
     );
   }
@@ -195,175 +330,173 @@ export default function EdgePage() {
   if (data && data.configured === false) {
     return (
       <AppShell title="Social Edge" subtitle="Verified trader positioning, joined to the evidence.">
-        <div className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-panel)] p-8">
-          <h2 className="text-base font-semibold text-[var(--color-ink)]">Connect Centaur to light this up</h2>
+        <section className="platform-open-section">
+          <p className="fc-kicker mb-2">Setup</p>
+          <h2 className="text-lg font-medium text-[var(--color-ink)]">Connect Centaur to light this up</h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--color-ink-muted)]">
             Social Edge reads live trader positioning, consensus clusters and source-linked trade
-            evidence from the Centaur API. Set <code className="rounded bg-[var(--color-paper-soft)] px-1">CENTAUR_API_KEY</code> in the
-            environment and restart — a free key is in Centaur Settings → API Keys.
+            evidence from the Centaur API. Set{' '}
+            <code className="rounded-sm bg-[var(--color-paper-soft)] px-1 font-mono text-xs">
+              CENTAUR_API_KEY
+            </code>{' '}
+            in the environment and restart — a free key is in Centaur Settings → API Keys.
           </p>
-        </div>
+        </section>
       </AppShell>
     );
   }
+
+  const live = !!data?.configured;
 
   return (
     <AppShell
       title="Social Edge"
       subtitle="Where verified traders are positioned — and what the crowd is doing instead. Every row traces to a source post."
       actions={
-        <div className="flex items-center gap-2">
-          {lastUpdated && (
-            <span className="text-[11px] text-[var(--color-ink-faint)]">
-              updated {lastUpdated.toLocaleTimeString()}
-            </span>
-          )}
-          <button
-            onClick={() => fetchEdge(false)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-rule)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink-muted)] transition-colors hover:border-[var(--color-rule-strong)] hover:text-[var(--color-ink)]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-        </div>
+        <PulseStrip
+          live={live}
+          loading={loading}
+          lastUpdated={lastUpdated}
+          cacheAgeMs={cacheAgeMs}
+          onRefresh={() => fetchEdge(false)}
+        />
       }
     >
       {error && (
-        <div className="mb-4 rounded-lg border border-[var(--color-breach)]/30 bg-[var(--color-breach)]/5 px-4 py-2.5 text-sm text-[var(--color-breach)]">
+        <div
+          className="fc-status mb-4 inline-flex items-center gap-2 px-3 py-1.5 text-[11px]"
+          style={{ color: 'var(--color-breach)', background: 'color-mix(in oklab, var(--color-breach) 10%, transparent)' }}
+        >
           {error}
         </div>
       )}
 
-      {/* Stat strip */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {statStrip.map((s) => (
-          <div key={s.label} className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-panel)] px-4 py-3">
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-[var(--color-ink-faint)]">
-              <s.icon className="h-3.5 w-3.5" /> {s.label}
-            </div>
-            <div className="mt-1 text-xl font-semibold tabular-nums text-[var(--color-ink)]">{s.value}</div>
-          </div>
-        ))}
-      </div>
+      {/* Evidence strip — the board's vitals */}
+      <Reveal>
+        <section className="evidence-strip mb-2 grid grid-cols-2 gap-px sm:grid-cols-4">
+          <StatCell icon={Radio} label="Consensus gaps" value={<span ref={consensusRef}>{Math.round(consensusValue)}</span>} />
+          <StatCell icon={Users} label="Traders scored" value={<span ref={tradersRef}>{Math.round(tradersValue)}</span>} />
+          <StatCell icon={ShieldCheck} label="Feed events" value={<span ref={feedRef}>{Math.round(feedValue)}</span>} />
+          <StatCell label="Assets resolved" value={<span ref={assetsRef}>{Math.round(assetsValue)}</span>} />
+        </section>
+      </Reveal>
 
       {/* Smart money vs crowd — the flagship table */}
       <Reveal>
-        <section className="mb-8">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-lg font-semibold text-[var(--color-ink)]">Smart money vs crowd</h2>
+        <section className="platform-open-section">
+          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <p className="fc-kicker mb-1.5">Positioning divergence</p>
+              <h2 className="text-lg font-medium text-[var(--color-ink)]">Smart money vs crowd</h2>
+            </div>
             {data?.views?.smartMoney?.calculationAt && (
-              <span className="text-[11px] text-[var(--color-ink-faint)]">
+              <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
                 calculated {timeAgo(data.views.smartMoney.calculationAt)}
               </span>
             )}
           </div>
-          <div className="overflow-hidden rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-panel)]">
-            {smartRows.length === 0 ? (
-              <div className="px-4 py-6 text-sm text-[var(--color-ink-muted)]">
-                No qualifying smart-money divergences right now.
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-sm">
-                  <thead>
-                    <tr className="border-b border-[var(--color-rule)] text-left text-[11px] uppercase tracking-wide text-[var(--color-ink-faint)]">
-                      <th className="px-4 py-2.5 font-medium">Asset</th>
-                      <th className="px-3 py-2.5 font-medium">Smart side</th>
-                      <th className="px-3 py-2.5 font-medium">Crowd side</th>
-                      <th className="px-3 py-2.5 font-medium text-right">Gap</th>
-                      <th className="px-3 py-2.5 font-medium text-right">Open return</th>
-                      <th className="px-3 py-2.5 font-medium text-right">Price</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--color-rule)]">
-                    {smartRows.map((row) => {
-                      const asset = row.asset;
-                      const expanded = expandedAsset === row.assetId;
-                      const evidence = data.feedByAsset?.[row.assetId] || [];
-                      return (
-                        <React.Fragment key={row.assetId}>
-                          <tr
-                            onClick={() => setExpandedAsset(expanded ? null : row.assetId)}
-                            className="cursor-pointer transition-colors hover:bg-[var(--color-wash-soft)]"
-                          >
-                            <td className="px-4 py-3">
-                              <div className="font-medium text-[var(--color-ink)]">
-                                {asset?.symbol || asset?.name || `Asset ${row.assetId}`}
-                              </div>
-                              <div className="text-[11px] text-[var(--color-ink-faint)]">{asset?.name}</div>
-                            </td>
-                            <td className="px-3 py-3"><SideStat label="smart" side={row.smart} /></td>
-                            <td className="px-3 py-3"><SideStat label="crowd" side={row.crowd} /></td>
-                            <td className="px-3 py-3 text-right tabular-nums text-[var(--color-ink)]">
-                              {row.gap != null ? `${row.gap.toFixed(1)}pp` : '—'}
-                            </td>
-                            <td className="px-3 py-3 text-right tabular-nums">
-                              <span className={row.smart?.openReturnPercent >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
-                                {fmtPct(row.smart?.openReturnPercent)}
-                              </span>
-                            </td>
-                            <td className="px-3 py-3 text-right tabular-nums text-[var(--color-ink-muted)]">
-                              {fmtPrice(row.smart?.currentPrice, null)}
+          <p className="mb-4 max-w-2xl text-xs leading-5 text-[var(--color-ink-muted)]">
+            Smart side = top leaders + same-asset specialists; crowd = the rest of eligible tracked
+            traders. Click a row for the source-linked trades behind it.
+          </p>
+
+          {smartRows.length === 0 ? (
+            <div className="border-y border-[var(--color-rule)] py-8 text-sm text-[var(--color-ink-muted)]">
+              No qualifying smart-money divergences right now — the next Centaur calculation cycle may surface one.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-sm">
+                <thead>
+                  <tr className="border-y border-[var(--color-rule)] text-left font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
+                    <th className="py-2.5 pr-4 font-medium">Asset</th>
+                    <th className="px-3 py-2.5 font-medium">Smart side</th>
+                    <th className="px-3 py-2.5 font-medium">Crowd side</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Gap</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Open return</th>
+                    <th className="py-2.5 pl-3 text-right font-medium">Price</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-rule)]">
+                  {smartRows.map((row) => {
+                    const asset = row.asset;
+                    const expanded = expandedAsset === row.assetId;
+                    const evidence = data.feedByAsset?.[row.assetId] || [];
+                    return (
+                      <React.Fragment key={row.assetId}>
+                        <tr
+                          onClick={() => setExpandedAsset(expanded ? null : row.assetId)}
+                          className="fc-market-row cursor-pointer"
+                        >
+                          <td className="py-3.5 pr-4">
+                            <div className="font-medium text-[var(--color-ink)]">
+                              {asset?.symbol || asset?.name || `Asset ${row.assetId}`}
+                            </div>
+                            <div className="text-[11px] text-[var(--color-ink-faint)]">{asset?.name}</div>
+                          </td>
+                          <td className="px-3 py-3.5"><SideStat side={row.smart} /></td>
+                          <td className="px-3 py-3.5"><SideStat side={row.crowd} /></td>
+                          <td className="px-3 py-3.5"><GapBar gap={row.gap} /></td>
+                          <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums">
+                            <span className={row.smart?.openReturnPercent >= 0 ? 'text-[var(--color-accent)]' : 'text-[var(--color-breach)]'}>
+                              {fmtPct(row.smart?.openReturnPercent)}
+                            </span>
+                          </td>
+                          <td className="py-3.5 pl-3 text-right font-mono text-xs tabular-nums text-[var(--color-ink-muted)]">
+                            {fmtPrice(row.smart?.currentPrice, null)}
+                          </td>
+                        </tr>
+                        {expanded && (
+                          <tr>
+                            <td colSpan={6} className="p-0">
+                              <EvidenceList assetId={row.assetId} items={evidence} traderStats={data.traderStats} />
                             </td>
                           </tr>
-                          {expanded && (
-                            <tr className="bg-[var(--color-paper-soft)]/50">
-                              <td colSpan={6} className="p-0">
-                                <EvidenceList assetId={row.assetId} items={evidence} traderStats={data.traderStats} />
-                              </td>
-                            </tr>
-                          )}
-                        </React.Fragment>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-          <p className="mt-2 text-[11px] leading-4 text-[var(--color-ink-faint)]">
-            Smart side = top leaders + same-asset specialists; crowd = the rest of eligible tracked traders.
-            Click a row for the source-linked trades behind it. Data:{' '}
-            <a href="https://www.centaur.io" target="_blank" rel="noopener noreferrer" className="underline">Centaur</a>.
-          </p>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </Reveal>
 
-      {/* Other signal views */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {[
-          { key: 'crowdFade', title: 'Crowd fade', hint: 'Where the crowd is crowded — and which way smart positioning leans.' },
-          { key: 'earlyOpportunities', title: 'Early opportunities', hint: 'Lightly held assets already moving in the held direction.' },
-          { key: 'trending', title: 'Trending positioning', hint: 'Assets where net open trader count is shifting fastest.' },
-        ].map(({ key, title, hint }) => {
+      {/* Other Centaur signal views */}
+      <div className="grid gap-x-10 gap-y-2 lg:grid-cols-3">
+        {signalViews.map(({ key, title, hint }) => {
           const payload = data?.views?.[key];
           const rows = payload?.results || [];
           return (
             <Reveal key={key}>
-              <section className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-panel)]">
-                <div className="border-b border-[var(--color-rule)] px-4 py-3">
-                  <h3 className="text-sm font-semibold text-[var(--color-ink)]">{title}</h3>
-                  <p className="mt-0.5 text-[11px] leading-4 text-[var(--color-ink-faint)]">{hint}</p>
-                </div>
-                <div className="divide-y divide-[var(--color-rule)]">
+              <section className="platform-open-section">
+                <p className="fc-kicker mb-1.5">{key === 'crowdFade' ? 'Contrarian' : key === 'earlyOpportunities' ? 'Early signal' : 'Momentum'}</p>
+                <h3 className="text-sm font-medium text-[var(--color-ink)]">{title}</h3>
+                <p className="mb-3 mt-0.5 text-[11px] leading-4 text-[var(--color-ink-faint)]">{hint}</p>
+                <div>
                   {rows.length === 0 && (
-                    <div className="px-4 py-4 text-xs text-[var(--color-ink-faint)]">Nothing qualifying right now.</div>
+                    <div className="border-t border-[var(--color-rule)] py-4 text-xs text-[var(--color-ink-faint)]">
+                      Nothing qualifying right now.
+                    </div>
                   )}
                   {rows.slice(0, 6).map((row, i) => {
                     const asset = row.asset;
                     const expanded = expandedAsset === `sig-${key}-${row.assetId}-${i}`;
+                    const dir = row.fadeDirection || row.direction;
                     return (
-                      <div key={`${row.assetId}-${i}`}>
+                      <div key={`${row.assetId}-${i}`} className="border-t border-[var(--color-rule)]">
                         <button
+                          type="button"
                           onClick={() => setExpandedAsset(expanded ? null : `sig-${key}-${row.assetId}-${i}`)}
-                          className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left transition-colors hover:bg-[var(--color-wash-soft)]"
+                          className="fc-market-row flex w-full items-center justify-between gap-2 py-2.5 text-left"
                         >
                           <div className="min-w-0">
                             <div className="truncate text-sm font-medium text-[var(--color-ink)]">
                               {asset?.symbol || asset?.name || `Asset ${row.assetId}`}
                             </div>
-                            <div className="text-[11px] text-[var(--color-ink-faint)]">
-                              {row.direction ? `${row.direction} · ` : ''}
+                            <div className="font-mono text-[11px] tabular-nums text-[var(--color-ink-faint)]">
+                              {dir ? `${dir} · ` : ''}
                               {row.traderCount != null ? `${row.traderCount} traders` : ''}
                               {row.movementPercent != null
                                 ? ` · ${fmtPct(row.movementPercent)}`
@@ -372,8 +505,7 @@ export default function EdgePage() {
                                   : ''}
                             </div>
                           </div>
-                          {row.fadeDirection && <DirectionMark direction={row.fadeDirection} className="text-xs" />}
-                          {!row.fadeDirection && row.direction && <DirectionMark direction={row.direction} className="text-xs" />}
+                          <DirectionMark direction={dir} className="shrink-0 text-xs" />
                         </button>
                         {expanded && (
                           <EvidenceList
@@ -392,13 +524,24 @@ export default function EdgePage() {
         })}
       </div>
 
-      <p className="mt-8 text-center text-[11px] text-[var(--color-ink-faint)]">
-        Built for the{' '}
-        <a href="https://www.centaur.io/campaigns/builder-challenge" target="_blank" rel="noopener noreferrer" className="underline">
-          Centaur Builder Challenge
-        </a>{' '}
-        · positioning reflects self-reported public trades, not complete records.
-      </p>
+      <footer className="platform-footer mt-10 px-1 py-4 text-center">
+        <p className="font-mono text-[11px] leading-5 text-[var(--color-ink-faint)]">
+          Built for the{' '}
+          <a
+            href="https://www.centaur.io/campaigns/builder-challenge"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--color-accent-ink)] underline"
+          >
+            Centaur Builder Challenge
+          </a>{' '}
+          · data via{' '}
+          <a href="https://www.centaur.io" target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent-ink)] underline">
+            Centaur
+          </a>{' '}
+          Position Intelligence · positioning reflects self-reported public trades, not complete records.
+        </p>
+      </footer>
     </AppShell>
   );
 }
