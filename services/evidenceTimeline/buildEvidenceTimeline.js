@@ -34,6 +34,156 @@ function commitmentState(commitment, nearCommitment) {
   return STATE.MISSING;
 }
 
+function resolveSettlementStage(settlementTx, settlementVerification) {
+  if (!settlementTx) {
+    return {
+      state: STATE.MISSING,
+      summary: 'No settlement transaction is linked to this decision timeline.',
+      occurredAt: null,
+      evidence: null,
+      verification: null,
+      links: [],
+    };
+  }
+
+  const explorerUrl =
+    settlementVerification?.explorerUrl ||
+    `https://explorer.solana.com/tx/${settlementTx}?cluster=devnet`;
+  const links = compactLinks({
+    label: 'Settlement transaction',
+    url: explorerUrl,
+  });
+
+  if (settlementVerification?.ok === true && settlementVerification?.verified === true) {
+    const sol = settlementVerification.payoutSol;
+    const recipient = settlementVerification.recipient || 'recipient';
+    const cpiNote = settlementVerification.txoracleCpiVerified ? ' with txoracle CPI' : '';
+    const slotNote = settlementVerification.slot ? ` at slot ${settlementVerification.slot}` : '';
+    return {
+      state: STATE.COMPLETE,
+      summary: `Escrow settlement verified on-chain${slotNote}: ${sol} SOL released to ${recipient}${cpiNote}.`,
+      occurredAt: settlementVerification.settledAt || null,
+      evidence: {
+        settlementTx,
+        escrowAccount: settlementVerification.escrowAccount || null,
+        escrowClosed: settlementVerification.escrowClosed ?? null,
+        recipient: settlementVerification.recipient || null,
+        payoutLamports: settlementVerification.payoutLamports ?? null,
+        payoutSol: settlementVerification.payoutSol ?? null,
+      },
+      verification: settlementVerification,
+      links,
+    };
+  }
+
+  if (settlementVerification && settlementVerification.ok === false && !settlementVerification.rpcUnavailable) {
+    return {
+      state: STATE.FAILED,
+      summary: `Linked settlement transaction failed independent verification: ${
+        settlementVerification.reason || 'escrow effect not confirmed'
+      }.`,
+      occurredAt: settlementVerification.settledAt || null,
+      evidence: { settlementTx },
+      verification: settlementVerification,
+      links,
+    };
+  }
+
+  return {
+    state: STATE.PARTIAL,
+    summary: settlementVerification?.rpcUnavailable
+      ? `A settlement transaction is linked, but Solana RPC was unavailable to independently verify its escrow effect (${settlementVerification.reason}).`
+      : 'A settlement transaction is linked, but this timeline does not yet independently verify its escrow effect.',
+    occurredAt: null,
+    evidence: { settlementTx },
+    verification: settlementVerification || null,
+    links,
+  };
+}
+
+function buildX402Stage(x402Payment) {
+  const status = (x402Payment.status || '').toLowerCase();
+  const txDigest = x402Payment.txDigest || x402Payment.tx_digest || null;
+  const usdcMicro = Number(x402Payment.usdc ?? 0);
+  const usdcDisplay = Number.isFinite(usdcMicro) && usdcMicro > 0 ? (usdcMicro / 1_000_000).toFixed(4) : null;
+  const network = x402Payment.network || 'sui:mainnet';
+  const state =
+    status === 'delivered' && txDigest
+      ? STATE.COMPLETE
+      : status === 'failed'
+        ? STATE.FAILED
+        : txDigest
+          ? STATE.PARTIAL
+          : STATE.MISSING;
+
+  const suiExplorer =
+    txDigest && network.includes('mainnet')
+      ? `https://suiscan.xyz/mainnet/tx/${txDigest}`
+      : txDigest
+        ? `https://suiscan.xyz/testnet/tx/${txDigest}`
+        : null;
+
+  return stage(
+    'x402-payment',
+    'x402 intelligence payment',
+    state,
+    state === STATE.COMPLETE
+      ? `Paid resource delivered via x402 (${usdcDisplay ? `${usdcDisplay} USDC` : 'amount recorded'}) on ${network}.`
+      : state === STATE.FAILED
+        ? `x402 payment settled on-chain, but resource delivery failed: ${x402Payment.error || 'unknown error'}.`
+        : 'x402 payment record is linked but not yet confirmed as delivered.',
+    {
+      occurredAt: x402Payment.deliveredAt || x402Payment.delivered_at || null,
+      evidence: {
+        txDigest,
+        answerKey: x402Payment.answerKey || x402Payment.answer_key || null,
+        runId: x402Payment.runId || x402Payment.run_id || null,
+        resource: x402Payment.resource || null,
+        usdcMicro: Number.isFinite(usdcMicro) ? usdcMicro : null,
+        network,
+        status: status || null,
+      },
+      links: compactLinks(suiExplorer ? { label: 'Sui x402 transaction', url: suiExplorer } : null),
+    }
+  );
+}
+
+function buildMemoryWriteStage(memoryWrite) {
+  const blobId = memoryWrite.blobId || memoryWrite.blob_id || null;
+  const memoryId = memoryWrite.memoryId || memoryWrite.memory_id || null;
+  const error = memoryWrite.error || null;
+  const network = memoryWrite.network || 'sui:mainnet';
+  const state = error
+    ? STATE.FAILED
+    : blobId || memoryId
+      ? STATE.COMPLETE
+      : STATE.PARTIAL;
+
+  return stage(
+    'memory-write',
+    'Walrus memory linkage',
+    state,
+    state === STATE.COMPLETE
+      ? `Decision lesson persisted to Walrus Memory (${memoryWrite.namespace || 'fourcast'} · v${memoryWrite.version ?? 1}).`
+      : state === STATE.FAILED
+        ? `Walrus memory write failed: ${error}.`
+        : 'Local memory ledger row exists without a confirmed Walrus blob id.',
+    {
+      occurredAt: memoryWrite.writtenAt || memoryWrite.written_at || null,
+      evidence: {
+        kind: memoryWrite.kind || null,
+        namespace: memoryWrite.namespace || null,
+        memkey: memoryWrite.memkey || null,
+        version: memoryWrite.version ?? null,
+        blobId,
+        memoryId,
+        textSha256: memoryWrite.textSha256 || memoryWrite.text_sha256 || null,
+        network,
+      },
+    }
+  );
+}
+
 export function buildEvidenceTimeline({
   fixtureId = null,
   variant = null,
@@ -43,7 +193,10 @@ export function buildEvidenceTimeline({
   commitment = null,
   nearCommitment = null,
   settlementTx = null,
+  settlementVerification = null,
   reconciliation = null,
+  x402Payment = null,
+  memoryWrite = null,
   generatedAt = new Date().toISOString(),
 } = {}) {
   const evidenceSources = receipt?.evidence?.sources || [];
@@ -73,7 +226,7 @@ export function buildEvidenceTimeline({
         ? STATE.FAILED
         : STATE.PARTIAL;
 
-  const settlementState = settlementTx ? STATE.PARTIAL : STATE.MISSING;
+  const settlementStage = resolveSettlementStage(settlementTx, settlementVerification);
 
   const stages = [
     stage(
@@ -229,20 +382,13 @@ export function buildEvidenceTimeline({
     stage(
       'settlement',
       'Settlement',
-      settlementState,
-      settlementTx
-        ? 'A settlement transaction is linked, but this timeline does not yet independently verify its escrow effect.'
-        : 'No settlement transaction is linked to this decision timeline.',
+      settlementStage.state,
+      settlementStage.summary,
       {
-        evidence: settlementTx ? { settlementTx } : null,
-        links: compactLinks(
-          settlementTx
-            ? {
-                label: 'Settlement transaction',
-                url: `https://explorer.solana.com/tx/${settlementTx}?cluster=devnet`,
-              }
-            : null
-        ),
+        occurredAt: settlementStage.occurredAt,
+        evidence: settlementStage.evidence,
+        verification: settlementStage.verification,
+        links: settlementStage.links,
       }
     ),
     stage(
@@ -263,6 +409,13 @@ export function buildEvidenceTimeline({
       }
     ),
   ];
+
+  if (x402Payment) {
+    stages.push(buildX402Stage(x402Payment));
+  }
+  if (memoryWrite) {
+    stages.push(buildMemoryWriteStage(memoryWrite));
+  }
 
   const gaps = stages
     .filter((item) => item.state === STATE.MISSING || item.state === STATE.FAILED)

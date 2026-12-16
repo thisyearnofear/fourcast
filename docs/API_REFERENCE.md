@@ -45,7 +45,7 @@ Fetch fixtures (live TxLINE or cached replay).
 ```
 
 ### GET /txline/verify?fixtureId=X
-The canonical verification chain — walks the full proof path in one call and emits the canonical `decision-evidence-timeline/v1` object. Used by Mandate Control (eagerly), Decision Dossier, and Proof Theatre. Optional `settlementTx` links a settlement transaction as partial evidence until payout effects are independently verified.
+The canonical verification chain — walks the full proof path in one call and emits the canonical `decision-evidence-timeline/v1` object. Used by Mandate Control (eagerly), Decision Dossier, and Proof Theatre. Optional `settlementTx` independently verifies Solana `match-escrow` payout effects and `txoracle` CPI (`complete` when verified, `failed` on mismatch/tx error, `partial` if RPC is unreachable); optional `x402Tx` and `memoryBlobId` (or auto-linked ledger rows) append `x402-payment` and `memory-write` stages.
 
 **Response:**
 ```json

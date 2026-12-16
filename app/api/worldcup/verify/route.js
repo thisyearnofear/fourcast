@@ -3,10 +3,58 @@ import { verifyFixtureProof } from '@/services/txline/solanaVerify';
 import { accept } from '@/services/txline/receiptAdapter';
 import { reconcile } from '@/services/txline/reconciliationService';
 import { verifyCommitmentTx } from '@/services/txline/receiptCommitment';
+import { verifySettlementTx } from '@/services/txline/settlementVerify';
 import { buildEvidenceTimeline } from '@/services/evidenceTimeline/buildEvidenceTimeline';
+import { query } from '@/services/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+async function resolveOptionalX402({ x402Tx, receiptId }) {
+  try {
+    if (x402Tx) {
+      const rows = await query(
+        'SELECT tx_digest, answer_key, payer, seller, usdc, network, resource, run_id, status, error, delivered_at FROM x402_payments WHERE tx_digest = ? LIMIT 1',
+        [x402Tx]
+      );
+      if (rows?.[0]) return rows[0];
+      return { txDigest: x402Tx, status: 'claimed', network: 'sui:mainnet' };
+    }
+    if (receiptId) {
+      const rows = await query(
+        'SELECT tx_digest, answer_key, payer, seller, usdc, network, resource, run_id, status, error, delivered_at FROM x402_payments WHERE run_id = ? OR signal_id = ? ORDER BY created_at DESC LIMIT 1',
+        [receiptId, receiptId]
+      );
+      if (rows?.[0]) return rows[0];
+    }
+  } catch {
+    if (x402Tx) return { txDigest: x402Tx, status: 'claimed', network: 'sui:mainnet' };
+  }
+  return null;
+}
+
+async function resolveOptionalMemoryWrite({ memoryBlobId, receiptId }) {
+  try {
+    if (memoryBlobId) {
+      const rows = await query(
+        'SELECT kind, namespace, memkey, version, text_sha256, blob_id, memory_id, network, trigger_receipt, error, written_at FROM memory_writes WHERE blob_id = ? LIMIT 1',
+        [memoryBlobId]
+      );
+      if (rows?.[0]) return rows[0];
+      return { blobId: memoryBlobId, network: 'sui:mainnet' };
+    }
+    if (receiptId) {
+      const rows = await query(
+        'SELECT kind, namespace, memkey, version, text_sha256, blob_id, memory_id, network, trigger_receipt, error, written_at FROM memory_writes WHERE trigger_receipt = ? ORDER BY version DESC, created_at DESC LIMIT 1',
+        [receiptId]
+      );
+      if (rows?.[0]) return rows[0];
+    }
+  } catch {
+    if (memoryBlobId) return { blobId: memoryBlobId, network: 'sui:mainnet' };
+  }
+  return null;
+}
 
 /**
  * GET /api/worldcup/verify?fixtureId=...
@@ -17,6 +65,7 @@ export const dynamic = 'force-dynamic';
  *       → optional on-chain receipt commitment (if commitmentTx is provided)
  *       → TxLINE Merkle proof
  *       → on-chain Solana daily-root verification
+ *       → optional independent Solana escrow settlement-effect verification
  *       → reconciliation (decision vs verified outcome + adherence)
  *
  *   No state is mutated. When Solana RPC is unreachable the reconciliation
@@ -29,19 +78,18 @@ export const dynamic = 'force-dynamic';
  *                   bound receipt to load when a fixture has multiple receipts
  *                   (e.g. the ALLOCATE flagship and the PASS-gate refusal).
  *   commitmentTx  — optional, a Solana tx signature that committed the receipt
- *                   contentHash on-chain via the Memo program. When provided,
- *                   the endpoint verifies the memo matches the receipt hash
- *                   and surfaces slot + block time so a judge can confirm the
- *                   commitment happened before kickoff.
- *   settlementTx  — optional, a Solana settlement transaction to link into the
- *                   canonical evidence timeline. The timeline labels it partial
- *                   until escrow effects are independently verified.
+ *                   contentHash on-chain via the Memo program.
+ *   settlementTx  — optional, a Solana match-escrow settlement transaction.
+ *                   Independently verified on-chain via Solana RPC (`meta.err`,
+ *                   `match-escrow` program invocation, `txoracle` CPI, and net
+ *                   lamport payout from escrow to recipient). Degrades cleanly
+ *                   to `partial` when RPC is unreachable.
+ *   x402Tx        — optional, a Sui x402 payment digest to link into the
+ *                   canonical evidence timeline (also auto-resolved by receipt id).
+ *   memoryBlobId  — optional, a Walrus memory blob id to link into the
+ *                   canonical evidence timeline (also auto-resolved by receipt id).
  *   nearTx        — optional, a NEAR tx hash committing the same contentHash
- *                   via NEAR Social `set`. The receipt's own
- *                   integrity.onchainCommitments.near (written by the anchor
- *                   queue) is verified automatically when present; with an
- *                   account id known the contract state itself is checked, so
- *                   anchoring verifies even with no tx hash at all.
+ *                   via NEAR Social `set`.
  *
  * GET /api/worldcup/verify
  *   Returns TxLINE status only.
@@ -153,6 +201,16 @@ export async function GET(request) {
     }
 
     const settlementTx = searchParams.get('settlementTx');
+    const x402Tx = searchParams.get('x402Tx');
+    const memoryBlobId = searchParams.get('memoryBlobId');
+
+    // Run independent settlement-effect verification and optional x402/Walrus
+    // ledger lookups concurrently so they never add serial latency.
+    const [settlementVerification, x402Payment, memoryWrite] = await Promise.all([
+      settlementTx ? verifySettlementTx(settlementTx) : Promise.resolve(null),
+      resolveOptionalX402({ x402Tx, receiptId: receipt?.id || null }),
+      resolveOptionalMemoryWrite({ memoryBlobId, receiptId: receipt?.id || null }),
+    ]);
 
     // reconcile() accepts the raw (canonical) receipt and normalizes internally
     // so Person 1's verifyDecisionReceipt hashes the original proof payload.
@@ -173,7 +231,10 @@ export async function GET(request) {
       commitment,
       nearCommitment,
       settlementTx,
+      settlementVerification,
       reconciliation,
+      x402Payment,
+      memoryWrite,
     });
 
     return Response.json({
@@ -186,6 +247,7 @@ export async function GET(request) {
       verification,
       commitment,
       nearCommitment,
+      settlementVerification,
       reconciliation,
       evidenceTimeline,
       timestamp: new Date().toISOString(),
