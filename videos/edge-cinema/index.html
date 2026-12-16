@@ -90,6 +90,8 @@
       <video class="footage clip" id="v-dawn" src="assets/gen/pre_dawn.mp4" muted playsinline data-start="0" data-duration="4.6" data-track-index="1"></video>
       <video class="footage clip" id="v-feed" src="assets/gen/screen_face.mp4" muted playsinline data-start="4.6" data-duration="7.2" data-track-index="2"></video>
       <video class="footage clip" id="v-reck" src="assets/gen/ticker_wall.mp4" muted playsinline data-start="11.8" data-duration="6.8" data-track-index="3"></video>
+      <video class="footage clip" id="v-boardbg" src="assets/gen/board_bg.mp4" muted playsinline data-start="18.6" data-duration="7.2" data-track-index="4"></video>
+      <video class="footage clip" id="v-sky" src="assets/gen/skyline.mp4" muted playsinline data-start="25.8" data-duration="4.2" data-track-index="6"></video>
 
       <!-- S1 · dawn (0–4.6) -->
       <div class="clip" id="s-dawn" data-start="0" data-duration="4.6" data-track-index="11">
@@ -140,9 +142,9 @@
       </div>
 
       <!-- S4 · the instrument (18.6–25.8) -->
-      <div class="clip" id="s-board" data-start="18.6" data-duration="7.2" data-track-index="4">
+      <div class="clip" id="s-board" data-start="18.6" data-duration="7.2" data-track-index="5">
         <div class="inner">
-        <div class="grade dark"></div><div class="grade warm"></div>
+        <div class="grade dark"></div><div class="grade dark"></div><div class="grade warm"></div>
         <div class="boardtag" id="bt">one board · <b>every call</b> · every receipt</div>
         <div class="boardshot"><img id="b1" src="assets/edge/board-top.png" alt=""></div>
         <div class="boardshot"><img id="b2" src="assets/edge/board-table.png" alt=""></div>
@@ -151,8 +153,8 @@
       </div>
 
       <!-- S5 · end card (25.8–30) -->
-      <div class="clip" id="s-end" data-start="25.8" data-duration="4.2" data-track-index="5">
-        <div class="grade dark"></div>
+      <div class="clip" id="s-end" data-start="25.8" data-duration="4.2" data-track-index="7">
+        <div class="grade dark"></div><div class="grade dark"></div><div class="grade warm"></div>
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:46">
           <div id="end-title">SOCIAL <span class="e">EDGE</span></div>
           <div id="end-url">fourcastapp.vercel.app/edge</div>
@@ -169,7 +171,7 @@
         <div class="flash" id="flash"></div>
       </div>
 
-      <audio id="bgm" src="assets/bgm.mp3" data-start="0" data-duration="30" data-track-index="20" data-volume="0.85"></audio>
+      <audio id="bgm" src="assets/gen/score_30.mp3" data-start="0" data-duration="30" data-track-index="20" data-volume="0.95"></audio>
     </div>
 
     <script>
@@ -182,6 +184,8 @@
       tl.fromTo('#v-dawn', { scale: 1.02 }, { scale: 1.14, ease: 'none', duration: 4.6 }, 0);
       tl.fromTo('#v-feed', { scale: 1.0 }, { scale: 1.1, ease: 'none', duration: 7.2 }, 4.6);
       tl.fromTo('#v-reck', { scale: 1.05 }, { scale: 1.18, ease: 'none', duration: 6.8 }, 11.8);
+      tl.fromTo('#v-boardbg', { scale: 1.0 }, { scale: 1.08, ease: 'none', duration: 7.2 }, 18.6);
+      tl.fromTo('#v-sky', { scale: 1.0 }, { scale: 1.12, ease: 'none', duration: 4.2 }, 25.8);
 
       // S1
       tl.from('#kd', { y: 26, opacity: 0, duration: .7, ease: 'power3.out' }, .8);
