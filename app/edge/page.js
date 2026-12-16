@@ -994,11 +994,15 @@ export default function EdgePage() {
                               handleSelectSpotlight(row.assetId, e);
                               setExpandedAsset(expanded ? null : row.assetId);
                             }}
-                            className={`fc-market-row cursor-pointer transition-colors ${
+                            className={`cursor-pointer transition-colors hover:bg-[var(--color-grid)] ${
                               isSpotlight ? 'bg-[var(--color-accent-quiet)]' : ''
                             }`}
                           >
-                            <td className="py-3.5 pl-5 pr-4">
+                            <td
+                              className={`border-l-2 py-3.5 pl-4 pr-4 ${
+                                isSpotlight ? 'border-[var(--color-accent)]' : 'border-transparent'
+                              }`}
+                            >
                               <div className="flex items-center gap-2.5">
                                 <AssetLogo src={asset?.logoUrl} symbol={asset?.symbol} />
                                 <div>
