@@ -14,7 +14,7 @@ import {
 import { AppShell } from '@/app/components/PageNav';
 import Reveal from '@/components/motion/Reveal';
 import { useCountUp } from '@/hooks/useCountUp';
-import { useBackdrop, BACKDROP_STATES } from '@/components/BackdropProvider';
+import { useBackdrop, BACKDROP_STATES, emitBackdropPulse } from '@/components/BackdropProvider';
 
 const POLL_MS = 60_000;
 
@@ -38,6 +38,12 @@ function timeAgo(iso) {
   const hrs = Math.round(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
   return `${Math.round(hrs / 24)}d ago`;
+}
+
+function dirColor(dir) {
+  if (dir === 'long') return 'var(--color-accent)';
+  if (dir === 'short') return 'var(--color-breach)';
+  return 'var(--color-ink-faint)';
 }
 
 function DirectionMark({ direction, className = '' }) {
@@ -319,9 +325,44 @@ export default function EdgePage() {
   const [feedRef, feedValue] = useCountUp(data?.meta?.feedItems ?? 0);
   const [assetsRef, assetsValue] = useCountUp(data?.meta?.assetsResolved ?? 0);
 
+  // Live tape — every qualifying asset scrolls beneath the header like a
+  // trading-floor ticker. Smart-money divergences first, then signal views.
+  const tapeItems = useMemo(() => {
+    const items = [];
+    for (const row of smartRows) {
+      items.push({
+        key: `s-${row.assetId}`,
+        sym: row.asset?.symbol || row.asset?.name || `#${row.assetId}`,
+        detail: `smart ${row.smart?.direction || '—'} · crowd ${row.crowd?.direction || '—'}`,
+        gap: row.gap,
+        pct: row.smart?.openReturnPercent,
+        dir: row.smart?.direction,
+      });
+    }
+    for (const { key } of signalViews) {
+      for (const row of (data?.views?.[key]?.results || []).slice(0, 4)) {
+        const dir = row.fadeDirection || row.direction;
+        const pct = row.movementPercent ?? row.openReturnPercent;
+        const detail = [dir, row.traderCount != null ? `${row.traderCount} traders` : null]
+          .filter(Boolean)
+          .join(' · ');
+        items.push({
+          key: `v-${key}-${row.assetId}-${items.length}`,
+          sym: row.asset?.symbol || row.asset?.name || `#${row.assetId}`,
+          detail: detail || 'signal',
+          pct,
+          dir,
+        });
+      }
+    }
+    return items;
+  }, [smartRows, data, signalViews]);
+
   if (!data && loading) {
     return (
       <AppShell title="Social Edge" subtitle="Verified trader positioning, joined to the evidence.">
+        <div className="fc-film-grain" aria-hidden="true" />
+        <div className="fc-film-vignette" aria-hidden="true" />
         <EdgeSkeleton />
       </AppShell>
     );
@@ -358,16 +399,39 @@ export default function EdgePage() {
           loading={loading}
           lastUpdated={lastUpdated}
           cacheAgeMs={cacheAgeMs}
-          onRefresh={() => fetchEdge(false)}
+          onRefresh={() => { emitBackdropPulse(); fetchEdge(false); }}
         />
       }
     >
+      <div className="fc-film-grain" aria-hidden="true" />
+      <div className="fc-film-vignette" aria-hidden="true" />
+
       {error && (
         <div
           className="fc-status mb-4 inline-flex items-center gap-2 px-3 py-1.5 text-[11px]"
           style={{ color: 'var(--color-breach)', background: 'color-mix(in oklab, var(--color-breach) 10%, transparent)' }}
         >
           {error}
+        </div>
+      )}
+
+      {/* Live positioning tape */}
+      {tapeItems.length > 0 && (
+        <div className="fc-marquee mb-6" aria-hidden="true">
+          <div className="fc-marquee__track">
+            {tapeItems.concat(tapeItems).map((it, i) => (
+              <span key={i} className="fc-marquee__item">
+                <span className="fc-marquee__dot" style={{ background: dirColor(it.dir) }} />
+                <span className="font-semibold text-[var(--color-ink)]">{it.sym}</span>
+                <span>{it.detail}{it.gap != null ? ` · gap ${it.gap.toFixed(1)}pp` : ''}</span>
+                {it.pct != null && (
+                  <span className="font-semibold" style={{ color: dirColor(it.dir) }}>
+                    {fmtPct(it.pct)}
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
         </div>
       )}
 
@@ -425,7 +489,10 @@ export default function EdgePage() {
                     return (
                       <React.Fragment key={row.assetId}>
                         <tr
-                          onClick={() => setExpandedAsset(expanded ? null : row.assetId)}
+                          onClick={(e) => {
+                            emitBackdropPulse({ x: e.clientX, y: e.clientY });
+                            setExpandedAsset(expanded ? null : row.assetId);
+                          }}
                           className="fc-market-row cursor-pointer"
                         >
                           <td className="py-3.5 pr-4">
@@ -488,7 +555,10 @@ export default function EdgePage() {
                       <div key={`${row.assetId}-${i}`} className="border-t border-[var(--color-rule)]">
                         <button
                           type="button"
-                          onClick={() => setExpandedAsset(expanded ? null : `sig-${key}-${row.assetId}-${i}`)}
+                          onClick={(e) => {
+                            emitBackdropPulse({ x: e.clientX, y: e.clientY });
+                            setExpandedAsset(expanded ? null : `sig-${key}-${row.assetId}-${i}`);
+                          }}
                           className="fc-market-row flex w-full items-center justify-between gap-2 py-2.5 text-left"
                         >
                           <div className="min-w-0">
