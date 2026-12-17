@@ -1,0 +1,63 @@
+[span] Fourcast
+[a] Positions
+[a] Positions
+[p] Evidence & settlement
+[h1] Every prediction deserves a
+[span] proof trail.
+[p] Pick a way to check it. The highlighted path matches how you are reading.
+[span] For
+[span] Analysts
+[span] Receipt
+[span] Sealed before the result
+[p] Market evidence becomes sealed decisions, verifiable outcomes, and private settlement when discretion matters.
+[a] Open the receipt
+[span] Mandate
+[span] The contract can refuse
+[span] Private
+[span] Size stays off the book
+[a] Explore markets
+[span] Venues
+[a] NEAR
+[a] Polymarket
+[a] Kalshi
+[a] Delphi
+[a] Canton
+[p] Receipts you are watching
+[p] Open a receipt, or a link someone sent you. This page tells you when it resolves.
+[span] PAUSED
+[span] cycle ·
+[span] 40 cycles
+[span] Markets
+[span] Live edge across venues
+[span] Positions
+[span] Your book, one view
+[span] Arena
+[span] The agent, live
+[p] Sealed receipt ·
+[p] World Cup 2026 · Round of 32
+[p] France v Sweden
+[span] 3–0
+[p] Receipt committed before the outcome, reconciled against the verified result — walk the full proof chain.
+[a] Open receipt
+[a] On-chain tx
+[p] sealed decisions on record
+[p] on-chain settled fixtures
+[p] A receipt you can open
+[span] Decide
+[span] Gate
+[span] Kelly-size
+[span] Seal
+[span] Settle
+[p] Decide
+[p] Agent scans markets, evaluates edge against policy.
+[p] Gate
+[p] Five-gate policy check: slippage, mandate, risk.
+[p] Kelly-size
+[p] Optimal position sizing under Kelly criterion.
+[p] Seal
+[p] Receipt hash committed before outcome resolves.
+[p] Settle
+[p] On-chain settlement. Proof reconciled.
+[a] Positions
+[div] Fourcast
+[span] market evidence · sealed decisions · verifiable outcomes · private settlement

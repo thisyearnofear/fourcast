@@ -51,23 +51,30 @@ Leverage, and Technical Quality in one transaction.
 
 ### Step 1 — make the live order real (ops, ~half a day)
 
-- [ ] `node scripts/polygon-agent-setup.mjs` — read-only check: derived
+Status 2026-12-16: executed end-to-end except the final fill. Funding, all
+six approvals, L2 credential derivation, and the mandate-signed EIP-712
+order are proven on-chain; `POST /order` was rejected with HTTP 403
+regional restriction (Polymarket CLOB geoblocks US-based host IPs, verified
+via `polymarket.com/api/geoblock` → `blocked: true` from US-CA). The fill
+requires submitting from an eligible jurisdiction. Two SDK bugs fixed in
+the process: ethers v6 `unsigned.unsignedHash` in `chainSigSigner.js` and
+`callFunctionRaw` in `nearMandateClient.js` (near-api-js v7).
+
+- [x] `node scripts/polygon-agent-setup.mjs` — read-only check: derived
       address, POL/USDC.e balances, current approvals (no keys needed).
-- [ ] Fund the derived EOA `0x6940…c61F` on Polygon (USDC via Intents
-      deposit + dust POL for gas).
-- [ ] `node scripts/polygon-agent-setup.mjs --approve` — signs the six
-      CLOB approvals via the mandate contract itself, cooldown-aware
-      (needs the owner NEAR key in env).
-- [ ] `node scripts/near-derive-polycreds.mjs` once → paste `POLY_L2_*`
-      into the worker env.
-- [ ] Set `NEAR_MANDATE_CONTRACT`, `NEAR_ACCOUNT_ID`, `NEAR_PRIVATE_KEY`,
-      `NEAR_INTENTS_RECIPIENT` on the worker env. (Note: `NEAR_ACCOUNT_ID`
-      must be the contract owner `inexpensive-mother.testnet`.)
-- [ ] `node scripts/near-first-order.mjs` — one order through
-      `ChainSignatureSigner`; auto-picks an in-policy market, prints the
-      nearblocks link for the `request_signature` tx plus the order id.
-      `--dry` runs the market pick + gate pre-check with no keys.
-      Cooldown is 60s between signature requests — the script waits it out.
+- [x] Fund the derived EOA `0x6940…c61F` on Polygon — done 2026-12-16:
+      `2 POL` + `7 USDC.e` on mainnet.
+- [x] `node scripts/polygon-agent-setup.mjs --approve` — all six approvals
+      confirmed on Polygon mainnet, each signed via `request_signature`
+      (e.g. `0xec3d435a…4fce` for USDC→CTF exchange).
+- [x] `node scripts/near-derive-polycreds.mjs` once → `POLY_L2_*` cached
+      in the operator env.
+- [x] `node scripts/near-first-order.mjs` — order signed through
+      `ChainSignatureSigner`; mandate proof tx
+      [`BShXMJx2…ZGCB`](https://testnet.nearblocks.io/txns/BShXMJx2Ldest3JPRAcbrGVFcTS4rCcFN1C1rrZ7ZGCB).
+      Fill blocked by regional CLOB geoblock (see status note above).
+- [ ] Submit the signed order from an eligible jurisdiction — the only
+      remaining step for a proven funded fill.
 
 ### Step 2 — the falsifiable demo moments (code-light, high signal)
 

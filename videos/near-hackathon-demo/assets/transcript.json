@@ -1,0 +1,782 @@
+[
+  {
+    "text": "Right",
+    "start": 0.06,
+    "end": 0.36,
+    "id": "w0"
+  },
+  {
+    "text": "now,",
+    "start": 0.36,
+    "end": 0.63,
+    "id": "w1"
+  },
+  {
+    "text": "AI",
+    "start": 0.73,
+    "end": 0.74,
+    "id": "w2"
+  },
+  {
+    "text": "agents",
+    "start": 0.9,
+    "end": 1.28,
+    "id": "w3"
+  },
+  {
+    "text": "are",
+    "start": 1.28,
+    "end": 1.49,
+    "id": "w4"
+  },
+  {
+    "text": "checking",
+    "start": 1.49,
+    "end": 2.06,
+    "id": "w5"
+  },
+  {
+    "text": "out",
+    "start": 2.06,
+    "end": 2.32,
+    "id": "w6"
+  },
+  {
+    "text": "at",
+    "start": 2.32,
+    "end": 2.49,
+    "id": "w7"
+  },
+  {
+    "text": "Walmart,",
+    "start": 2.49,
+    "end": 3.27,
+    "id": "w8"
+  },
+  {
+    "text": "paying",
+    "start": 3.27,
+    "end": 3.74,
+    "id": "w9"
+  },
+  {
+    "text": "for",
+    "start": 3.74,
+    "end": 3.98,
+    "id": "w10"
+  },
+  {
+    "text": "API",
+    "start": 3.98,
+    "end": 4.1,
+    "id": "w11"
+  },
+  {
+    "text": "calls,",
+    "start": 4.21,
+    "end": 4.73,
+    "id": "w12"
+  },
+  {
+    "text": "and",
+    "start": 4.76,
+    "end": 4.86,
+    "id": "w13"
+  },
+  {
+    "text": "placing",
+    "start": 4.9,
+    "end": 5.2,
+    "id": "w14"
+  },
+  {
+    "text": "real",
+    "start": 5.2,
+    "end": 5.56,
+    "id": "w15"
+  },
+  {
+    "text": "trades",
+    "start": 5.56,
+    "end": 6.04,
+    "id": "w16"
+  },
+  {
+    "text": "on",
+    "start": 6.14,
+    "end": 6.25,
+    "id": "w17"
+  },
+  {
+    "text": "Polymarket.",
+    "start": 6.25,
+    "end": 7.4,
+    "id": "w18"
+  },
+  {
+    "text": "$75",
+    "start": 7.46,
+    "end": 7.96,
+    "id": "w19"
+  },
+  {
+    "text": "billion",
+    "start": 7.96,
+    "end": 8.52,
+    "id": "w20"
+  },
+  {
+    "text": "moved",
+    "start": 8.52,
+    "end": 8.92,
+    "id": "w21"
+  },
+  {
+    "text": "through",
+    "start": 8.92,
+    "end": 9.48,
+    "id": "w22"
+  },
+  {
+    "text": "prediction",
+    "start": 9.48,
+    "end": 10.27,
+    "id": "w23"
+  },
+  {
+    "text": "markets",
+    "start": 10.58,
+    "end": 10.84,
+    "id": "w24"
+  },
+  {
+    "text": "last",
+    "start": 10.84,
+    "end": 11.15,
+    "id": "w25"
+  },
+  {
+    "text": "month",
+    "start": 11.23,
+    "end": 11.5,
+    "id": "w26"
+  },
+  {
+    "text": "alone,",
+    "start": 11.57,
+    "end": 12.16,
+    "id": "w27"
+  },
+  {
+    "text": "and",
+    "start": 12.16,
+    "end": 12.34,
+    "id": "w28"
+  },
+  {
+    "text": "Gartner",
+    "start": 12.34,
+    "end": 12.75,
+    "id": "w29"
+  },
+  {
+    "text": "projects",
+    "start": 12.76,
+    "end": 13.24,
+    "id": "w30"
+  },
+  {
+    "text": "$15",
+    "start": 13.24,
+    "end": 13.65,
+    "id": "w31"
+  },
+  {
+    "text": "trillion",
+    "start": 13.74,
+    "end": 14.26,
+    "id": "w32"
+  },
+  {
+    "text": "will",
+    "start": 14.26,
+    "end": 14.42,
+    "id": "w33"
+  },
+  {
+    "text": "flow",
+    "start": 14.58,
+    "end": 14.84,
+    "id": "w34"
+  },
+  {
+    "text": "through",
+    "start": 14.84,
+    "end": 15.33,
+    "id": "w35"
+  },
+  {
+    "text": "agents",
+    "start": 15.34,
+    "end": 15.77,
+    "id": "w36"
+  },
+  {
+    "text": "like",
+    "start": 15.77,
+    "end": 16.04,
+    "id": "w37"
+  },
+  {
+    "text": "these",
+    "start": 16.06,
+    "end": 16.42,
+    "id": "w38"
+  },
+  {
+    "text": "by",
+    "start": 16.42,
+    "end": 16.55,
+    "id": "w39"
+  },
+  {
+    "text": "2028.",
+    "start": 16.86,
+    "end": 17.68,
+    "id": "w40"
+  },
+  {
+    "text": "None",
+    "start": 17.74,
+    "end": 17.94,
+    "id": "w41"
+  },
+  {
+    "text": "of",
+    "start": 17.96,
+    "end": 18.08,
+    "id": "w42"
+  },
+  {
+    "text": "them",
+    "start": 18.08,
+    "end": 18.3,
+    "id": "w43"
+  },
+  {
+    "text": "can",
+    "start": 18.41,
+    "end": 18.42,
+    "id": "w44"
+  },
+  {
+    "text": "prove",
+    "start": 18.58,
+    "end": 18.89,
+    "id": "w45"
+  },
+  {
+    "text": "what",
+    "start": 18.89,
+    "end": 19.16,
+    "id": "w46"
+  },
+  {
+    "text": "they",
+    "start": 19.16,
+    "end": 19.43,
+    "id": "w47"
+  },
+  {
+    "text": "were",
+    "start": 19.43,
+    "end": 19.63,
+    "id": "w48"
+  },
+  {
+    "text": "allowed",
+    "start": 19.71,
+    "end": 20.18,
+    "id": "w49"
+  },
+  {
+    "text": "to",
+    "start": 20.18,
+    "end": 20.31,
+    "id": "w50"
+  },
+  {
+    "text": "do.",
+    "start": 20.31,
+    "end": 20.55,
+    "id": "w51"
+  },
+  {
+    "text": "Forecast",
+    "start": 20.78,
+    "end": 21.35,
+    "id": "w52"
+  },
+  {
+    "text": "puts",
+    "start": 21.62,
+    "end": 21.77,
+    "id": "w53"
+  },
+  {
+    "text": "the",
+    "start": 21.77,
+    "end": 22.03,
+    "id": "w54"
+  },
+  {
+    "text": "mandate",
+    "start": 22.03,
+    "end": 22.65,
+    "id": "w55"
+  },
+  {
+    "text": "on",
+    "start": 22.65,
+    "end": 22.82,
+    "id": "w56"
+  },
+  {
+    "text": "chain.",
+    "start": 22.82,
+    "end": 23.48,
+    "id": "w57"
+  },
+  {
+    "text": "Watch",
+    "start": 23.54,
+    "end": 23.83,
+    "id": "w58"
+  },
+  {
+    "text": "a",
+    "start": 23.83,
+    "end": 23.9,
+    "id": "w59"
+  },
+  {
+    "text": "trade",
+    "start": 23.9,
+    "end": 24.22,
+    "id": "w60"
+  },
+  {
+    "text": "request",
+    "start": 24.38,
+    "end": 24.72,
+    "id": "w61"
+  },
+  {
+    "text": "try",
+    "start": 24.73,
+    "end": 24.95,
+    "id": "w62"
+  },
+  {
+    "text": "to",
+    "start": 24.95,
+    "end": 25.07,
+    "id": "w63"
+  },
+  {
+    "text": "pass.",
+    "start": 25.08,
+    "end": 25.6,
+    "id": "w64"
+  },
+  {
+    "text": "Wrong",
+    "start": 25.66,
+    "end": 26.03,
+    "id": "w65"
+  },
+  {
+    "text": "venue.",
+    "start": 26.03,
+    "end": 26.72,
+    "id": "w66"
+  },
+  {
+    "text": "The",
+    "start": 26.78,
+    "end": 26.96,
+    "id": "w67"
+  },
+  {
+    "text": "first",
+    "start": 26.96,
+    "end": 27.34,
+    "id": "w68"
+  },
+  {
+    "text": "gate",
+    "start": 27.45,
+    "end": 27.67,
+    "id": "w69"
+  },
+  {
+    "text": "refuses",
+    "start": 27.67,
+    "end": 28.22,
+    "id": "w70"
+  },
+  {
+    "text": "it.",
+    "start": 28.22,
+    "end": 28.64,
+    "id": "w71"
+  },
+  {
+    "text": "In",
+    "start": 28.7,
+    "end": 28.8,
+    "id": "w72"
+  },
+  {
+    "text": "policy,",
+    "start": 28.8,
+    "end": 29.39,
+    "id": "w73"
+  },
+  {
+    "text": "five",
+    "start": 29.54,
+    "end": 29.79,
+    "id": "w74"
+  },
+  {
+    "text": "gates",
+    "start": 29.79,
+    "end": 30.2,
+    "id": "w75"
+  },
+  {
+    "text": "open",
+    "start": 30.2,
+    "end": 30.54,
+    "id": "w76"
+  },
+  {
+    "text": "and",
+    "start": 30.54,
+    "end": 30.79,
+    "id": "w77"
+  },
+  {
+    "text": "nears",
+    "start": 30.79,
+    "end": 31.2,
+    "id": "w78"
+  },
+  {
+    "text": "multi-party",
+    "start": 31.2,
+    "end": 32.12,
+    "id": "w79"
+  },
+  {
+    "text": "computation",
+    "start": 32.12,
+    "end": 33.04,
+    "id": "w80"
+  },
+  {
+    "text": "signs.",
+    "start": 33.04,
+    "end": 33.8,
+    "id": "w81"
+  },
+  {
+    "text": "The",
+    "start": 33.86,
+    "end": 34.06,
+    "id": "w82"
+  },
+  {
+    "text": "refusal",
+    "start": 34.07,
+    "end": 34.71,
+    "id": "w83"
+  },
+  {
+    "text": "is",
+    "start": 34.71,
+    "end": 34.89,
+    "id": "w84"
+  },
+  {
+    "text": "on",
+    "start": 34.89,
+    "end": 35.06,
+    "id": "w85"
+  },
+  {
+    "text": "chain.",
+    "start": 35.06,
+    "end": 35.84,
+    "id": "w86"
+  },
+  {
+    "text": "The",
+    "start": 35.9,
+    "end": 36.09,
+    "id": "w87"
+  },
+  {
+    "text": "signature",
+    "start": 36.1,
+    "end": 36.89,
+    "id": "w88"
+  },
+  {
+    "text": "is",
+    "start": 36.89,
+    "end": 37.06,
+    "id": "w89"
+  },
+  {
+    "text": "on",
+    "start": 37.06,
+    "end": 37.23,
+    "id": "w90"
+  },
+  {
+    "text": "chain.",
+    "start": 37.23,
+    "end": 37.96,
+    "id": "w91"
+  },
+  {
+    "text": "Every",
+    "start": 38.02,
+    "end": 38.32,
+    "id": "w92"
+  },
+  {
+    "text": "decision",
+    "start": 38.32,
+    "end": 38.89,
+    "id": "w93"
+  },
+  {
+    "text": "anchors",
+    "start": 38.89,
+    "end": 39.37,
+    "id": "w94"
+  },
+  {
+    "text": "a",
+    "start": 39.4,
+    "end": 39.46,
+    "id": "w95"
+  },
+  {
+    "text": "receipt",
+    "start": 39.46,
+    "end": 39.91,
+    "id": "w96"
+  },
+  {
+    "text": "anyone",
+    "start": 39.99,
+    "end": 40.39,
+    "id": "w97"
+  },
+  {
+    "text": "can",
+    "start": 40.39,
+    "end": 40.6,
+    "id": "w98"
+  },
+  {
+    "text": "verify.",
+    "start": 40.6,
+    "end": 41.28,
+    "id": "w99"
+  },
+  {
+    "text": "And",
+    "start": 41.34,
+    "end": 41.45,
+    "id": "w100"
+  },
+  {
+    "text": "the",
+    "start": 41.45,
+    "end": 41.62,
+    "id": "w101"
+  },
+  {
+    "text": "account",
+    "start": 41.62,
+    "end": 42.02,
+    "id": "w102"
+  },
+  {
+    "text": "that",
+    "start": 42.18,
+    "end": 42.25,
+    "id": "w103"
+  },
+  {
+    "text": "signs",
+    "start": 42.25,
+    "end": 42.52,
+    "id": "w104"
+  },
+  {
+    "text": "it?",
+    "start": 42.54,
+    "end": 42.84,
+    "id": "w105"
+  },
+  {
+    "text": "No",
+    "start": 42.9,
+    "end": 43.02,
+    "id": "w106"
+  },
+  {
+    "text": "private",
+    "start": 43.02,
+    "end": 43.57,
+    "id": "w107"
+  },
+  {
+    "text": "key",
+    "start": 43.74,
+    "end": 43.93,
+    "id": "w108"
+  },
+  {
+    "text": "exists.",
+    "start": 43.93,
+    "end": 44.78,
+    "id": "w109"
+  },
+  {
+    "text": "This",
+    "start": 44.84,
+    "end": 45.11,
+    "id": "w110"
+  },
+  {
+    "text": "is",
+    "start": 45.11,
+    "end": 45.27,
+    "id": "w111"
+  },
+  {
+    "text": "the",
+    "start": 45.27,
+    "end": 45.41,
+    "id": "w112"
+  },
+  {
+    "text": "product.",
+    "start": 45.68,
+    "end": 46.36,
+    "id": "w113"
+  },
+  {
+    "text": "Live.",
+    "start": 46.42,
+    "end": 47.36,
+    "id": "w114"
+  },
+  {
+    "text": "Trillions",
+    "start": 47.42,
+    "end": 47.85,
+    "id": "w115"
+  },
+  {
+    "text": "will",
+    "start": 47.85,
+    "end": 47.99,
+    "id": "w116"
+  },
+  {
+    "text": "move",
+    "start": 48.09,
+    "end": 48.29,
+    "id": "w117"
+  },
+  {
+    "text": "through",
+    "start": 48.29,
+    "end": 48.67,
+    "id": "w118"
+  },
+  {
+    "text": "agents",
+    "start": 48.67,
+    "end": 49,
+    "id": "w119"
+  },
+  {
+    "text": "like",
+    "start": 49,
+    "end": 49.22,
+    "id": "w120"
+  },
+  {
+    "text": "these.",
+    "start": 49.22,
+    "end": 49.68,
+    "id": "w121"
+  },
+  {
+    "text": "The",
+    "start": 49.74,
+    "end": 49.87,
+    "id": "w122"
+  },
+  {
+    "text": "mandate",
+    "start": 49.87,
+    "end": 50.3,
+    "id": "w123"
+  },
+  {
+    "text": "isn't",
+    "start": 50.41,
+    "end": 50.65,
+    "id": "w124"
+  },
+  {
+    "text": "a",
+    "start": 50.65,
+    "end": 50.71,
+    "id": "w125"
+  },
+  {
+    "text": "promise,",
+    "start": 50.71,
+    "end": 51.3,
+    "id": "w126"
+  },
+  {
+    "text": "it's",
+    "start": 51.3,
+    "end": 51.55,
+    "id": "w127"
+  },
+  {
+    "text": "a",
+    "start": 51.56,
+    "end": 51.62,
+    "id": "w128"
+  },
+  {
+    "text": "contract.",
+    "start": 51.62,
+    "end": 52.4,
+    "id": "w129"
+  }
+]

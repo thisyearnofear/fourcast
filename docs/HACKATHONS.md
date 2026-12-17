@@ -13,8 +13,8 @@ relying on them.
 | Opportunity | Deadline | Status | Next action | Blocker |
 |---|---:|---|---|---|
 | Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 final day | transformers v5.28.0+ release race (pre-authorized watcher, cutoff 12-11 16:00 UTC); sync final ledger after close | podium out of reach (leader $71.85 confirmed, 2,439 entrants); bounty-quality evidence still unproven |
-| Telegraph Season II (H2) | Form deadline 2026-12-07 08:00 UTC (per form; dev deadline 2026-12-03 passed) | ✅ submitted 2026-12-06 | await verification + judging (Dec 2–8; provisional results from Dec 9, 72 h appeal) | no blocker |
-| NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | await judging; optionally close the funded-trade loop afterward | no blocker |
+| Telegraph Season II (H2) | Form submitted 2026-12-06; provisional notices from 2026-12-09, each with its own 72 h appeal | ✅ submitted, awaiting provisional notice | check Anjoman dashboard + submission email + Discord for the individual provisional-result notice; appeal any factual/scoring error within 72 h of it | results are sent per participant, not posted publicly; miner 6309 verified `active` + `EVENT_OUTCOME_RESOLUTION_GENERAL` approved 3/5 (routable) on 2026-12-11 |
+| NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | judging closed 2026-11-18; results not publicly listed (checked 2026-12-11) — watch @NEARProtocol + submission email | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
 | Strike Hackathon | closed | ⚪ closed without entry | none | deliberately not entered |
@@ -178,6 +178,9 @@ Season I closed without a Fourcast placement. Season II registration 6309 is now
   - Evaluators $2,000: 4 delivery × $300, excellence $500 / $300.
   A group can win one delivery + one excellence award per track. Related
   wallets and jointly controlled teams count as **one group**.
+  Status 2026-12-11: the December challenges have not been announced yet
+  ("we will announce well in advance before opening"); miner 6309 stays
+  active and validated, so it remains eligible when the rules drop.
 - **To win:** ≥70/100 and the track's technical minimum.
   - **Providers (our miner — Miners tab re-read 2026-11-13):** independently
     evaluated intelligence quality 35 (**min 24**) · reliability,

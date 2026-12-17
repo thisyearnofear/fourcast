@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "SyneB"; src: url("assets/fonts/Syne-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "DMSans"; src: url("assets/fonts/DMSans-Regular.ttf") format("truetype"); font-weight: 400; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07090b; }
+      body { font-family: "DMSans", "Inter", sans-serif; color: #e6edf3; }
+      code, pre, .mono { font-family: "JetBrains Mono", monospace; }
+      .syne { font-family: "SyneB", "Inter", sans-serif; font-weight: 700; }
+
+      .clip { position: absolute; inset: 0; }
+      .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .eyebrow { font-size: 20px; letter-spacing: 0.34em; text-transform: uppercase; color: #00ec97; font-weight: 600; }
+      .caption { font-size: 27px; color: #93a2b1; line-height: 1.45; text-align: center; }
+      .txchip { font-family: "JetBrains Mono", monospace; font-size: 20px; color: #7d8a99; background: rgba(18,22,27,.85); border: 1px solid #232b33; border-radius: 10px; padding: 11px 18px; }
+
+      /* cinematic veil */
+      .vignette { position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.55) 100%); }
+      .scanlines { position: absolute; inset: 0; pointer-events: none; opacity: .05;
+        background: repeating-linear-gradient(0deg, transparent 0 3px, #000 3px 4px); }
+
+      /* W1 void */
+      .bignum { font-family: "SyneB"; font-size: 150px; letter-spacing: -0.02em; color: #e6edf3; }
+      .bignum .dollar { color: #00ec97; }
+      .candles { position: absolute; left: 0; right: 0; bottom: 0; height: 320px; display: flex; align-items: flex-end; gap: 14px; padding: 0 90px; opacity: .85; }
+      .candle { flex: 1; background: linear-gradient(180deg, rgba(0,236,151,.75), rgba(0,236,151,.06)); border-radius: 4px 4px 0 0; }
+      .candle.red { background: linear-gradient(180deg, rgba(255,92,92,.55), rgba(255,92,92,.05)); }
+      .f-dim { color: #7d8a99; } .f-amt { color: #d8a657; }
+      .f-ok { color: #ff8a8a; font-size: 19px; margin-left: 14px; }
+      .feedline { opacity: 0; }
+
+      /* W2 packet */
+      .packet-card { width: 880px; background: #0d1216; border: 1px solid rgba(0,236,151,.4); border-radius: 18px;
+        box-shadow: 0 0 90px rgba(0,236,151,.12), 0 50px 100px rgba(0,0,0,.6); overflow: hidden; }
+      .packet-head { padding: 18px 32px; font-family: "JetBrains Mono", monospace; font-size: 23px; color: #93a2b1;
+        border-bottom: 1px solid #1d2630; letter-spacing: .12em; }
+      .packet-body { padding: 34px 42px; font-family: "JetBrains Mono", monospace; font-size: 28px; line-height: 1.9; }
+      .t-key { color: #79b8ff; } .t-str { color: #9ecb9e; } .t-num { color: #d8a657; } .t-dim { color: #5b6a78; }
+
+      /* W3 corridor */
+      .corridor-view { position: absolute; inset: 0; perspective: 1100px; overflow: hidden;
+        background: radial-gradient(ellipse at 50% 60%, #0d1418 0%, #07090b 70%); }
+      #hall { position: absolute; inset: 0; transform-style: preserve-3d; }
+      .gate { position: absolute; left: 50%; top: 50%; width: 1500px; height: 920px; transform: translate(-50%,-50%);
+        transform-style: preserve-3d; }
+      .gate-frame { position: absolute; inset: 0; border: 3px solid rgba(0,236,151,.35); border-radius: 26px;
+        background: rgba(10,14,17,.35); }
+      .gate-label { position: absolute; top: -64px; left: 50%; transform: translateX(-50%);
+        font-size: 34px; font-weight: 800; letter-spacing: .3em; color: #e6edf3; white-space: nowrap; }
+      .gate-rule { position: absolute; bottom: -52px; left: 50%; transform: translateX(-50%);
+        font-family: "JetBrains Mono", monospace; font-size: 22px; color: #93a2b1; white-space: nowrap; }
+      .door { position: absolute; top: 60px; bottom: 60px; width: 50%; background: linear-gradient(180deg,#10161c,#0b0f13);
+        border: 2px solid #232b33; overflow: hidden; }
+      .door.L { left: 12px; border-radius: 18px 0 0 18px; border-right: 2px solid rgba(0,236,151,.35); }
+      .door.R { right: 12px; border-radius: 0 18px 18px 0; border-left: 2px solid rgba(0,236,151,.35); }
+      .door .seam { position: absolute; top: 0; bottom: 0; width: 3px;
+        background: linear-gradient(180deg, transparent, rgba(0,236,151,.55), transparent); }
+      .door.L .seam { right: 0; }
+      .door.R .seam { left: 0; }
+      .door .rib { position: absolute; left: 14%; right: 14%; height: 2px; background: rgba(230,237,243,.09); }
+      .door .rib.r1 { top: 30%; } .door .rib.r2 { top: 50%; } .door .rib.r3 { top: 70%; }
+      .flypacket { position: absolute; left: 50%; top: 56%; width: 430px; transform: translate(-50%,-50%);
+        background: rgba(13,18,22,.96); border: 1.5px solid rgba(0,236,151,.65); border-radius: 14px; padding: 20px 26px;
+        font-family: "JetBrains Mono", monospace; font-size: 23px; box-shadow: 0 0 90px rgba(0,236,151,.3), 0 0 30px rgba(0,236,151,.15); }
+      .hallfloor { position: absolute; left: 50%; top: 100%; width: 5200px; height: 4600px;
+        transform: translateX(-50%) translateZ(-200px) rotateX(90deg); transform-origin: center top;
+        background:
+          repeating-linear-gradient(0deg, rgba(0,236,151,.13) 0 2px, transparent 2px 90px),
+          repeating-linear-gradient(90deg, rgba(0,236,151,.09) 0 2px, transparent 2px 90px);
+        mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+      .rail { position: absolute; top: 0; bottom: 0; width: 4px;
+        background: linear-gradient(180deg, transparent, rgba(0,236,151,.5), transparent); }
+      .rail.rl { left: -90px; } .rail.rr { right: -90px; }
+      .flypacket.rogue { border-color: rgba(255,92,92,.6); box-shadow: 0 0 70px rgba(255,92,92,.18); }
+      .gate-status { position: absolute; left: 90px; top: 60px; font-size: 24px;
+        letter-spacing: .28em; text-transform: uppercase; color: #93a2b1; }
+      .flash { position: absolute; inset: 0; background: #ff3b3b; opacity: 0; pointer-events: none; }
+      .stamp { display: inline-block; padding: 16px 42px; border: 5px solid; border-radius: 14px;
+        font-family: "SyneB"; font-size: 56px; letter-spacing: 0.1em; }
+      .stamp.red { color: #ff6b6b; border-color: #ff5c5c; background: rgba(255,92,92,.1); transform: rotate(-4deg); }
+      .stamp.green { color: #00ec97; border-color: #00ec97; background: rgba(0,236,151,.1); transform: rotate(3deg); }
+      .panic-line { font-family: "JetBrains Mono", monospace; font-size: 30px; color: #ff8a8a; }
+
+      /* W4 chamber */
+      .chamber { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, #0c1319 0%, #07090b 72%); }
+      .sig-card { position: relative; z-index: 5; width: 1240px; background: rgba(13,18,22,.92);
+        border: 1px solid rgba(0,236,151,.45); border-radius: 18px; padding: 36px 44px;
+        font-family: "JetBrains Mono", monospace; font-size: 24px; line-height: 1.9;
+        box-shadow: 0 0 100px rgba(0,236,151,.14), 0 50px 100px rgba(0,0,0,.6); }
+      .dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #00ec97; }
+      .dot.dim { background: #2f8f68; }
+
+      /* W5 ledger */
+      .ledger { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .ledger-line { font-family: "JetBrains Mono", monospace; font-size: 25px; color: #93a2b1; padding: 12px 0;
+        border-bottom: 1px solid #1d2630; width: 1360px; display: flex; justify-content: space-between; }
+      .ledger-line.hot { color: #e6edf3; border-bottom-color: rgba(0,236,151,.5); }
+      .ledger-line.hot .ok { color: #00ec97; }
+
+      /* W6 keyless */
+      .addr { font-family: "JetBrains Mono", monospace; font-size: 58px; color: #e6edf3; }
+      .addr .hl { color: #00ec97; }
+      .poly-badge { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; color: #c9a7ff;
+        border: 1px solid rgba(130,71,229,.5); border-radius: 999px; padding: 9px 22px; background: rgba(130,71,229,.08); }
+
+      /* W7 reality */
+      .plate { position: absolute; inset: 0; }
+      .plate img { width: 100%; height: 100%; object-fit: cover; }
+      .plate-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,9,11,.15) 0%, rgba(7,9,11,.82) 88%); }
+      .endcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .mark { font-family: "SyneB"; font-size: 130px; letter-spacing: -0.02em; }
+      .mark .dot-end { color: #00ec97; }
+      .tagline { font-size: 42px; color: #93a2b1; margin-top: 8px; }
+      .tagline b { color: #e6edf3; font-weight: 600; }
+      .tagline { font-size: 52px !important; }
+      #w7-links .txchip { font-size: 26px; color: #c9d4e0; padding: 14px 24px; }
+
+      /* karaoke caption rail */
+      #w-cap { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; z-index: 10; pointer-events: none; }
+      .capcue { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%);
+        white-space: nowrap; font-family: "SyneB"; font-size: 34px; letter-spacing: .01em;
+        background: rgba(7,9,11,.62); padding: 16px 30px; border-radius: 16px; opacity: 0; }
+      .capcue .w { color: #5f6d7d; transition: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="75" data-width="1920" data-height="1080">
+
+      <!-- W1 · THE SCALE VOID 0-7 -->
+      <div class="clip" id="w-void" data-start="0" data-duration="18.6" data-track-index="1">
+        <div class="inner" style="justify-content: flex-start; padding-top: 140px;">
+          <div class="eyebrow" id="w1-eyebrow">the agent economy is already moving</div>
+          <div class="bignum" id="w1-num" style="margin-top: 36px;"><span class="dollar">$</span><span id="w1-count">0</span></div>
+          <div class="caption" id="w1-cap" style="margin-top: 22px; font-size: 30px;">traded on prediction markets last month.<br/><b style="color:#e6edf3">not one agent could prove what it was allowed to do.</b></div>
+          <div id="w1-src" style="margin-top: 22px; font-family:'JetBrains Mono',monospace; font-size: 16px; color:#7d8a99;">US prediction-market contracts · Sep 2026 · exchange disclosures &nbsp;·&nbsp; Gartner projects <span style="color:#00ec97">$15T</span> via AI agents by 2028</div>
+        </div>
+        <div id="w1-feed" style="position:absolute; left:120px; top:62%; font-family:'JetBrains Mono',monospace; font-size:23px; line-height:2.3;">
+          <div class="feedline" id="w1-f1"><span class="f-dim">shopper.agent</span>  →  walmart.checkout(<span class="f-amt">$89.00</span>) <span class="f-ok">approved?</span></div>
+          <div class="feedline" id="w1-f2"><span class="f-dim">coder.agent</span>    →  x402.pay(search-api, <span class="f-amt">$0.12</span>) <span class="f-ok">approved?</span></div>
+          <div class="feedline" id="w1-f3"><span class="f-dim">trader.agent</span>   →  polymarket.order(<span class="f-amt">$400</span>, "YES") <span class="f-ok">approved?</span></div>
+        </div>
+        <div class="candles" id="w1-candles"></div>
+        <div class="vignette"></div>
+      </div>
+
+      <!-- W2 · THE PACKET 7-14 -->
+      <div class="clip" id="w-packet" data-start="18.5" data-duration="7.8" data-track-index="2">
+        <div class="inner">
+          <div class="eyebrow" id="w2-eyebrow" style="margin-bottom: 40px;">one request — watch it try to pass</div>
+          <div class="packet-card" id="w2-card">
+            <div class="packet-head">REQUEST_SIGNATURE · inexpensive-mother.testnet</div>
+            <div class="packet-body">
+              <div><span class="t-key">venue</span>: <span class="t-str">"rogue-exchange"</span> <span class="t-dim">// not in policy</span></div>
+              <div><span class="t-key">market_id</span>: <span class="t-str">"gate-demo"</span></div>
+              <div><span class="t-key">notional</span>: <span class="t-num">1</span> · <span class="t-key">slippage_bps</span>: <span class="t-num">0</span></div>
+            </div>
+          </div>
+          <div class="caption" id="w2-cap" style="margin-top: 36px;">the mandate isn't a config file —<br/>it's a contract on NEAR testnet.</div>
+        </div>
+        <div class="vignette"></div>
+      </div>
+
+      <!-- W3 · THE GATE CORRIDOR 14-37 (refusal 14-24.8, reset 24.8-26, approval 26-37) -->
+      <div class="clip" id="w-corridor" data-start="26" data-duration="15.5" data-track-index="3">
+        <div class="corridor-view" data-layout-allow-overflow>
+          <div class="gate-status" id="w3-status" data-layout-allow-overlap>gate 1 / 5 · venue</div>
+          <div id="hall" data-layout-allow-overflow data-layout-allow-overlap>
+            <div class="hallfloor" data-layout-allow-overflow></div>
+            <div class="gate" id="g1" data-layout-allow-overlap style="transform: translate(-50%,-50%) translateZ(-480px)">
+              <div class="gate-frame"></div>
+              <div class="rail rl"></div><div class="rail rr"></div>
+              <div class="gate-label">01 · VENUE</div>
+              <div class="door L"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="door R"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="gate-rule">allowlist: polymarket · delphi · canton</div>
+            </div>
+            <div class="gate" id="g2" data-layout-allow-overlap style="transform: translate(-50%,-50%) translateZ(-960px)">
+              <div class="gate-frame"></div>
+              <div class="rail rl"></div><div class="rail rr"></div>
+              <div class="gate-label">02 · NOTIONAL</div>
+              <div class="door L"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="door R"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="gate-rule">cap: 1,000,000,000</div>
+            </div>
+            <div class="gate" id="g3" data-layout-allow-overlap style="transform: translate(-50%,-50%) translateZ(-1440px)">
+              <div class="gate-frame"></div>
+              <div class="rail rl"></div><div class="rail rr"></div>
+              <div class="gate-label">03 · LIQUIDITY</div>
+              <div class="door L"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="door R"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="gate-rule">floor: 500,000,000</div>
+            </div>
+            <div class="gate" id="g4" data-layout-allow-overlap style="transform: translate(-50%,-50%) translateZ(-1920px)">
+              <div class="gate-frame"></div>
+              <div class="rail rl"></div><div class="rail rr"></div>
+              <div class="gate-label">04 · SLIPPAGE</div>
+              <div class="door L"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="door R"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="gate-rule">max: 300 bps</div>
+            </div>
+            <div class="gate" id="g5" data-layout-allow-overlap style="transform: translate(-50%,-50%) translateZ(-2400px)">
+              <div class="gate-frame"></div>
+              <div class="rail rl"></div><div class="rail rr"></div>
+              <div class="gate-label">05 · COOLDOWN</div>
+              <div class="door L"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="door R"><div class="seam"></div><div class="rib r1"></div><div class="rib r2"></div><div class="rib r3"></div></div>
+              <div class="gate-rule">min gap: 60 s</div>
+            </div>
+            <div class="flypacket" id="w3-packet" data-layout-allow-overlap>
+              <div style="font-size:17px; letter-spacing:.15em; color:#9fb2c4;">TRADE REQUEST</div>
+              <div style="margin-top:6px"><span class="t-key">venue</span>: <span class="t-str" id="w3-venue">"rogue-exchange"</span></div>
+            </div>
+          </div>
+          <div class="inner" style="justify-content:flex-end; padding-bottom:190px; pointer-events:none;">
+            <div class="panic-line" id="w3-panic" style="opacity:0">Smart contract panicked: <b>mandate: venue not allowed</b></div>
+            <div class="txchip" id="w3-tx1" style="opacity:0; margin-top:16px;"><b>tx</b> J829ptPZ…F4e · testnet nearblocks</div>
+            <div class="txchip" id="w3-tx2" style="opacity:0; margin-top:16px;"><b>tx</b> 7BTL3w3o…KUVM · testnet nearblocks</div>
+          </div>
+          <div class="inner" style="pointer-events:none;">
+            <div class="stamp red" id="w3-stamp" style="opacity:0">REFUSED</div>
+          </div>
+          <div class="flash" id="w3-flash"></div>
+          <div class="vignette"></div>
+        </div>
+      </div>
+
+      <!-- W4 · SIGNATURE CHAMBER 37-48 -->
+      <div class="clip" id="w-chamber" data-start="41.5" data-duration="6.5" data-track-index="4">
+        <div class="chamber">
+          <div id="w4-field" style="position:absolute; inset:0;"></div>
+          <div class="inner" style="pointer-events:none;">
+            <div class="eyebrow" id="w4-eyebrow" style="margin-bottom: 30px; opacity:0">all five gates open → the MPC signs</div>
+            <div class="sig-card" id="w4-card" style="opacity:0">
+              <div><span class="t-dim">// v1.signer-prod.testnet · path arena/v1</span></div>
+              <div><span class="t-key">scheme</span>: <span class="t-str">"Secp256k1"</span></div>
+              <div><span class="t-key">big_r</span>: <span class="t-str">"020f45967f4b9926733074f980359b03f452d66c6a89f2f508…"</span></div>
+              <div><span class="t-key">s</span>: <span class="t-str">"4a148…"</span></div>
+              <div style="margin-top:14px"><span class="t-key">last_trade_ns</span>: <span class="t-num">0</span> <span style="color:#00ec97">→ 1794654842494793200</span></div>
+            </div>
+            <div class="stamp green" id="w4-stamp" style="opacity:0; margin-top:36px;">SIGNED ON-CHAIN</div>
+          </div>
+          <div class="vignette"></div>
+        </div>
+      </div>
+
+      <!-- W5 · THE LEDGER 48-54 -->
+      <div class="clip" id="w-ledger" data-start="48" data-duration="5.5" data-track-index="5">
+        <div class="ledger">
+          <div class="eyebrow" id="w5-eyebrow" style="margin-bottom:40px; opacity:0">every decision anchors a receipt</div>
+          <div class="ledger-line" id="w5-l1" style="opacity:0"><span>fourcast/receipts/…/18175977</span><span class="mono">dhv…9a2f</span></div>
+          <div class="ledger-line" id="w5-l2" style="opacity:0"><span>fourcast/receipts/…/18175979</span><span class="mono">k41…8be0</span></div>
+          <div class="ledger-line hot" id="w5-l3" style="opacity:0"><span>fourcast/receipts/18175981</span><span><span class="ok">anchored ●</span> DH1WvxiT…CGVwt</span></div>
+          <div class="caption" id="w5-cap" style="opacity:0; margin-top:34px;">committed on <b style="color:#e6edf3">v1.social08.testnet</b> — verifiable by anyone, forever.</div>
+        </div>
+        <div class="vignette"></div>
+      </div>
+
+      <!-- W6 · KEYLESS 54-58 -->
+      <div class="clip" id="w-keyless" data-start="53.5" data-duration="3.5" data-track-index="6">
+        <div class="inner">
+          <div class="poly-badge" id="w6-badge">POLYGON MAINNET · the account that signs</div>
+          <div class="addr" id="w6-addr" style="margin:36px 0;">0x<span class="hl">6940B975…630af81c61F</span></div>
+          <div class="syne" style="font-size:46px;" id="w6-line">no private key exists.</div>
+          <div class="caption" id="w6-cap" style="margin-top:18px;">derived by NEAR chain signatures · path <span class="mono" style="color:#00ec97">arena/v1</span></div>
+        </div>
+        <div class="vignette"></div>
+      </div>
+
+      <!-- W7 · BACK TO REALITY 58-75 -->
+      <div class="clip" id="w-reality" data-start="56.5" data-duration="18.5" data-track-index="7">
+        <div class="plate" id="w7-arena"><img src="assets/app-arena.png" alt=""/><div class="plate-shade"></div></div>
+        <div class="plate" id="w7-home" style="opacity:0"><img src="assets/app-home.png" alt=""/><div class="plate-shade"></div></div>
+        <div class="eyebrow" id="w7-label" style="position:absolute; top:60px; left:90px; opacity:0">the live product · fourcastapp.vercel.app</div>
+        <div class="endcard" id="w7-end" style="opacity:0">
+          <div class="mark" id="w7-mark">FOURCAST<span class="dot-end">.</span></div>
+          <div class="tagline" id="w7-tag">the mandate isn't a promise — <b>it's a contract.</b></div>
+          <div style="display:flex; gap:16px; margin-top:38px;" id="w7-links">
+            <div class="txchip"><b>repo</b> github.com/thisyearnofear/fourcast</div>
+            <div class="txchip"><b>built at</b> NEAR HACKATHON · @NEARProtocol #NEARHackathon</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scanlines"></div>
+      <div id="w-cap"></div>
+
+      <audio id="vo" src="assets/narration-final-josh.mp3" data-start="0.8" data-duration="52.5" data-track-index="20" data-volume="1"></audio>
+      <audio id="bgm1" src="assets/bgm-norm.mp3" data-start="0" data-duration="30" data-track-index="21" data-volume="0.85"></audio>
+      <audio id="bgm2" src="assets/bgm-elevenlabs-norm.mp3" data-start="30" data-duration="30" data-track-index="22" data-volume="0.85"></audio>
+      <audio id="bgm3" src="assets/bgm-norm.mp3" data-start="60" data-duration="14" data-track-index="23" data-volume="0.7"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const S = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+      // ---- W1 candles (deterministic skyline) ----
+      const cw = document.getElementById('w1-candles');
+      for (let i = 0; i < 46; i++) {
+        const c = document.createElement('div');
+        c.className = 'candle' + (S(i * 3.7) > 0.72 ? ' red' : '');
+        c.style.height = (60 + S(i * 1.31) * 240) + 'px';
+        cw.appendChild(c);
+      }
+      // W4 particles
+      const field = document.getElementById('w4-field');
+      for (let i = 0; i < 72; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot' + (S(i * 2.2) > 0.6 ? ' dim' : '');
+        const a = S(i * 5.13) * Math.PI * 2, r = 260 + S(i * 7.7) * 620;
+        d.style.left = (960 + Math.cos(a) * r) + 'px';
+        d.style.top = (540 + Math.sin(a) * r * 0.62) + 'px';
+        d.style.opacity = 0.25 + S(i * 3.3) * 0.6;
+        d.dataset.k = i;
+        field.appendChild(d);
+      }
+
+      // ============ W1 — count the scale + concrete agents ============
+      tl.from('#w1-eyebrow', { y: -26, opacity: 0, duration: .7, ease: 'power3.out' }, 0.4);
+      tl.from('#w1-num', { opacity: 0, duration: .4 }, 1.0);
+      const cnt = { v: 0 };
+      tl.to(cnt, { v: 75100000000, duration: 3.2, ease: 'power2.inOut',
+        onUpdate: () => gsap.set('#w1-count', { innerText: Math.round(cnt.v).toLocaleString('en-US') }) }, 4.2);
+      tl.from('#w1-candles .candle', { scaleY: 0, transformOrigin: 'bottom', stagger: { each: .012 }, duration: .6, ease: 'power2.out' }, 0.5);
+      // three concrete agents arrive as a live transaction feed — nobody can answer "approved?"
+      tl.to('#w1-f1', { opacity: 1, x: 0, duration: .5, ease: 'power2.out', startAt: { x: -40 } }, 1.5);
+      tl.to('#w1-f2', { opacity: 1, x: 0, duration: .5, ease: 'power2.out', startAt: { x: -40 } }, 3.0);
+      tl.to('#w1-f3', { opacity: 1, x: 0, duration: .5, ease: 'power2.out', startAt: { x: -40 } }, 4.5);
+      tl.from('#w1-cap', { y: 34, opacity: 0, duration: .8, ease: 'power3.out' }, 12.0);
+      tl.from('#w1-src', { opacity: 0, duration: .7 }, 13.5);
+      tl.to('#w1-feed', { opacity: .38, duration: .8 }, 15.0);
+      tl.to('#w-void', { scale: 1.28, opacity: 0, duration: 1.1, ease: 'power2.in' }, 17.6);
+
+      // ============ W2 — the packet forms ============
+      tl.from('#w2-eyebrow', { opacity: 0, y: -20, duration: .6 }, 18.8);
+      tl.from('#w2-card', { scale: .82, opacity: 0, duration: .9, ease: 'power3.out' }, 19.1);
+      tl.from('#w2-card .packet-body > div', { opacity: 0, x: -30, stagger: .22, duration: .5 }, 19.9);
+      tl.from('#w2-cap', { y: 28, opacity: 0, duration: .7 }, 22.6);
+      tl.to('#w-packet', { scale: 1.32, opacity: 0, duration: 1.2, ease: 'power2.in' }, 25.4);
+
+      // ============ W3 — corridor: refusal run ============
+      tl.fromTo('#w-corridor', { opacity: 0 }, { opacity: 1, duration: .3 }, 26.0);
+      tl.set('#hall', { z: 0 }, 26.0);
+      tl.set('#w3-packet', { z: -430, x: 0, y: 0 }, 26.0);
+      // camera pushes toward the closed venue gate; packet holds 50px off its doors and closes in
+      tl.to('#hall', { z: 300, duration: 3.4, ease: 'power2.inOut' }, 26.4);
+      tl.to('#w3-packet', { z: -450, duration: 3.4, ease: 'power2.inOut' }, 26.4);
+      // SLAM at ~29.8 — lands on "the first gate refuses it"
+      tl.to('#w3-packet', { x: '+=14', duration: .05, repeat: 7, yoyo: true, ease: 'none' }, 29.8);
+      tl.to('#w3-flash', { opacity: .55, duration: .12 }, 29.8);
+      tl.to('#w3-flash', { opacity: 0, duration: .5 }, 29.95);
+      tl.to('#w3-packet', { borderColor: 'rgba(255,92,92,.85)', duration: .2 }, 29.8);
+      tl.to('#hall', { x: -10, duration: .06, repeat: 5, yoyo: true }, 29.85);
+      tl.to('#g1 .gate-frame', { borderColor: 'rgba(255,92,92,.9)', boxShadow: '0 0 80px rgba(255,60,60,.35) inset', duration: .3 }, 29.85);
+      // focus collapses to the refusal — far gates dim out
+      tl.to(['#g2', '#g3', '#g4', '#g5'], { opacity: .12, duration: .7 }, 30.0);
+      tl.fromTo('#w3-stamp', { opacity: 0, scale: 2.6, rotation: 10 }, { opacity: 1, scale: 1, rotation: -4, duration: .5, ease: 'back.out(2.4)' }, 30.1);
+      tl.to('#w3-panic', { opacity: 1, duration: .5 }, 30.5);
+      tl.to('#w3-tx1', { opacity: 1, duration: .5 }, 31.4);
+      tl.to('#w3-packet', { y: 140, opacity: 0, duration: 1.1, ease: 'power2.in' }, 32.6);
+      // reset flash 33.6
+      tl.to('#w3-flash', { backgroundColor: '#e6edf3', opacity: .8, duration: .15 }, 33.6);
+      tl.set('#hall', { z: 0, x: 0 }, 33.8);
+      tl.set('#w3-packet', { z: -280, x: 0, y: 0, opacity: 1, clearProps: 'borderColor' }, 33.8);
+      tl.set('#w3-venue', { innerText: '"polymarket"' }, 33.8);
+      tl.set('#g1 .gate-frame', { borderColor: 'rgba(0,236,151,.35)', boxShadow: 'none' }, 33.8);
+      tl.set(['#g2', '#g3', '#g4', '#g5'], { opacity: 1 }, 33.8);
+      tl.set('#w3-status', { innerText: 'in-policy run · 5 gates' }, 33.8);
+      tl.set(['#w3-stamp', '#w3-panic', '#w3-tx1'], { opacity: 0 }, 33.8);
+      tl.to('#w3-flash', { opacity: 0, duration: .6 }, 33.9);
+      tl.set('#w3-flash', { backgroundColor: '#ff3b3b' }, 34.5);
+
+      // ============ W3 — approval run 34.6-41: fly all five ============
+      const GAP = 480;
+      for (let i = 0; i < 5; i++) {
+        const tGate = 34.6 + i * 1.35;
+        const zTo = (i + 1) * GAP + 60;        // camera parks just past the gate
+        tl.to(`#g${i + 1} .gate-label, #g${i + 1} .gate-rule`, { opacity: 0, duration: .4 }, tGate + 0.4);
+        tl.to(`#g${i + 1} .door.L`, { xPercent: -108, duration: .55, ease: 'power3.inOut' }, tGate + 0.7);
+        tl.to(`#g${i + 1} .door.R`, { xPercent: 108, duration: .55, ease: 'power3.inOut' }, tGate + 0.7);
+        tl.to(`#g${i + 1} .gate-frame`, { borderColor: 'rgba(0,236,151,.85)', boxShadow: '0 0 70px rgba(0,236,151,.22) inset', duration: .35 }, tGate + 0.7);
+        tl.to('#hall', { z: zTo, duration: 1.15, ease: 'power2.inOut' }, tGate + 0.4);
+        tl.to('#w3-packet', { z: -(zTo + 280), duration: 1.15, ease: 'power2.inOut' }, tGate + 0.4);
+        tl.to('#w3-packet', { y: 26, duration: .22, yoyo: true, repeat: 1 }, tGate + 0.95);
+        tl.to(`#g${i + 1}`, { opacity: 0, duration: .3 }, tGate + 1.3);
+      }
+      tl.to('#w3-tx2', { opacity: 1, duration: .5 }, 40.4);
+      tl.to('#w-corridor', { scale: 1.5, opacity: 0, duration: .9, ease: 'power2.in' }, 40.7);
+
+      // ============ W4 — signature chamber ============
+      tl.to('#w4-eyebrow', { opacity: 1, duration: .6 }, 41.9);
+      tl.to('#w4-field .dot', {
+        duration: 1.4, ease: 'power3.inOut',
+        x: (i, el) => 960 - parseFloat(el.style.left),
+        y: (i, el) => 540 - parseFloat(el.style.top),
+        stagger: { each: .008, from: 'random' },
+        opacity: .95,
+      }, 42.1);
+      tl.to('#w4-card', { opacity: 1, scale: 1, duration: .8, ease: 'power3.out' }, 43.7);
+      tl.to('#w4-field .dot', { opacity: .18, duration: .8 }, 44.0);
+      tl.fromTo('#w4-stamp', { opacity: 0, scale: 2.6, rotation: -10 }, { opacity: 1, scale: 1, rotation: 3, duration: .5, ease: 'back.out(2.4)' }, 44.4);
+      tl.to('#w4-field .dot', { x: (i, el) => (S(i * 9.1) - .5) * 1600, y: (i, el) => (S(i * 4.4) - .5) * 900, duration: 2.0, ease: 'power2.out', opacity: 0 }, 45.6);
+      tl.to('#w-chamber', { scale: 1.4, opacity: 0, duration: .9, ease: 'power2.in' }, 47.3);
+
+      // ============ W5 — ledger ============
+      tl.to('#w5-eyebrow', { opacity: 1, duration: .5 }, 48.3);
+      tl.to('#w5-l1', { opacity: 1, duration: .5 }, 48.7);
+      tl.to('#w5-l2', { opacity: 1, duration: .5 }, 49.3);
+      tl.fromTo('#w5-l3', { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, 49.9);
+      tl.to('#w5-cap', { opacity: 1, duration: .6 }, 50.8);
+      tl.to('#w-ledger', { scale: 1.35, opacity: 0, duration: .8, ease: 'power2.in' }, 52.8);
+
+      // ============ W6 — keyless ============
+      tl.from('#w6-badge', { y: -22, opacity: 0, duration: .5 }, 53.7);
+      tl.from('#w6-addr', { y: 40, opacity: 0, duration: .7, ease: 'power3.out' }, 54.0);
+      tl.from('#w6-line', { y: 26, opacity: 0, duration: .6 }, 54.7);
+      tl.from('#w6-cap', { y: 22, opacity: 0, duration: .5 }, 55.3);
+      tl.to('#w-keyless', { scale: 1.3, opacity: 0, duration: .7, ease: 'power2.in' }, 56.2);
+
+      // ============ W7 — back to reality ============
+      tl.fromTo('#w7-arena', { opacity: 0, scale: 1.55 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power3.out' }, 56.5);
+      tl.to('#w7-label', { opacity: 1, duration: .6 }, 57.3);
+      tl.to('#w7-arena img', { scale: 1.06, duration: 6.0, ease: 'none' }, 57.5);
+      tl.to('#w7-home', { opacity: 1, duration: .8 }, 63.5);
+      tl.to('#w7-home', { opacity: 0, duration: 1.0, ease: 'power2.in' }, 65.8);
+      tl.to('#w7-arena', { opacity: 0, duration: 1.0, ease: 'power2.in' }, 66.0);
+      tl.to('#w7-label', { opacity: 0, duration: .5 }, 66.0);
+      tl.to('#w7-home img', { scale: 1.04, duration: 4.5, ease: 'none' }, 63.5);
+      tl.to('#w7-end', { opacity: 1, duration: .8 }, 67.0);
+      tl.from('#w7-mark', { y: 40, opacity: 0, duration: .8, ease: 'power3.out' }, 67.2);
+      tl.from('#w7-tag', { y: 26, opacity: 0, duration: .7 }, 67.9);
+      tl.from('#w7-links', { y: 22, opacity: 0, duration: .6 }, 68.6);
+
+
+      // ============ karaoke captions (transcript-synced, +0.8s offset) ============
+      const capEl = document.getElementById('w-cap');
+      capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc0"><span class="w" id="capw0">Right</span> <span class="w" id="capw1">now,</span> <span class="w" id="capw2">AI</span> <span class="w" id="capw3">agents</span> <span class="w" id="capw4">are</span> <span class="w" id="capw5">checking</span> <span class="w" id="capw6">out</span> <span class="w" id="capw7">at</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc1"><span class="w" id="capw8">Walmart,</span> <span class="w" id="capw9">paying</span> <span class="w" id="capw10">for</span> <span class="w" id="capw11">API</span> <span class="w" id="capw12">calls,</span> <span class="w" id="capw13">and</span> <span class="w" id="capw14">placing</span> <span class="w" id="capw15">real</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc2"><span class="w" id="capw16">trades</span> <span class="w" id="capw17">on</span> <span class="w" id="capw18">Polymarket.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc3"><span class="w" id="capw19">$75</span> <span class="w" id="capw20">billion</span> <span class="w" id="capw21">moved</span> <span class="w" id="capw22">through</span> <span class="w" id="capw23">prediction</span> <span class="w" id="capw24">markets</span> <span class="w" id="capw25">last</span> <span class="w" id="capw26">month</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc4"><span class="w" id="capw27">alone,</span> <span class="w" id="capw28">and</span> <span class="w" id="capw29">Gartner</span> <span class="w" id="capw30">projects</span> <span class="w" id="capw31">$15</span> <span class="w" id="capw32">trillion</span> <span class="w" id="capw33">will</span> <span class="w" id="capw34">flow</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc5"><span class="w" id="capw35">through</span> <span class="w" id="capw36">agents</span> <span class="w" id="capw37">like</span> <span class="w" id="capw38">these</span> <span class="w" id="capw39">by</span> <span class="w" id="capw40">2028.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc6"><span class="w" id="capw41">None</span> <span class="w" id="capw42">of</span> <span class="w" id="capw43">them</span> <span class="w" id="capw44">can</span> <span class="w" id="capw45">prove</span> <span class="w" id="capw46">what</span> <span class="w" id="capw47">they</span> <span class="w" id="capw48">were</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc7"><span class="w" id="capw49">allowed</span> <span class="w" id="capw50">to</span> <span class="w" id="capw51">do.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc8"><span class="w" id="capw52">Forecast</span> <span class="w" id="capw53">puts</span> <span class="w" id="capw54">the</span> <span class="w" id="capw55">mandate</span> <span class="w" id="capw56">on</span> <span class="w" id="capw57">chain.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc9"><span class="w" id="capw58">Watch</span> <span class="w" id="capw59">a</span> <span class="w" id="capw60">trade</span> <span class="w" id="capw61">request</span> <span class="w" id="capw62">try</span> <span class="w" id="capw63">to</span> <span class="w" id="capw64">pass.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc10"><span class="w" id="capw65">Wrong</span> <span class="w" id="capw66">venue.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc11"><span class="w" id="capw67">The</span> <span class="w" id="capw68">first</span> <span class="w" id="capw69">gate</span> <span class="w" id="capw70">refuses</span> <span class="w" id="capw71">it.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc12"><span class="w" id="capw72">In</span> <span class="w" id="capw73">policy,</span> <span class="w" id="capw74">five</span> <span class="w" id="capw75">gates</span> <span class="w" id="capw76">open</span> <span class="w" id="capw77">and</span> <span class="w" id="capw78">NEAR&#39;s</span> <span class="w" id="capw79">multi-party</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc13"><span class="w" id="capw80">computation</span> <span class="w" id="capw81">signs.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc14"><span class="w" id="capw82">The</span> <span class="w" id="capw83">refusal</span> <span class="w" id="capw84">is</span> <span class="w" id="capw85">on</span> <span class="w" id="capw86">chain.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc15"><span class="w" id="capw87">The</span> <span class="w" id="capw88">signature</span> <span class="w" id="capw89">is</span> <span class="w" id="capw90">on</span> <span class="w" id="capw91">chain.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc16"><span class="w" id="capw92">Every</span> <span class="w" id="capw93">decision</span> <span class="w" id="capw94">anchors</span> <span class="w" id="capw95">a</span> <span class="w" id="capw96">receipt</span> <span class="w" id="capw97">anyone</span> <span class="w" id="capw98">can</span> <span class="w" id="capw99">verify.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc17"><span class="w" id="capw100">And</span> <span class="w" id="capw101">the</span> <span class="w" id="capw102">account</span> <span class="w" id="capw103">that</span> <span class="w" id="capw104">signs</span> <span class="w" id="capw105">it?</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc18"><span class="w" id="capw106">No</span> <span class="w" id="capw107">private</span> <span class="w" id="capw108">key</span> <span class="w" id="capw109">exists.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc19"><span class="w" id="capw110">This</span> <span class="w" id="capw111">is</span> <span class="w" id="capw112">the</span> <span class="w" id="capw113">product.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc20"><span class="w" id="capw114">Live.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc21"><span class="w" id="capw115">Trillions</span> <span class="w" id="capw116">will</span> <span class="w" id="capw117">move</span> <span class="w" id="capw118">through</span> <span class="w" id="capw119">agents</span> <span class="w" id="capw120">like</span> <span class="w" id="capw121">these.</span> </div>`);
+capEl.insertAdjacentHTML("beforeend", `<div class="capcue" id="capc22"><span class="w" id="capw122">The</span> <span class="w" id="capw123">mandate</span> <span class="w" id="capw124">isn't</span> <span class="w" id="capw125">a</span> <span class="w" id="capw126">promise,</span> <span class="w" id="capw127">it's</span> <span class="w" id="capw128">a</span> <span class="w" id="capw129">contract.</span> </div>`);
+      tl.fromTo("#capc0", {opacity:0}, {opacity:1, duration:.25}, 0.86);
+      tl.to("#capc0", {opacity:0, duration:.2}, 3.26);
+      tl.set("#capc0", {opacity: 0}, 3.48);
+      tl.to("#capw0", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 0.86);
+      tl.to("#capw1", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 1.16);
+      tl.to("#capw2", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 1.53);
+      tl.to("#capw3", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 1.70);
+      tl.to("#capw4", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 2.08);
+      tl.to("#capw5", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 2.29);
+      tl.to("#capw6", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 2.86);
+      tl.to("#capw7", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 3.12);
+      tl.fromTo("#capc1", {opacity:0}, {opacity:1, duration:.25}, 3.29);
+      tl.to("#capc1", {opacity:0, duration:.2}, 6.33);
+      tl.set("#capc1", {opacity: 0}, 6.55);
+      tl.to("#capw8", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 3.29);
+      tl.to("#capw9", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 4.07);
+      tl.to("#capw10", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 4.54);
+      tl.to("#capw11", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 4.78);
+      tl.to("#capw12", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 5.01);
+      tl.to("#capw13", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 5.56);
+      tl.to("#capw14", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 5.70);
+      tl.to("#capw15", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 6.00);
+      tl.fromTo("#capc2", {opacity:0}, {opacity:1, duration:.25}, 6.36);
+      tl.to("#capc2", {opacity:0, duration:.2}, 8.23);
+      tl.set("#capc2", {opacity: 0}, 8.45);
+      tl.to("#capw16", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 6.36);
+      tl.to("#capw17", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 6.94);
+      tl.to("#capw18", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 7.05);
+      tl.fromTo("#capc3", {opacity:0}, {opacity:1, duration:.25}, 8.26);
+      tl.to("#capc3", {opacity:0, duration:.2}, 12.34);
+      tl.set("#capc3", {opacity: 0}, 12.56);
+      tl.to("#capw19", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 8.26);
+      tl.to("#capw20", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 8.76);
+      tl.to("#capw21", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 9.32);
+      tl.to("#capw22", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 9.72);
+      tl.to("#capw23", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 10.28);
+      tl.to("#capw24", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 11.38);
+      tl.to("#capw25", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 11.64);
+      tl.to("#capw26", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 12.03);
+      tl.fromTo("#capc4", {opacity:0}, {opacity:1, duration:.25}, 12.37);
+      tl.to("#capc4", {opacity:0, duration:.2}, 15.61);
+      tl.set("#capc4", {opacity: 0}, 15.83);
+      tl.to("#capw27", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 12.37);
+      tl.to("#capw28", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 12.96);
+      tl.to("#capw29", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 13.14);
+      tl.to("#capw30", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 13.56);
+      tl.to("#capw31", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 14.04);
+      tl.to("#capw32", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 14.54);
+      tl.to("#capw33", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 15.06);
+      tl.to("#capw34", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 15.38);
+      tl.fromTo("#capc5", {opacity:0}, {opacity:1, duration:.25}, 15.64);
+      tl.to("#capc5", {opacity:0, duration:.2}, 18.51);
+      tl.set("#capc5", {opacity: 0}, 18.73);
+      tl.to("#capw35", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 15.64);
+      tl.to("#capw36", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 16.14);
+      tl.to("#capw37", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 16.57);
+      tl.to("#capw38", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 16.86);
+      tl.to("#capw39", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 17.22);
+      tl.to("#capw40", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 17.66);
+      tl.fromTo("#capc6", {opacity:0}, {opacity:1, duration:.25}, 18.54);
+      tl.to("#capc6", {opacity:0, duration:.2}, 20.48);
+      tl.set("#capc6", {opacity: 0}, 20.70);
+      tl.to("#capw41", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 18.54);
+      tl.to("#capw42", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 18.76);
+      tl.to("#capw43", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 18.88);
+      tl.to("#capw44", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 19.21);
+      tl.to("#capw45", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 19.38);
+      tl.to("#capw46", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 19.69);
+      tl.to("#capw47", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 19.96);
+      tl.to("#capw48", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 20.23);
+      tl.fromTo("#capc7", {opacity:0}, {opacity:1, duration:.25}, 20.51);
+      tl.to("#capc7", {opacity:0, duration:.2}, 21.55);
+      tl.set("#capc7", {opacity: 0}, 21.77);
+      tl.to("#capw49", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 20.51);
+      tl.to("#capw50", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 20.98);
+      tl.to("#capw51", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 21.11);
+      tl.fromTo("#capc8", {opacity:0}, {opacity:1, duration:.25}, 21.58);
+      tl.to("#capc8", {opacity:0, duration:.2}, 24.31);
+      tl.set("#capc8", {opacity: 0}, 24.53);
+      tl.to("#capw52", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 21.58);
+      tl.to("#capw53", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 22.42);
+      tl.to("#capw54", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 22.57);
+      tl.to("#capw55", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 22.83);
+      tl.to("#capw56", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 23.45);
+      tl.to("#capw57", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 23.62);
+      tl.fromTo("#capc9", {opacity:0}, {opacity:1, duration:.25}, 24.34);
+      tl.to("#capc9", {opacity:0, duration:.2}, 26.43);
+      tl.set("#capc9", {opacity: 0}, 26.65);
+      tl.to("#capw58", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 24.34);
+      tl.to("#capw59", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 24.63);
+      tl.to("#capw60", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 24.70);
+      tl.to("#capw61", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 25.18);
+      tl.to("#capw62", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 25.53);
+      tl.to("#capw63", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 25.75);
+      tl.to("#capw64", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 25.88);
+      tl.fromTo("#capc10", {opacity:0}, {opacity:1, duration:.25}, 26.46);
+      tl.to("#capc10", {opacity:0, duration:.2}, 27.55);
+      tl.set("#capc10", {opacity: 0}, 27.77);
+      tl.to("#capw65", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 26.46);
+      tl.to("#capw66", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 26.83);
+      tl.fromTo("#capc11", {opacity:0}, {opacity:1, duration:.25}, 27.58);
+      tl.to("#capc11", {opacity:0, duration:.2}, 29.47);
+      tl.set("#capc11", {opacity: 0}, 29.69);
+      tl.to("#capw67", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 27.58);
+      tl.to("#capw68", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 27.76);
+      tl.to("#capw69", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 28.25);
+      tl.to("#capw70", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 28.47);
+      tl.to("#capw71", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 29.02);
+      tl.fromTo("#capc12", {opacity:0}, {opacity:1, duration:.25}, 29.50);
+      tl.to("#capc12", {opacity:0, duration:.2}, 32.89);
+      tl.set("#capc12", {opacity: 0}, 33.11);
+      tl.to("#capw72", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 29.50);
+      tl.to("#capw73", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 29.60);
+      tl.to("#capw74", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 30.34);
+      tl.to("#capw75", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 30.59);
+      tl.to("#capw76", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 31.00);
+      tl.to("#capw77", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 31.34);
+      tl.to("#capw78", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 31.59);
+      tl.to("#capw79", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 32.00);
+      tl.fromTo("#capc13", {opacity:0}, {opacity:1, duration:.25}, 32.92);
+      tl.to("#capc13", {opacity:0, duration:.2}, 34.63);
+      tl.set("#capc13", {opacity: 0}, 34.85);
+      tl.to("#capw80", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 32.92);
+      tl.to("#capw81", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 33.84);
+      tl.fromTo("#capc14", {opacity:0}, {opacity:1, duration:.25}, 34.66);
+      tl.to("#capc14", {opacity:0, duration:.2}, 36.67);
+      tl.set("#capc14", {opacity: 0}, 36.89);
+      tl.to("#capw82", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 34.66);
+      tl.to("#capw83", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 34.87);
+      tl.to("#capw84", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 35.51);
+      tl.to("#capw85", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 35.69);
+      tl.to("#capw86", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 35.86);
+      tl.fromTo("#capc15", {opacity:0}, {opacity:1, duration:.25}, 36.70);
+      tl.to("#capc15", {opacity:0, duration:.2}, 38.79);
+      tl.set("#capc15", {opacity: 0}, 39.01);
+      tl.to("#capw87", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 36.70);
+      tl.to("#capw88", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 36.90);
+      tl.to("#capw89", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 37.69);
+      tl.to("#capw90", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 37.86);
+      tl.to("#capw91", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 38.03);
+      tl.fromTo("#capc16", {opacity:0}, {opacity:1, duration:.25}, 38.82);
+      tl.to("#capc16", {opacity:0, duration:.2}, 42.11);
+      tl.set("#capc16", {opacity: 0}, 42.33);
+      tl.to("#capw92", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 38.82);
+      tl.to("#capw93", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 39.12);
+      tl.to("#capw94", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 39.69);
+      tl.to("#capw95", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 40.20);
+      tl.to("#capw96", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 40.26);
+      tl.to("#capw97", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 40.79);
+      tl.to("#capw98", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 41.19);
+      tl.to("#capw99", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 41.40);
+      tl.fromTo("#capc17", {opacity:0}, {opacity:1, duration:.25}, 42.14);
+      tl.to("#capc17", {opacity:0, duration:.2}, 43.67);
+      tl.set("#capc17", {opacity: 0}, 43.89);
+      tl.to("#capw100", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 42.14);
+      tl.to("#capw101", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 42.25);
+      tl.to("#capw102", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 42.42);
+      tl.to("#capw103", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 42.98);
+      tl.to("#capw104", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 43.05);
+      tl.to("#capw105", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 43.34);
+      tl.fromTo("#capc18", {opacity:0}, {opacity:1, duration:.25}, 43.70);
+      tl.to("#capc18", {opacity:0, duration:.2}, 45.61);
+      tl.set("#capc18", {opacity: 0}, 45.83);
+      tl.to("#capw106", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 43.70);
+      tl.to("#capw107", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 43.82);
+      tl.to("#capw108", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 44.54);
+      tl.to("#capw109", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 44.73);
+      tl.fromTo("#capc19", {opacity:0}, {opacity:1, duration:.25}, 45.64);
+      tl.to("#capc19", {opacity:0, duration:.2}, 47.19);
+      tl.set("#capc19", {opacity: 0}, 47.41);
+      tl.to("#capw110", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 45.64);
+      tl.to("#capw111", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 45.91);
+      tl.to("#capw112", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 46.07);
+      tl.to("#capw113", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 46.48);
+      tl.fromTo("#capc20", {opacity:0}, {opacity:1, duration:.25}, 47.22);
+      tl.to("#capc20", {opacity:0, duration:.2}, 48.19);
+      tl.set("#capc20", {opacity: 0}, 48.41);
+      tl.to("#capw114", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 47.22);
+      tl.fromTo("#capc21", {opacity:0}, {opacity:1, duration:.25}, 48.22);
+      tl.to("#capc21", {opacity:0, duration:.2}, 50.51);
+      tl.set("#capc21", {opacity: 0}, 50.73);
+      tl.to("#capw115", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 48.22);
+      tl.to("#capw116", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 48.65);
+      tl.to("#capw117", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 48.89);
+      tl.to("#capw118", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 49.09);
+      tl.to("#capw119", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 49.47);
+      tl.to("#capw120", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 49.80);
+      tl.to("#capw121", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 50.02);
+      tl.fromTo("#capc22", {opacity:0}, {opacity:1, duration:.25}, 50.54);
+      tl.to("#capc22", {opacity:0, duration:.2}, 53.50);
+      tl.set("#capc22", {opacity: 0}, 53.72);
+      tl.to("#capw122", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 50.54);
+      tl.to("#capw123", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 50.67);
+      tl.to("#capw124", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 51.21);
+      tl.to("#capw125", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 51.45);
+      tl.to("#capw126", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 51.51);
+      tl.to("#capw127", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 52.10);
+      tl.to("#capw128", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 52.36);
+      tl.to("#capw129", {color:"#e6edf3", textShadow:"0 0 24px rgba(0,236,151,.35)", duration:.06}, 52.42);
+
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

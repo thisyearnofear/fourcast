@@ -1,0 +1,7 @@
+# Generated narration/music binaries and capture artifacts stay out of git —
+# the composition source (index.html, assets/*.png, fonts, transcript) is
+# enough to re-render. Repo convention: no media binaries committed.
+assets/*.mp3
+.hyperframes/
+renders/
+node_modules/

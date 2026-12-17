@@ -143,18 +143,31 @@ Everything below is read-only or viewable on a public explorer — no keys, no t
   `nearCommitment.state: "anchored"`: hash committed on `v1.social08.testnet`
   by `fourcast-agent.testnet`, tx
   [`DH1WvxiT…CGVwt`](https://testnet.nearblocks.io/txns/DH1WvxiTxDvCiDARTkLs3EwLJJFZSTr8TKQ3uw9CGVwt).
+- **Funded keyless account + on-chain approvals (Polygon mainnet)** — the
+  derived account is funded (`2 POL`, `7 USDC.e`) and all six Polymarket
+  CLOB/NegRisk approvals were signed through the mandate contract and
+  confirmed on-chain — visible on the
+  [polygonscan account history](https://polygonscan.com/address/0x6940B97505567816A75B1A952f234630af81c61F)
+  (e.g. `USDC.approve → CTF exchange` tx
+  [`0xec3d435a…4fce`](https://polygonscan.com/tx/0xec3d435a08e9f90b7ab5a77526a318a6bbc80df0ca273c243a41a469dca04fce)).
+- **MPC-signed live order** — tx
+  [`BShXMJx2…ZGCB`](https://testnet.nearblocks.io/txns/BShXMJx2Ldest3JPRAcbrGVFcTS4rCcFN1C1rrZ7ZGCB):
+  a real Polymarket EIP-712 order (`BUY 5 YES @ $0.53`) signed through
+  `request_signature` after all mandate gates passed on-chain.
 
 Receipts are anchored on NEAR (`fourcast:receipt-v1:<fixtureId>:<hash>`
 via NEAR Social `set`) — the agent rail shows `⬡ anchored` with an
 explorer link per anchored cycle.
 
 **What this proves — and what it doesn't.** The loop above demonstrates
-mandate enforcement at the signing layer on NEAR testnet: an
-out-of-policy request is refused before the MPC call, and an in-policy
-request returns a real secp256k1 signature through the signer network.
-The derived Polygon account currently holds no POL or USDC.e — a funded
-live trade through this path is the next step, not something we claim
-today.
+mandate enforcement at the signing layer on NEAR testnet, extended to a
+funded Polygon mainnet account: funding, all six exchange approvals, L2
+CLOB credential derivation, and a live EIP-712 order signature all went
+through the keyless MPC path. The one step not yet proven is the filled
+trade itself: Polymarket's CLOB returns HTTP 403 (regional restriction)
+from US-based host IPs, so the fill requires submitting from an eligible
+jurisdiction — the signed-order infrastructure is proven, the fill is not
+claimed.
 
 ## NEAR HACKATHON
 

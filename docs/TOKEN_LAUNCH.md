@@ -200,7 +200,7 @@ not applicant #40 asking for $1k.
 
 ## Relationship to lenitnes
 
-The lenitnes project (`~/Dev/lenitnes`) is the same instrument — pre-registered
+The lenitnes project (`~/Dev/products/lenitnes`) is the same instrument — pre-registered
 judgment, publicly graded — applied to software-change and market signals,
 with verdicts notarized on Hedera HCS. Under this strategy it is the
 **research desk**: the content engine producing a daily stream of graded,

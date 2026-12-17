@@ -1,0 +1,11 @@
+Right now, AI agents are checking out at Walmart, paying for API calls, and placing real trades on Polymarket.
+Seventy-five billion dollars moved through prediction markets last month alone — and Gartner projects fifteen trillion will flow through agents like these by 2028.
+None of them can prove what they were allowed to do.
+
+Fourcast puts the mandate on-chain. Watch a trade request try to pass.
+Wrong venue — the first gate refuses it.
+In policy — five gates open, and NEAR's multi-party computation signs.
+The refusal is on-chain. The signature is on-chain. Every decision anchors a receipt anyone can verify.
+And the account that signs it? No private key exists.
+This is the product — live. Trillions will move through agents like these.
+The mandate isn't a promise. It's a contract.

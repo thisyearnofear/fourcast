@@ -1,0 +1,408 @@
+{
+  "summary": {
+    "webAnimations": 33,
+    "cssDeclarations": 83,
+    "scrollTargets": 36,
+    "cdpAnimations": 78,
+    "canvases": 1
+  },
+  "namedAnimations": [
+    "pageEnter",
+    "fc-grid-breathe",
+    "fc-print",
+    "mc-pulse"
+  ],
+  "scrollTriggeredElements": 36,
+  "representativeAnimations": [
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 416,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 440,
+        "bottom": 882.393798828125,
+        "left": 416
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "backgroundColor": "oklab(0.859997 -0.148345 0.0599515 / 0.12)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "backgroundColor": "oklab(0.14 -0.011644 0.00290599 / 0.3)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 416,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 440,
+        "bottom": 882.393798828125,
+        "left": 416
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "borderBottomColor": "oklab(0.859997 -0.148345 0.0599515)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "borderBottomColor": "oklab(0.859997 -0.148345 0.0599515 / 0.35)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 416,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 440,
+        "bottom": 882.393798828125,
+        "left": 416
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "borderLeftColor": "oklab(0.859997 -0.148345 0.0599515)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "borderLeftColor": "oklab(0.859997 -0.148345 0.0599515 / 0.35)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 416,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 440,
+        "bottom": 882.393798828125,
+        "left": 416
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "borderRightColor": "oklab(0.859997 -0.148345 0.0599515)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "borderRightColor": "oklab(0.859997 -0.148345 0.0599515 / 0.35)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 416,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 440,
+        "bottom": 882.393798828125,
+        "left": 416
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "borderTopColor": "oklab(0.859997 -0.148345 0.0599515)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "borderTopColor": "oklab(0.859997 -0.148345 0.0599515 / 0.35)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 416,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 440,
+        "bottom": 882.393798828125,
+        "left": 416
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "boxShadow": "oklab(0.859997 -0.148345 0.0599515 / 0.4) 0px 0px 12px 0px",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "boxShadow": "none",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 416,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 440,
+        "bottom": 882.393798828125,
+        "left": 416
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "color": "oklab(0.859997 -0.148345 0.0599515)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "color": "oklab(0.859997 -0.148345 0.0599515 / 0.6)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__line",
+      "targetRect": {
+        "x": 489.8125,
+        "y": 869.893798828125,
+        "width": 116.578125,
+        "height": 1,
+        "top": 869.893798828125,
+        "right": 606.390625,
+        "bottom": 870.893798828125,
+        "left": 489.8125
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "backgroundColor": "oklab(0.949998 -0.00000920892 0.0150214 / 0.1)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "backgroundColor": "oklab(0.859997 -0.148345 0.0599515 / 0.3)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 638.390625,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 662.390625,
+        "bottom": 882.393798828125,
+        "left": 638.390625
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "borderBottomColor": "oklab(0.949998 -0.00000920892 0.0150214 / 0.15)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "borderBottomColor": "oklab(0.859997 -0.148345 0.0599515 / 0.35)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSTransition",
+      "playState": "running",
+      "animationName": null,
+      "targetSelector": "span.fc-proof-chain__icon",
+      "targetRect": {
+        "x": 638.390625,
+        "y": 858.393798828125,
+        "width": 24,
+        "height": 24,
+        "top": 858.393798828125,
+        "right": 662.390625,
+        "bottom": 882.393798828125,
+        "left": 638.390625
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "linear",
+          "composite": "auto",
+          "borderLeftColor": "oklab(0.949998 -0.00000920892 0.0150214 / 0.15)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "linear",
+          "composite": "auto",
+          "borderLeftColor": "oklab(0.859997 -0.148345 0.0599515 / 0.35)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 180,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    }
+  ]
+}
