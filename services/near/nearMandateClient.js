@@ -77,21 +77,25 @@ export async function requestTradeSignature(tradeRequest) {
     throw new Error('NEAR signer not configured (NEAR_ACCOUNT_ID/NEAR_PRIVATE_KEY)');
   }
   const account = getSignerAccount();
-  const outcome = await account.callFunction({
+  const callParams = {
     contractId: getMandateContractId(),
     methodName: 'request_signature',
     args: { request: tradeRequest },
     gas: BigInt(300_000_000_000_000), // 300 Tgas — covers contract + MPC sign
     deposit: BigInt('0'), // deployed request_signature is non-payable — deposits panic at dispatch
-  });
+  };
+  const outcome = typeof account.callFunctionRaw === 'function'
+    ? await account.callFunctionRaw(callParams)
+    : await account.callFunction(callParams);
 
-  // The cross-contract sign() result lands in the final receipt's
-  // SuccessValue (base64 JSON of { big_r, s, recovery_id }).
+  // near-api-js v7: callFunctionRaw returns FinalExecutionOutcome (with
+  // status.SuccessValue + transaction.hash); callFunction returns decoded JSON.
+  if (outcome?.big_r && outcome?.s) {
+    return { ...outcome, _txHash: outcome._txHash || null };
+  }
   const sv = outcome?.status?.SuccessValue || outcome?.SuccessValue;
   if (!sv) throw new Error('request_signature: empty MPC result (gate rejected?)');
   const parsed = JSON.parse(Buffer.from(sv, 'base64').toString('utf8'));
-  // The request tx hash — the nearblocks link proving the contract's gate
-  // decision. Non-SignResponse field; callers ignore what they don't read.
   parsed._txHash = outcome?.transaction?.hash || outcome?.transaction_outcome?.id || null;
   return parsed;
 }

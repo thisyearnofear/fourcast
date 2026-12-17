@@ -72,20 +72,21 @@ export async function createChainSignatureSigner({ venue, notional, liquidity, s
     },
     signTypedData: async (domain, types, value) => {
       const { TypedDataEncoder } = await import('ethers');
-      return signDigest(bytesFrom(TypedDataEncoder.hash(domain, types, value)));
+      const { EIP712Domain: _ignored, ...cleanTypes } = types || {};
+      return signDigest(bytesFrom(TypedDataEncoder.hash(domain, cleanTypes, value)));
     },
     // ethers v5 name — @polymarket/clob-client@4.x bundles ethers@5 and calls
     // signer._signTypedData for both L1 auth (ClobAuthDomain) and order EIP-712.
     _signTypedData: async (domain, types, value) => {
       const { TypedDataEncoder } = await import('ethers');
-      return signDigest(bytesFrom(TypedDataEncoder.hash(domain, types, value)));
+      const { EIP712Domain: _ignored, ...cleanTypes } = types || {};
+      return signDigest(bytesFrom(TypedDataEncoder.hash(domain, cleanTypes, value)));
     },
     signTransaction: async (tx) => {
-      const { Transaction, keccak256, serializeTransaction } = await import('ethers');
+      const { Transaction } = await import('ethers');
       const unsigned = Transaction.from(tx);
       unsigned.signature = null;
-      const digest = keccak256(serializeTransaction(unsigned));
-      const sig = await signDigest(bytesFrom(digest));
+      const sig = await signDigest(bytesFrom(unsigned.unsignedHash));
       unsigned.signature = sig;
       return unsigned.serialized;
     },

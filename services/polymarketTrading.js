@@ -321,10 +321,22 @@ export async function executeServerOrder(orderData, keyOrSigner) {
       }
     );
 
+    const orderID = response?.orderID || response?.orderId || null;
+    if (response?.error || (response?.status && response.status >= 400) || !orderID) {
+      const errMsg = response?.error || response?.errorMsg || `CLOB rejected order (status ${response?.status || 'unknown'})`;
+      console.error('Order rejected by CLOB:', response);
+      return {
+        success: false,
+        error: errMsg,
+        status: response?.status || null,
+        response,
+      };
+    }
+
     console.log('Order executed successfully:', response);
     return {
       success: true,
-      orderID: response.orderID || response.orderId,
+      orderID,
       response,
     };
   } catch (error) {
