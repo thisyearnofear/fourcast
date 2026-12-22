@@ -32,8 +32,12 @@ import { recordAsk, askedReport, upstreamReport } from './observe.js';
 import { txline } from './txline.js';
 import { txlineCompetitionId, txlineRenewal } from './utils.js';
 import { attest, settleFields, publicKey, keyIsPersistent, SIGNED_FIELDS, ALGORITHM } from './attest.js';
-import { resolveFromMarkets } from './marketResolution.js';
-import { resolvePublicEvent } from './publicEventResolution.js';
+import {
+  canonicalEventOutcomeResponse,
+  cascadeCalibrationResponse,
+  normalizeEventProposition,
+  resolveCanonicalEventOutcome,
+} from './eventOutcomeService.js';
 
 const app = express();
 app.use(express.json({ limit: '64kb' }));
@@ -146,45 +150,15 @@ app.post('/query', async (req, res) => {
 // kept for Fourcast callers; this endpoint mirrors the intent's own request
 // and response fields so Telegraph validation never has to infer them.
 app.get('/event-outcome', async (req, res) => {
-  const event = typeof req.query.event === 'string' ? req.query.event.trim() : '';
-  if (!event) {
-    return res.status(400).json({ error: 'missing_event', message: 'Pass the complete event or question in the event query parameter.' });
+  const parsed = normalizeEventProposition(req.query.event);
+  if (!parsed.ok) {
+    return res.status(400).json({ error: parsed.error, message: `${parsed.message} Use the event query parameter.` });
   }
+  const { event } = parsed;
 
   try {
-    // Run the venue-settlement oracle and the broader public-record fallback in
-    // parallel so the canonical endpoint stays inside validation latency. A
-    // matching market always wins; Wikipedia is used only when the market leg
-    // is absent, and even then only for an explicit winner/loser sentence.
-    const [marketResult, publicResult] = await Promise.all([
-      resolveFromMarkets({ event, question: event }),
-      resolvePublicEvent(event),
-    ]);
-    const result =
-      marketResult.answer || marketResult.metadata?.error !== 'absent'
-        ? marketResult
-        : publicResult;
-    const answer = result.answer;
-    const outcome = answer?.outcome || 'unresolved';
-    const settledYesNo = outcome === 'yes' || outcome === 'no';
-    return res.json({
-      event,
-      outcome,
-      resolved: Boolean(answer?.resolved),
-      ...(settledYesNo ? { resolved_yes: outcome === 'yes' } : {}),
-      winner: answer?.winner ?? null,
-      resolved_at: answer?.resolved_at ?? null,
-      sources: answer?.sources || [],
-      summary:
-        answer?.summary ||
-        result.metadata?.message ||
-        'No supported settlement or explicit public-record evidence was found; the event is unresolved here.',
-      settlement_status: answer?.status || 'absent',
-      market: answer?.market || null,
-      verified: false,
-      proof: null,
-      as_of: new Date().toISOString(),
-    });
+    const result = await resolveCanonicalEventOutcome(event);
+    return res.json(canonicalEventOutcomeResponse(event, result));
   } catch (err) {
     return res.json({
       event,
@@ -196,12 +170,61 @@ app.get('/event-outcome', async (req, res) => {
       summary: `Settlement lookup failed closed: ${err.message}`,
       settlement_status: 'lookup_error',
       market: null,
+      evidence: null,
       verified: false,
       proof: null,
       as_of: new Date().toISOString(),
     });
   }
 });
+
+// Cascade integration facade. This is deliberately not a second canonical
+// intent or a semantic rewrite layer: it resolves the exact claim through the
+// same EVENT_OUTCOME_RESOLUTION path, then states how calibration should treat
+// the outcome. Unresolved claims are excluded, never scored as failures.
+async function cascadeCalibration(req, res) {
+  const input = req.method === 'POST' ? req.body ?? {} : req.query;
+  const rawClaim = input.claim ?? input.event;
+  const parsed = normalizeEventProposition(rawClaim);
+  if (!parsed.ok) {
+    return res.status(400).json({ error: parsed.error, message: `${parsed.message} Use claim (or event), copied verbatim.` });
+  }
+
+  try {
+    const result = await resolveCanonicalEventOutcome(parsed.event);
+    return res.json(cascadeCalibrationResponse(parsed.event, result));
+  } catch (err) {
+    return res.json({
+      schema: 'fourcast.cascade-calibration.v1',
+      claim: parsed.event,
+      normalized_event: parsed.event,
+      epistemic_class: 'UNKNOWN',
+      resolution_state: 'unresolved',
+      outcome: 'unresolved',
+      resolved: false,
+      winner: null,
+      resolved_at: null,
+      sources: [],
+      summary: `Calibration lookup failed closed: ${err.message}`,
+      settlement_status: 'lookup_error',
+      market: null,
+      evidence: null,
+      calibration: {
+        scoring_eligible: false,
+        brier_outcome: null,
+        unresolved_policy: 'excluded_not_scored_as_failure',
+        proposition_policy: 'verbatim_no_semantic_substitution',
+      },
+      limitations: ['The resolution source failed; no outcome is asserted.'],
+      verified: false,
+      proof: null,
+      as_of: new Date().toISOString(),
+    });
+  }
+}
+
+app.get('/cascade-calibration', cascadeCalibration);
+app.post('/cascade-calibration', cascadeCalibration);
 
 // Health with enough in it to act on. Always 200: the node's liveness check
 // reads `status`, and a 503 for an upstream outage gets a miner deregistered.
@@ -282,6 +305,8 @@ app.get('/', (_req, res) => {
     },
     endpoints: {
       query: 'POST /query',
+      event_outcome: 'GET /event-outcome?event=…',
+      cascade_calibration: 'GET|POST /cascade-calibration',
       health: 'GET /health',
       status: 'GET /status',
       asked: 'GET /api/asked',

@@ -192,6 +192,11 @@ function outcomeFromExtract(extract) {
   return null;
 }
 
+
+function compactWhitespace(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim();
+}
+
 function contentTokens(value) {
   return tokens(value).filter((token) => !/^(?:mr|ms|dr)$/.test(token));
 }
@@ -348,6 +353,8 @@ export async function resolveFromWikipedia(event, fetchImpl = fetch) {
       evidence: {
         type: 'wikipedia_explicit_outcome',
         title: best.title,
+        quote: best.sentence,
+        quote_verified: compactWhitespace(best.extract).includes(compactWhitespace(best.sentence)),
         relevance: Number(best.relevance.toFixed(3)),
       },
     };

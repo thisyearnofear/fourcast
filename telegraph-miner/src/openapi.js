@@ -76,6 +76,56 @@ export function openApiDocument(baseUrl = 'https://miner.sportwarren.com') {
           },
         },
       },
+      '/event-outcome': {
+        get: {
+          operationId: 'eventOutcome',
+          summary: 'Resolve an exact event proposition',
+          description:
+            'Canonical EVENT_OUTCOME_RESOLUTION_GENERAL endpoint. Copies the event verbatim, ' +
+            'uses venue settlement and explicit public-record evidence, and returns unresolved ' +
+            'when evidence is absent, ambiguous, open, pending, void, or unsupported. Resolved ' +
+            'answers carry structured provenance in evidence.',
+          parameters: [
+            {
+              name: 'event', in: 'query', required: true,
+              schema: { type: 'string', maxLength: 256 },
+              description: 'Complete event proposition, verbatim, including dates, thresholds, participants and negation',
+            },
+          ],
+          responses: {
+            '200': { description: 'Canonical yes/no/unresolved outcome with sources and evidence' },
+            '400': { description: 'Missing or over-long event' },
+          },
+        },
+      },
+      '/cascade-calibration': {
+        get: {
+          operationId: 'cascadeCalibrationGet',
+          summary: 'Resolve a Cascade claim for calibration',
+          description:
+            'Integration facade over the same canonical event-outcome resolver. It does not create a second intent or paraphrase the claim. Unresolved claims are excluded from Brier scoring rather than treated as failures.',
+          parameters: [
+            { name: 'claim', in: 'query', required: true, schema: { type: 'string', maxLength: 256 } },
+          ],
+          responses: { '200': { description: 'fourcast.cascade-calibration.v1 resolution view' } },
+        },
+        post: {
+          operationId: 'cascadeCalibrationPost',
+          summary: 'Resolve a Cascade claim for calibration',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object', required: ['claim'],
+                  properties: { claim: { type: 'string', maxLength: 256 } },
+                },
+              },
+            },
+          },
+          responses: { '200': { description: 'fourcast.cascade-calibration.v1 resolution view' } },
+        },
+      },
       '/health': {
         get: {
           operationId: 'health',
@@ -169,6 +219,8 @@ fixture we cannot find is answer:null with a reason.
 ## Endpoints
 
 - [POST /query](${baseUrl}/query) — {intent, params, request_id} or flat {query, team, fixture_id}
+- [GET /event-outcome](${baseUrl}/event-outcome?event=…) — canonical exact-proposition outcome resolution
+- [GET|POST /cascade-calibration](${baseUrl}/cascade-calibration) — calibration view; unresolved excluded, never zero
 - [GET /health](${baseUrl}/health) — liveness + upstream ledger + TxLINE renewal
 - [GET /status](${baseUrl}/status) — sources, coverage, signing-key state
 - [GET /api/asked](${baseUrl}/api/asked) — what the network asked, what we answered
@@ -180,5 +232,6 @@ fixture we cannot find is answer:null with a reason.
 - metadata.attestation — Ed25519 signature over the settle fields; proves this miner said it.
 - answer.proof — TxLINE Solana Merkle proof when published; proves the data.
 - answer.source "espn" | "openligadb" — signed, not independently verifiable; verified:false.
+- outcome evidence — venue settlement records carry market/rules provenance; Wikipedia outcomes carry the exact quote and whether it was found verbatim in the retrieved extract.
 `;
 }

@@ -39,7 +39,7 @@ endpoints:
       parameter. Copy it verbatim, including negation, dates, participants,
       thresholds and conditions. The miner searches settled Polymarket records
       and direct Kalshi market handles, refuses ambiguous substitutions, and
-      exposes outcome yes/no/unresolved. resolved_yes is omitted when unresolved.
+      exposes outcome yes/no/unresolved, plus structured evidence provenance. resolved_yes is omitted when unresolved.
     intents: [EVENT_OUTCOME_RESOLUTION_GENERAL]
     params:
       query:
@@ -83,6 +83,9 @@ output_schema:
       type: string
     settlement_status:
       type: string
+    evidence:
+      type: [object, "null"]
+      description: Structured provenance. Venue answers carry market/rules references; public-record answers carry the exact outcome quote and whether it was found verbatim in the retrieved source extract. Evidence never upgrades source truth into cryptographic proof.
     verified:
       type: boolean
     as_of:

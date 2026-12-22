@@ -1,8 +1,8 @@
 # Fourcast Telegraph Miner
 
-Telegraph miner whose Season II product is a **settlement/outcome reader**. For a named Polymarket or Kalshi market it reports whether the venue still has the market open, or which side the venue settled, and it leaves `verified: false`. When no market exists, a narrow public-record fallback answers only explicit winner/loser outcomes from source-linked Wikipedia evidence. A fixture ask still falls through to TxLINE, then ESPN. A Solana Merkle proof is attached only when TxLINE actually publishes one (the free-tier proof endpoint returns 500; see TxLINE Setup).
+Telegraph miner whose Season II product is a **settlement/outcome reader**. For a named Polymarket or Kalshi market it reports whether the venue still has the market open, or which side the venue settled, and it leaves `verified: false`. When no market exists, a narrow public-record fallback answers only explicit winner/loser outcomes from source-linked Wikipedia evidence and now returns the exact evidence sentence it used. A fixture ask still falls through to TxLINE, then ESPN. A Solana Merkle proof is attached only when TxLINE actually publishes one (the free-tier proof endpoint returns 500; see TxLINE Setup).
 
-The live Season II registration is **6309** on Ethereum Sepolia, registered 2026-12-01 in tx `0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`. It pins `https://miner.sportwarren.com/telegraph-v2.yaml` at SHA-256 `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49` and declares only `EVENT_OUTCOME_RESOLUTION_GENERAL`. The earlier Base Sepolia registration 4878 is legacy because the live node watches the Ethereum Sepolia diamond. As of 21:18 UTC the node has indexed registration 6309 and validation is queued; no catalogue claim is made until validation passes.
+The live Season II registration is **6309** on Ethereum Sepolia, registered 2026-12-01 in tx `0x06bd4189ea00013185a7b11b237500c76ff4c1bc6ac62009a2b68e9973c92955`. It pins `https://miner.sportwarren.com/telegraph-v2.yaml` at SHA-256 `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49` and declares only `EVENT_OUTCOME_RESOLUTION_GENERAL`. The earlier Base Sepolia registration 4878 is legacy because the live node watches the Ethereum Sepolia diamond. Live node state read 2026-12-22: active, approved 3/5 and routable; survey score `0.5523`, rank 6/37, but only **4 requests served** versus the leader's 229+ — low verified consumption is the current weakness.
 
 > Season I scored this miner 0. Instrumentation, dual-shape `GAME_RESULT`, and the evaluator-track finding are in the same doc. Do not enter the evaluator track.
 
@@ -43,6 +43,35 @@ v1.1 fixes the cause and instruments the rest.
   intent, outcome, source, latency), `GET /health` (`degraded` when every called
   upstream is failing; still HTTP 200), `npm run survey` (live network standing).
 
+## Part 2 / Cascade upgrade (v1.2, local)
+
+The 2026-12-22 upgrade keeps one resolver as the source of truth and adds a
+thin integration facade instead of a second semantic engine:
+
+- `src/eventOutcomeService.js` is shared by `/event-outcome` and
+  `/cascade-calibration`; the facade cannot paraphrase the proposition or relax
+  fail-closed resolution behavior.
+- Public-record answers now carry `evidence.quote` and `evidence.quote_verified`.
+  `quote_verified` only means the normalized sentence appears verbatim in the
+  retrieved source extract. It does **not** prove the underlying real-world
+  claim.
+- Venue answers carry market URL, resolution source and rules excerpt in the
+  structured evidence object. A prediction-market record remains scoped to the
+  named market; it must not be generalized to a broader event.
+- `resolved_yes` is present only for yes/no outcomes. For unresolved outcomes it
+  is omitted; downstream callers must not treat missing as false.
+- `/cascade-calibration` labels yes/no outcomes as scoring-eligible Brier
+  outcomes (`1`/`0`) and marks unresolved claims `scoring_eligible: false`.
+  Unknown is excluded from calibration rather than converted into a failure or
+  zero-confidence score.
+
+**Deployment state:** these v1.2 changes are implemented in the local working
+tree but are **not live** until the VPS deployment below runs. As of 2026-12-22
+the public host still serves the old pinned YAML hash and `/cascade-calibration` returns 404.
+After deployment, `telegraph-v2.yaml` must be re-hashed and registration 6309
+updated; see the operator section. Do not claim the facade or expanded evidence
+in submission material until those steps have been performed and re-verified.
+
 The V2 manifest is `telegraph-v2.yaml`; legacy `telegraph.yaml` documents the retired Base Sepolia registration. Deploy is
 `git pull` + `npm ci` + `pm2 restart`, plus `MINER_SIGNING_KEY` in `.env.agent`
 (below).
@@ -51,7 +80,8 @@ The V2 manifest is `telegraph-v2.yaml`; legacy `telegraph.yaml` documents the re
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /event-outcome` | Canonical Season II endpoint for `EVENT_OUTCOME_RESOLUTION_GENERAL`; accepts `?event=` and returns `outcome`, `resolved`, `resolved_yes`, `winner`, `resolved_at`, `sources` |
+| `GET /event-outcome` | Canonical Season II endpoint for `EVENT_OUTCOME_RESOLUTION_GENERAL`; accepts `?event=` and returns `outcome`, `resolved`, `resolved_yes`, `winner`, `resolved_at`, `sources`, `evidence` |
+| `GET\|POST /cascade-calibration` | Cascade calibration facade over the same resolver; unresolved claims are excluded from Brier scoring rather than treated as failures |
 | `POST /query` | Legacy signed envelope. Envelope `{intent, params}` or flat `{query}` / `{team}` |
 | `GET /health` | `ok` / `degraded` + per-upstream last success/failure |
 | `GET /status` | Sources, leagues, signing-key state |
@@ -83,9 +113,10 @@ and for TxLINE answers checks the proof shape and compares the root with the
 Solana daily-root account. Each check is reported separately. A check that
 can't run is shown as `--`, never as a pass.
 
-Read `npm run survey` before any registration change. On 2026-09-28 it showed
-`SPORTS_SCORE` effectively unmeasured network-wide (best miner 7.5e-12), while
-`GAME_RESULT` is measured (best 0.1197) and we were 15/15 at 0.
+Read `npm run survey` before any registration change. On 2026-12-22 it showed
+`EVENT_OUTCOME_RESOLUTION_GENERAL` best `0.9650` (`takar-outcome`) and Fourcast
+`0.5523`, rank 6/37, with only 4 requests served. The sports intents remain
+secondary to the Season II outcome-resolution product.
 
 ## Position
 
@@ -104,7 +135,7 @@ A score feed reports the game. A resolution proposer bonds an outcome on UMA and
 
   A `slug` or `event_ticker` that matches several markets returns `ambiguous_market` with the candidate list — name one (`condition_id`, `market_id`, or `ticker`); the reader never picks a winner among siblings. Every answer carries `market.uma_resolution_status`, `market.url`, `market.resolution_source`, and a `rules_excerpt` of the venue's own terms. The venue's rules stay the venue's: this miner reports how the venue settled overtime, postponement, or a tie, and does not bond, dispute, or vote on UMA.
 
-- **`verified: false` on every market answer.** A platform settlement is evidence, not a Merkle proof. The Ed25519 attestation proves this miner said it; `market.url` is the venue record a reviewer can open.
+- **`verified: false` on every market answer.** A platform settlement is evidence, not a Merkle proof. The Ed25519 attestation proves this miner said it; `market.url` is the venue record a reviewer can open. For public-record outcomes, `evidence.quote_verified` is narrower still: it proves only that the exact quoted sentence appeared in the retrieved extract.
 - **Sports is the fixture fallback**, not the headline. `GAME_RESULT` and `SPORTS_SCORE` stay served. They are absent from all fifteen Season II mission buy lists. `verified: true` still means a real TxLINE Merkle root and nothing else.
 
 ```bash
@@ -264,7 +295,7 @@ Live Season II network: **Ethereum Sepolia** (`11155111`). The active diamond is
 | YAML SHA-256 | `0xaac0cd44b02d77d01f00a34abebf5d51e79775d1699ebc4d4f57728bf65b1b49` |
 | Intent | `EVENT_OUTCOME_RESOLUTION_GENERAL` only |
 | Wallet / fee | `0x55A5705453Ee82c742274154136Fce8149597058` |
-| Node state 2026-12-01 21:18 UTC | indexed; `activation_status: pending`; validation queued position 7; `rejection_reason: null` |
+| Node state 2026-12-22 | `activation_status: active`; `EVENT_OUTCOME_RESOLUTION_GENERAL` approved 3/5 and routable; survey score 0.5523, rank 6/37, 4 requests served |
 
 Registration funding used test USDC only: mint tx `0xab632cf1c8d6714c421e11086791846b689c6156ca9449be14ed2f65cd2d9a12`, approval tx `0xec5071b03e8195c4ad107e05bcdd26cd50a10a5b35cb067c0f64bd6673089697`.
 
@@ -300,68 +331,63 @@ On-chain integers support `multiplier` (e.g. `source_path: risk_score, multiplie
 
 ## Update the registration (operator)
 
-Confirmed 2026-08-20 by Telegraph protocol engineering: pin the git YAML, then
-`updateMiner`. Do **not** use the console **Register On-Chain** button (that is
-`registerMiner` and duplicates us). If the new UI grows a true **Update**
-control that calls `updateMiner(148, …)`, that is fine — verify the calldata
-before signing. Pass the YAML URL as a **single line** (no shell wrap).
+The v1.2 code and manifest are local until deployed. Do **not** run the
+on-chain update merely because git contains the new file: the registration pins
+`https://miner.sportwarren.com/telegraph-v2.yaml`, so the VPS must serve the
+new bytes first. Sequence:
 
-GitHub raw already serves the corrected file (same bytes as git; no Pinata
-required):
+1. Deploy the miner with the normal VPS update flow above.
+2. Verify the live process before touching the registration:
 
-```text
-https://raw.githubusercontent.com/thisyearnofear/fourcast/main/telegraph-miner/telegraph.yaml
-```
+   ```bash
+   curl -fsS https://miner.sportwarren.com/health
+   curl -fsS 'https://miner.sportwarren.com/cascade-calibration?claim=Did%20Manchester%20City%20win%20the%202023%20FA%20Cup%20final%3F'
+   curl -fsS https://miner.sportwarren.com/telegraph-v2.yaml | shasum -a 256
+   ```
 
-The hash is computed in the command below from those exact bytes. A hash
-copied from this file will go stale the moment the manifest changes.
+   The calibration route must exist and unresolved/resolved behavior must match
+   `/event-outcome` for the same proposition. If the hosted YAML hash is still
+   `aac0cd44…1b49`, the old file is live; stop.
+3. Compute the hash from the live URL and call `updateMiner` for registration
+   **6309** on the active Ethereum Sepolia diamond. Do **not** use a Register
+   button (`registerMiner` duplicates the miner), do not reuse the legacy Base
+   Sepolia diamond or registration 4878, and never paste the key into chat.
 
-From a machine that has Foundry `cast` and the **registering wallet** (never
-paste the key into chat):
+   ```bash
+   export DIAMOND="0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b"
+   export RPC="<ethereum-sepolia-rpc>"
+   export YAML_URL="https://miner.sportwarren.com/telegraph-v2.yaml"
+   export YAML_HASH="0x$(curl -fsSL "$YAML_URL" | shasum -a 256 | awk '{print $1}')"
+   export FEE_ADDRESS="0x55A5705453Ee82c742274154136Fce8149597058"
+   export MIN_PRICE=10000   # 0.01 USDC (6 decimals)
 
-```bash
-export DIAMOND="0x5a2324aA18613FAD4e44bDF0d6c73Ec1f6D87ff8"
-export RPC="https://sepolia.base.org"
-export YAML_URL="https://raw.githubusercontent.com/thisyearnofear/fourcast/main/telegraph-miner/telegraph.yaml"
-# Hash the raw URL after the commit that changed telegraph.yaml is on main.
-# Pinning a stale hash is what left registration 148 rejected in October.
-export YAML_HASH="0x$(curl -fsSL "$YAML_URL" | shasum -a 256 | awk '{print $1}')"
-export FEE_ADDRESS="0x55A5705453Ee82c742274154136Fce8149597058"
-export MIN_PRICE=10000   # 0.01 USDC (6 decimals)
+   # Intent strings are the bare names. The node displays _GENERAL suffixes;
+   # passing the suffix makes MinerRegistryFacet revert.
+   cast send "$DIAMOND" \
+     "updateMiner(uint256,string,bytes32,address,uint256,string[])" \
+     6309 \
+     "$YAML_URL" \
+     "$YAML_HASH" \
+     "$FEE_ADDRESS" \
+     "$MIN_PRICE" \
+     '["EVENT_OUTCOME_RESOLUTION"]' \
+     --gas-limit 800000 \
+     --rpc-url "$RPC" \
+     --private-key "$MINER_PRIVATE_KEY"
+   ```
 
-# Intent strings are the bare names. The node displays them with a _GENERAL
-# suffix; passing that suffix makes MinerRegistryFacet revert ("unsupported
-# intent"), and a reverted estimate surfaces in some wallets as
-# "exceeds max transaction gas limit". --gas-limit 800000 is the cap that
-# landed tx 0x12ce360b… (estimate was ~511k).
+4. After confirmation, read the live node rather than trusting this document.
+   An update may deregister the prior row and mint a new contract
+   `registrationId`; read `MinerRegistered` events and update
+   `docs/HACKATHONS.md` plus this table with the actual id, transaction and
+   hash.
 
-cast send "$DIAMOND" \
-  "updateMiner(uint256,string,bytes32,address,uint256,string[])" \
-  4878 \
-  "$YAML_URL" \
-  "$YAML_HASH" \
-  "$FEE_ADDRESS" \
-  "$MIN_PRICE" \
-  '["SPORTS_SCORE","GAME_RESULT","EVENT_OUTCOME_RESOLUTION"]' \
-  --gas-limit 800000 \
-  --rpc-url "$RPC" \
-  --private-key "$MINER_PRIVATE_KEY"
-```
-
-After a further update confirms, the previous registration is deregistered
-and a NEW `registrationId` is minted (read it from `MinerRegistered` events).
-The catalog row for slug `fourcast-sports-intelligence` appears in
-`/api/miners` once the node indexes — node row ids are not contract
-registration ids. Check:
-
-```bash
-curl -sS https://devnode.telegraphprotocol.com/api/miners \
-  | python3 -c "import json,sys; print([m for m in json.load(sys.stdin) if 'fourcast' in (m.get('slug') or '')])"
-curl -sS -A 'fourcast-review/1.0' https://devnode.telegraphprotocol.com/api/miners \
-  | python3 -c "import json,sys; m=next(x for x in json.load(sys.stdin) if x.get('slug')=='fourcast-sports-intelligence'); print(m['id'], m['supported_intents'], m['yaml_url'], m.get('scores'))"
-```
-
-Log the new `registrationId`, tx, and YAML URL in `docs/HACKATHONS.md`.
+   ```bash
+   curl -sS https://devnode.telegraphprotocol.com/api/miners/6309
+   curl -sS https://devnode.telegraphprotocol.com/api/miners/6309/validation
+   curl -sS https://devnode.telegraphprotocol.com/api/miners \
+     | python3 -c "import json,sys; print([m for m in json.load(sys.stdin) if 'fourcast' in (m.get('slug') or '')])"
+   ```
 
 ## TxLINE Setup
 

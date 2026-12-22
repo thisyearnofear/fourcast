@@ -44,6 +44,8 @@ describe('public-event outcome extraction', () => {
     );
     assert.equal(yes.outcome, 'yes');
     assert.equal(yes.resolved_yes, true);
+    assert.equal(yes.evidence.quote_verified, true);
+    assert.match(yes.evidence.quote, /Carlos Alcaraz defeated Novak Djokovic/);
 
     const no = await resolveFromWikipedia(
       'Did Novak Djokovic win the 2024 Wimbledon men singles title?',

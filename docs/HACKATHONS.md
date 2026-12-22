@@ -14,6 +14,7 @@ relying on them.
 |---|---:|---|---|---|
 | Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 final day | transformers v5.28.0+ release race (pre-authorized watcher, cutoff 12-11 16:00 UTC); sync final ledger after close | podium out of reach (leader $71.85 confirmed, 2,439 entrants); bounty-quality evidence still unproven |
 | Telegraph Season II (H2) | Form submitted 2026-12-06; provisional notices from 2026-12-09, each with its own 72 h appeal | ✅ submitted, awaiting provisional notice | check Anjoman dashboard + submission email + Discord for the individual provisional-result notice; appeal any factual/scoring error within 72 h of it | results are sent per participant, not posted publicly; miner 6309 verified `active` + `EVENT_OUTCOME_RESOLUTION_GENERAL` approved 3/5 (routable) on 2026-12-11 |
+| Telegraph Season II Part 2 + Cascade | Part 2: 2027-01-01 23:59 UTC; Cascade initial target: 2026-12-25 | 🔴 active | deploy/repin the v1.2 outcome-evidence + calibration upgrade only after operator approval; obtain the official Cascade spec; collect independent mission consumption evidence | live host still serves pre-upgrade YAML; no public canonical Cascade spec found; Fourcast has only 4 verified served requests |
 | NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | judging closed 2026-11-18; results not publicly listed (checked 2026-12-11) — watch @NEARProtocol + submission email | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
@@ -144,6 +145,59 @@ relying on them.
 - **Not doing:** not resurrecting the paused agent lane — this entry is built on
   the miner + calibration + credibility surface, per the miner-first
   repositioning recorded below. Not entering more than one track.
+
+### Telegraph Season II Part 2 + Telegraph Cascade — 🔴 active, assessed 2026-12-22
+
+- **What changed:** after the main H2 submission, the organizer opened Part 2
+  (`$3,000`, 13 awards, deadline **2027-01-01 23:59 UTC**) and a separate
+  commercial Cascade build push with an initial delivery target of
+  **2026-12-25**. Part 2 has Miners/Providers, evaluator adapters, evaluation
+  pool material, and one smart-contract security award. There is **no Apps &
+  Agents track** in Part 2.
+- **Strategic position:** do not chase the commodity miner volume race. The
+  differentiated Fourcast lane is exact outcome resolution plus calibration:
+  downstream incident/consequence products need to know whether a claim later
+  resolved yes, resolved no, or must remain unknown. This complements rather
+  than duplicates uptime, DNS, news, threat, and generic incident-feed miners.
+- **Cascade specification caveat:** `/dashboard/apps/cascade` exists as a
+  client-rendered shell, but no approved public `cascade` app API or canonical
+  product specification was visible unauthenticated on 2026-12-22. Treat
+  competitor interpretations as market intelligence only. Obtain the official
+  requirements before building a bespoke Cascade application.
+- **Implemented locally in v1.2:** `telegraph-miner/src/eventOutcomeService.js`
+  is now the shared resolver used by `/event-outcome` and a thin
+  `/cascade-calibration` facade. Public-record outcomes carry
+  `evidence.quote` and `evidence.quote_verified`; venue outcomes carry market,
+  resolution-source, and rules provenance. Yes/no outcomes can be mapped to
+  Brier outcomes, while unresolved outcomes are explicitly excluded from
+  scoring rather than treated as failures. The facade copies the claim
+  verbatim and does not create a second semantic engine.
+- **Verification:** `npm test` in `telegraph-miner` passed **109/109** on
+  2026-12-22 after installing the small miner dependency set; `npm run
+  manifest:check` passed. These tests cover exact-quote evidence, winner/loser
+  yes/no behavior, wrong-year fail-closed behavior, unresolved omission of
+  `resolved_yes`, venue-evidence scoping, and Brier exclusion for unknowns.
+- **Deployment state:** v1.2 is not yet live. The public host still served the
+  old YAML hash `aac0cd44…1b49` and `/cascade-calibration` returned 404 when
+  checked on 2026-12-22. Deployment and on-chain `updateMiner` are operator
+  actions; the exact safe sequence is documented in
+  [`../telegraph-miner/README.md`](../telegraph-miner/README.md#update-the-registration-operator).
+- **Current network position:** registration **6309** is active/routable and
+  `EVENT_OUTCOME_RESOLUTION_GENERAL` validation is approved 3/5. The 2026-12-22
+  survey showed score **0.5523**, rank **6/37**, but only **4 requests served**
+  versus the leader's 229+. Low independent verified consumption is the main
+  commercial/evidence weakness; raw score comparisons are not statistically
+  meaningful at that volume.
+- **Evidence boundaries:** `quote_verified` means the exact normalized sentence
+  appears in the retrieved source extract. It does not prove the real-world
+  claim, causation, or business impact. A market-settlement record is valid for
+  the named market only. `verified: false` remains deliberate. Missing
+  `resolved_yes` means unresolved, never NO.
+- **Next actions:** confirm the Cascade specification; deploy and repin v1.2
+  only with explicit operator approval; produce a small receipted
+  mission-relevant calibration sample; recruit at least one independent
+  consumer; then consider the `EVENT_OUTCOME_RESOLUTION` evaluator-adapter lane
+  as a separate Part 2 contribution rather than claiming it as completed here.
 
 ### Telegraph Protocol Hackathon Season II (H2) — ✅ submitted 2026-12-06
 
