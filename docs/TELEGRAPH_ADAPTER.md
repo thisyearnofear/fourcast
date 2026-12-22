@@ -58,6 +58,28 @@ is currently active. New entries must beat the foundation baseline by at least
 2 pairs. Evaluation runs on the network's epoch cadence against hidden
 pool-sampled pairs.
 
+## Benchmark evidence (2026-12-22)
+
+Two independent benchmarks against the live runnable endpoint, both on inputs the
+adapter never trained on:
+
+- **Natural-format pool-style rows** (the 12 contributed evaluation-pool rows for
+  this family, deliberately disjoint from training): **12/12 = 100%** pairwise
+  ordering, wide margins (chosen +4.2…+5.9, rejected −2.3…−6.8).
+- **Adversarial hard benchmark** (12 handcrafted cases targeting subtle failure
+  modes): **11/12 = 91.7%**. Correct separations include winner-inversion in
+  confident JSON, prose-vs-json format crossing, non-event fabrication, lazy
+  deflection, negation traps and year substitution. Margins are thin on
+  detail-precision cases (right winner with wrong scoreline separated by only
+  ~0.2 logits) and the one failure is a terse correct answer losing to a detailed
+  fluent wrong answer — the quality/correctness confound. Both are explicit
+  targets for the next dataset iteration.
+
+A second format-diversified training run (real2, keccak `0xf9ed78c1…`) passed
+identical training gates and benchmarks equivalently; it is preserved as a
+ready replacement artifact. 1971 remains the registered competitor because the
+marginal benchmark difference did not justify resetting evaluation progress.
+
 ## Operational notes
 
 The runnable endpoint is served by the kit's unmodified `adapterexec` binary
