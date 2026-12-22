@@ -226,6 +226,12 @@ The key file is operator-local testnet signing material and is intentionally not
 
 Epoch `97` had not yet been anchored when first queried, so `GET /v1/blocks/97/deliveries/<receipt_hash>` initially returned `no block recorded for this epoch`. That endpoint should be checked later for final ledger inclusion; the receipt above is the immediate signed payment evidence.
 
+## Evaluator adapter (Season II Part 2)
+
+The trained `EVENT_OUTCOME_RESOLUTION` evaluator adapter — registration 1971,
+keccak `0x7bbd6f86…cbe01` — is documented with full training/validation evidence in
+[docs/TELEGRAPH_ADAPTER.md](TELEGRAPH_ADAPTER.md).
+
 ## Validation and catalogue status
 
 As of `2026-12-01T22:49:27Z`, node validation is complete:
