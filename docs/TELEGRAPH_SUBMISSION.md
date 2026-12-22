@@ -226,6 +226,19 @@ The key file is operator-local testnet signing material and is intentionally not
 
 Epoch `97` had not yet been anchored when first queried, so `GET /v1/blocks/97/deliveries/<receipt_hash>` initially returned `no block recorded for this epoch`. That endpoint should be checked later for final ledger inclusion; the receipt above is the immediate signed payment evidence.
 
+### Receipted consumption batch — positive, negative and non-event resolutions (2026-12-22)
+
+Four further paid consumptions through the Engine escrow path, all miner `6309`, intent `EVENT_OUTCOME_RESOLUTION_GENERAL`, `0.01` test USDC each, executed by the autonomous conditional-escrow agent wallet:
+
+| event | outcome | winner | signal hash (prefix) | artifact |
+| --- | --- | --- | --- | --- |
+| Did Spain win the UEFA Euro 2024 final? | yes | Spain | `0xb2f0832f85` | `docs/evidence/telegraph-consumption-euro2024-2026-12-22.json` |
+| Did Novak Djokovic win the Wimbledon 2024 men's singles final? | **no** | Carlos Alcaraz (actual winner named) | `0x715fdc1506` | `docs/evidence/telegraph-consumption-wimbledon-neg-2026-12-22.json` |
+| Did Argentina win the 2024 Copa América final? | yes | Argentina | `0x6492e6ded2` | `docs/evidence/telegraph-consumption-copa2024-2026-12-22.json` |
+| Did the 2024 FIFA World Cup final take place? | **unresolved** (no such event — correct fail-closed) | — | `0xd5686ba43c` | `docs/evidence/telegraph-consumption-nonevent-2026-12-22.json` |
+
+The batch demonstrates the resolution envelope end-to-end: affirmative resolution with verified evidence, negative resolution naming the actual winner rather than bare denial, and refusal to fabricate an outcome for an event that never happened.
+
 ## Evaluator adapter (Season II Part 2)
 
 The trained `EVENT_OUTCOME_RESOLUTION` evaluator adapter — registration 1971,

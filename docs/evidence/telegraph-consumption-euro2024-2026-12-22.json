@@ -1,0 +1,78 @@
+{
+  "schema": "fourcast-conditional-escrow-decision/v1",
+  "generated_at": "2026-12-22T17:05:42.426Z",
+  "network": "ethereum-sepolia-testnet",
+  "engine_miner_id": "6309",
+  "registration_id": "6309",
+  "agent_wallet": "0x8a1b6F62769318c4303a10B195C6f7073DEe4d2e",
+  "event": "Did Spain win the UEFA Euro 2024 final?",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did Spain win the UEFA Euro 2024 final?"
+      }
+    },
+    "amount_uusdc": "10000",
+    "nonce": "fourcast-conditional-ddfda5f5-98d7-4324-b1a3-1f0dc74b01bf"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 1855,
+    "miner_id": "6309",
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0xb2f0832f8580764a3f0421da63ac3d54b7ce36c594f1ad0da95a917b8ea51aa2",
+    "timestamp": "2026-12-22T17:05:42.249223942Z",
+    "payment_receipt": {
+      "receipt_hash": "0xc9a8014542a189ff0cc5f320a220a1039b691a4d48e053fdaeee143f8c98630c",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 251,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1797959142
+    }
+  },
+  "result": {
+    "as_of": "2026-12-22T17:05:42.175Z",
+    "event": "Did Spain win the UEFA Euro 2024 final?",
+    "evidence": {
+      "quote": "In front of a crowd of 65,600, Spain won the match 2–1 for their record-breaking fourth UEFA European Championship title (after 1964, 2008 and 2012), surpassing Germany as the sole record-winners of the competition.",
+      "quote_verified": true,
+      "relevance": 1.12,
+      "source": "wikipedia",
+      "title": "UEFA Euro 2024 final",
+      "trust_boundary": "The quote proves that the cited article contains this outcome sentence; it does not independently prove the underlying real-world claim.",
+      "type": "public_record_explicit_outcome"
+    },
+    "market": null,
+    "outcome": "yes",
+    "proof": null,
+    "resolved": true,
+    "resolved_at": null,
+    "resolved_yes": true,
+    "settlement_status": "resolved",
+    "sources": [
+      "https://en.wikipedia.org/wiki/UEFA_Euro_2024_final"
+    ],
+    "summary": "In front of a crowd of 65,600, Spain won the match 2–1 for their record-breaking fourth UEFA European Championship title (after 1964, 2008 and 2012), surpassing Germany as the sole record-winners of the competition. Source: English Wikipedia article \"UEFA Euro 2024 final\".",
+    "verified": false,
+    "winner": "Spain"
+  },
+  "decision": {
+    "action": "release_to_beneficiary",
+    "reason": "affirmative release condition resolved true",
+    "beneficiary": null
+  },
+  "limitations": [
+    "Ethereum Sepolia testnet evidence only; no production funds are released.",
+    "This CLI is the executable decision agent. A real escrow contract would consume the same outcome/receipt decision boundary.",
+    "Public-record and venue evidence are evidentiary inputs, not cryptographic Merkle proofs."
+  ]
+}
