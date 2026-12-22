@@ -14,7 +14,7 @@ relying on them.
 |---|---:|---|---|---|
 | Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 final day | transformers v5.28.0+ release race (pre-authorized watcher, cutoff 12-11 16:00 UTC); sync final ledger after close | podium out of reach (leader $71.85 confirmed, 2,439 entrants); bounty-quality evidence still unproven |
 | Telegraph Season II (H2) | Form submitted 2026-12-06; provisional notices from 2026-12-09, each with its own 72 h appeal | ✅ submitted, awaiting provisional notice | check Anjoman dashboard + submission email + Discord for the individual provisional-result notice; appeal any factual/scoring error within 72 h of it | results are sent per participant, not posted publicly; miner 6309 verified `active` + `EVENT_OUTCOME_RESOLUTION_GENERAL` approved 3/5 (routable) on 2026-12-11 |
-| Telegraph Season II Part 2 + Cascade | Part 2: 2027-01-01 23:59 UTC; Cascade initial target: 2026-12-25 | 🔴 active | repin registration 6309 (owner signature required) now that v1.2 is deployed; obtain the official Cascade spec; collect independent mission consumption evidence | v1.2 live on public host with matching YAML hash since 2026-12-22, on-chain pin still old; no public canonical Cascade spec found; Fourcast has only 4 verified served requests |
+| Telegraph Season II Part 2 + Cascade | Part 2: 2027-01-01 23:59 UTC; Cascade initial target: 2026-12-25 | 🔴 active | repin obtain the official Cascade spec; collect independent mission consumption evidence | v1.2 live AND pinned on-chain 2026-12-22 via updateMinerFor meta-tx relay tx 0xc0d5c09b…364a (node re-index pending); no public canonical Cascade spec found; Fourcast has only 4 verified served requests |
 | NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | judging closed 2026-11-18; results not publicly listed (checked 2026-12-11) — watch @NEARProtocol + submission email | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
@@ -177,17 +177,18 @@ relying on them.
   manifest:check` passed. These tests cover exact-quote evidence, winner/loser
   yes/no behavior, wrong-year fail-closed behavior, unresolved omission of
   `resolved_yes`, venue-evidence scoping, and Brier exclusion for unknowns.
-- **Deployment state (updated 2026-12-22):** v1.2 **is live** on the public
-  host. `/cascade-calibration` resolves the Manchester City 2023 FA Cup final
-  claim to yes with `brier_outcome: 1` nested in `calibration`, an unsupported
-  claim stays unresolved with Brier exclusion, `/event-outcome` carries
-  `quote_verified: true`, and the hosted YAML hash matches the committed file
-  exactly (`20cdde56…66e`). What remains is the on-chain `updateMiner` for
-  registration 6309, which only the owner wallet `0x55A5…7058` can sign (or
-  relay via `updateMinerFor`); validators are graded against the pinned YAML,
-  so the repin is what makes the upgrade visible to the network. The exact
-  sequence is documented in
-  [`../telegraph-miner/README.md`](../telegraph-miner/README.md#update-the-registration-operator).
+- **Deployment state (updated 2026-12-22):** v1.2 **is live and pinned
+  on-chain**. `/cascade-calibration` resolves the Manchester City 2023 FA Cup
+  final claim to yes with `brier_outcome: 1` nested in `calibration`, an
+  unsupported claim stays unresolved with Brier exclusion, `/event-outcome`
+  carries `quote_verified: true`, and the hosted YAML hash matches the
+  committed file exactly (`20cdde56…66e`). The on-chain repin of registration
+  **6309** was executed as an `updateMinerFor` meta-transaction: the owner
+  wallet `0x55A5…7058` signed the EIP-712 `UpdateMiner` payload in MetaMask
+  (no key exposure, no gas cost) and the conditional-escrow agent wallet
+  relayed it — tx `0xc0d5c09b263b420602539f0d8dd20453d5744c20e4f79a87fc956e63703a364a`,
+  zero bond charged (same intents). The node serves the old version until it
+  re-indexes; validation stays approved/routable meanwhile.
   Note the intent correction verified against the live diamond on 2026-12-22:
   canonical intents on the current Ethereum Sepolia diamond carry the
   `_GENERAL` suffix (`EVENT_OUTCOME_RESOLUTION_GENERAL`); the bare-name rule in

@@ -65,16 +65,17 @@ thin integration facade instead of a second semantic engine:
   Unknown is excluded from calibration rather than converted into a failure or
   zero-confidence score.
 
-**Deployment state (2026-12-22):** v1.2 is **live on the public host** —
+**Deployment state (2026-12-22):** v1.2 is **live and pinned on-chain**.
 `/cascade-calibration` answers correctly, `/event-outcome` evidence carries
 verified quotes, and the hosted YAML hash is
-`20cdde56951e0effea9919a2d57330eb77ec12bf0af4adfc0ae5fcbd239ec66e`. What is
-**not** done yet: on-chain registration 6309 still pins the old hash
-`aac0cd44…1b49`, so validators may still be graded against the pre-v1.2
-manifest. The `updateMiner` call must be signed by the owner wallet
-`0x55A5…7058` — see the operator section. Health shows `degraded` only because
-the TxLINE subscription lapsed on 2026-12-18; that affects the sports fixture
-fallback, not outcome resolution or calibration.
+`20cdde56951e0effea9919a2d57330eb77ec12bf0af4adfc0ae5fcbd239ec66e`.
+Registration 6309 was updated in place via `updateMinerFor` meta-transaction —
+tx `0xc0d5c09b263b420602539f0d8dd20453d5744c20e4f79a87fc956e63703a364a` —
+with the owner signing EIP-712 typed data and the relay paying gas; zero bond
+was charged because the intent list is unchanged. The node serves the prior
+version until it re-indexes the update event. Health shows `degraded` only
+because the TxLINE subscription lapsed on 2026-12-18; that affects the sports
+fixture fallback, not outcome resolution or calibration.
 
 The V2 manifest is `telegraph-v2.yaml`; legacy `telegraph.yaml` documents the retired Base Sepolia registration. Deploy is
 `git pull` + `npm ci` + `pm2 restart`, plus `MINER_SIGNING_KEY` in `.env.agent`
