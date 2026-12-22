@@ -22,7 +22,12 @@ keccak256.
 
 ## On-chain registration
 
-- tx: `0xa14f81ccbdfd94a7f7f4e2a0e5259f2a65c41cddd42a4246865dc3390808afd5` (block 12391031, Ethereum Sepolia)
+Current competitor: **registration 1981** (v3 artifact, superseding the v1 registration 1971 before evaluation began).
+
+- v3 tx: `0x65746906954e672a3aca0ffe7126241dd94373146ee479b988042de2394b0531` (block 12392142, Ethereum Sepolia)
+- v3 artifact: `EVENT_OUTCOME_RESOLUTION.safetensors` — keccak256 `0x854c4d417967264541efe058fa21c0e1de28d3348e63e0e9dfbd13ef72f2306f`, sha256 `cd36d799cba9fb1ea86db6e5da3aa144f133c62b2a1fc723c4e4e09864c794ea`
+- v3 host URL: https://github.com/thisyearnofear/fourcast/releases/download/telegraph-adapter-v3/EVENT_OUTCOME_RESOLUTION.safetensors (byte-identical verified)
+- v1 tx (superseded): `0xa14f81ccbdfd94a7f7f4e2a0e5259f2a65c41cddd42a4246865dc3390808afd5` (block 12391031, Ethereum Sepolia)
 - `registerWasm` on diamond `0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b`
 - intent prefix `EVENT_OUTCOME_RESOLUTION` (confirmed via `getPrefixes()`)
 - fee address `0x55A5705453Ee82c742274154136Fce8149597058` (same payout as miner 6309)
@@ -77,8 +82,18 @@ adapter never trained on:
 
 A second format-diversified training run (real2, keccak `0xf9ed78c1…`) passed
 identical training gates and benchmarks equivalently; it is preserved as a
-ready replacement artifact. 1971 remains the registered competitor because the
-marginal benchmark difference did not justify resetting evaluation progress.
+ready replacement artifact.
+
+A third run (real3 / registration 1981) added quality/correctness decoupling rows
+(terse correct answers that must beat detailed fabrications), deflection-mode rows
+(true-but-non-answering responses) and format-diverse rendering across 282 pairs.
+On an extended 18-case adversarial benchmark it scored **15/18 (83.3%)** against
+v1's 14/18 (77.8%), fixing the terse-correct failure with no regressions, and was
+registered as the replacement. Its remaining failures are instructive: deflective
+answers that state only true background facts still tie or beat resolutions by a
+fraction of a logit — the fact-verification foundation prior treats truthful
+non-answers as supported, and overriding that prior is the hardest remaining
+training problem.
 
 ## Operational notes
 
