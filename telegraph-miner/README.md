@@ -65,12 +65,16 @@ thin integration facade instead of a second semantic engine:
   Unknown is excluded from calibration rather than converted into a failure or
   zero-confidence score.
 
-**Deployment state:** these v1.2 changes are implemented in the local working
-tree but are **not live** until the VPS deployment below runs. As of 2026-12-22
-the public host still serves the old pinned YAML hash and `/cascade-calibration` returns 404.
-After deployment, `telegraph-v2.yaml` must be re-hashed and registration 6309
-updated; see the operator section. Do not claim the facade or expanded evidence
-in submission material until those steps have been performed and re-verified.
+**Deployment state (2026-12-22):** v1.2 is **live on the public host** —
+`/cascade-calibration` answers correctly, `/event-outcome` evidence carries
+verified quotes, and the hosted YAML hash is
+`20cdde56951e0effea9919a2d57330eb77ec12bf0af4adfc0ae5fcbd239ec66e`. What is
+**not** done yet: on-chain registration 6309 still pins the old hash
+`aac0cd44…1b49`, so validators may still be graded against the pre-v1.2
+manifest. The `updateMiner` call must be signed by the owner wallet
+`0x55A5…7058` — see the operator section. Health shows `degraded` only because
+the TxLINE subscription lapsed on 2026-12-18; that affects the sports fixture
+fallback, not outcome resolution or calibration.
 
 The V2 manifest is `telegraph-v2.yaml`; legacy `telegraph.yaml` documents the retired Base Sepolia registration. Deploy is
 `git pull` + `npm ci` + `pm2 restart`, plus `MINER_SIGNING_KEY` in `.env.agent`
@@ -352,6 +356,8 @@ new bytes first. Sequence:
    **6309** on the active Ethereum Sepolia diamond. Do **not** use a Register
    button (`registerMiner` duplicates the miner), do not reuse the legacy Base
    Sepolia diamond or registration 4878, and never paste the key into chat.
+   Registration 6309 is owned by the operator wallet `0x55A5…7058`; only that
+   wallet (or an `updateMinerFor` meta-transaction it signs) can update it.
 
    ```bash
    export DIAMOND="0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b"
@@ -361,8 +367,11 @@ new bytes first. Sequence:
    export FEE_ADDRESS="0x55A5705453Ee82c742274154136Fce8149597058"
    export MIN_PRICE=10000   # 0.01 USDC (6 decimals)
 
-   # Intent strings are the bare names. The node displays _GENERAL suffixes;
-   # passing the suffix makes MinerRegistryFacet revert.
+   # Intent strings on the current Ethereum Sepolia diamond carry the _GENERAL
+   # suffix: `isCanonicalIntent("EVENT_OUTCOME_RESOLUTION_GENERAL")` is true and
+   # the bare name is false (verified 2026-12-22; registration 6309 itself
+   # declares the suffixed string). The bare-name rule was correct on retired
+   # diamonds only — passing it now reverts the whole update.
    cast send "$DIAMOND" \
      "updateMiner(uint256,string,bytes32,address,uint256,string[])" \
      6309 \
@@ -370,17 +379,17 @@ new bytes first. Sequence:
      "$YAML_HASH" \
      "$FEE_ADDRESS" \
      "$MIN_PRICE" \
-     '["EVENT_OUTCOME_RESOLUTION"]' \
+     '["EVENT_OUTCOME_RESOLUTION_GENERAL"]' \
      --gas-limit 800000 \
      --rpc-url "$RPC" \
      --private-key "$MINER_PRIVATE_KEY"
    ```
 
 4. After confirmation, read the live node rather than trusting this document.
-   An update may deregister the prior row and mint a new contract
-   `registrationId`; read `MinerRegistered` events and update
-   `docs/HACKATHONS.md` plus this table with the actual id, transaction and
-   hash.
+   On the current diamond the update happens **in place** — the id stays 6309
+   (`MinerUpdated(id, id, miner)`; the bare-name era note about re-minted ids
+   applied to retired diamonds). Update `docs/HACKATHONS.md` with the
+   transaction and pinned hash.
 
    ```bash
    curl -sS https://devnode.telegraphprotocol.com/api/miners/6309
