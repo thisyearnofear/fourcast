@@ -12,29 +12,37 @@
 
 ## Operator checklist (the only manual steps)
 
-- [ ] **Sign in to anjoman.ai with wallet `0x55a5…7058` at least once** — this
+- [x] **Sign in to anjoman.ai with wallet `0x55a5…7058` at least once** — this
   is the account every entry files under, and the API refuses accounts that
   have never signed in (404). Part 1 used email-OTP; Part 2 submissions key on
   the *wallet* sign-in, so do it even though the account exists.
-- [ ] **Create an API key + claim testnet balance** on the dashboard — needed
-  for the Telegraph MCP request evidence (`details.mcp` is *required on all
-  three tracks*).
-- [ ] Confirm contact identity: contactName / contactEmail / discordUsername
-  (`quincybob`).
+- [x] **Create an API key + claim testnet balance** — done; the MCP evidence
+  was ultimately captured in wallet mode instead (hot wallet escrow), which the
+  rules equally satisfy.
+- [x] Contact identity confirmed: `quincybob` / account email / `quincybob`.
 - [ ] Sign or browser-submit the Fourcast miner entry (6309 is registered by
   `0x55a5…7058`; the hot key cannot sign for it). Everything else — 6898, the
   adapter, the eval rows — the agent files autonomously once the account exists.
-- [ ] Confirm the mission-slug mapping below before filing (editable later via
-  `Action: edit`, so not blocking).
+- [x] Mission mapping resolved from the dashboard catalog (see table note).
 
 ## Inventory of what we file
 
-| track | item | signing wallet | content status |
+| track | item | signing wallet | filing status |
 |---|---|---|---|
-| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | drafted below |
-| MINER | 6898 (Cognivern) | `0x8a1b…4d2e` (agent) | drafted below |
-| WASM | 1981 (real3 adapter) | `0x8a1b…4d2e` (agent) | drafted below |
-| EVAL | each admitted row hash | `0x8a1b…4d2e` (agent) | needs row-hash inventory at filing time |
+| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | **awaiting operator signature** — one-click kit prepared (`file-6309.html`, handoff below) |
+| MINER | 6898 (Cognivern) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `d95ec4fd-1445-4667-bdc4-49542f7d3108` |
+| WASM | 1981 (real3 adapter) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `a60396fb-e823-4b8a-a307-433d86cf566c` |
+| EVAL | 23 eligible row hashes | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — all 23 rows (12 EVENT_OUTCOME_RESOLUTION + 11 TASK_EXECUTION_QUALITY), verified against the server-side entry list; 11 quarantined rows (`needs_review`/`material_check_pending`) not filed |
+
+Filed contact identity: contactName `quincybob`, contactEmail `papaandthejimjams@gmail.com`
+(the account email on the Anjoman dashboard), discordUsername `quincybob`.
+Mission mapping (corrected from the dashboard catalog): `model-economy` (explicitly
+covers cybersecurity) + `conflict-intelligence` (public events / supply-chain risk)
+for the miners; `model-economy` for the adapter and eval rows.
+`details.mcp` on every entry: the epoch-261 Medibank assurance ask through
+telegraph-protocol-mcp 2.4.4 wallet mode — two receipted miner consumptions
+(FACT_CHECK via miner 6229, RESEARCH_QUERY) with before/after escrow accounting;
+redacted record at `docs/evidence/mcp-ask-medibank-epoch261.json`.
 
 ---
 
