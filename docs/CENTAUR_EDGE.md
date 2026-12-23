@@ -9,7 +9,26 @@ Social Edge is Fourcast's verified social-positioning surface, built on the
 Centaur turns public trader posts on X and Telegram into structured,
 source-backed trade events, open positions, and aggregate stats. `/edge`
 joins four Position Intelligence views — computed server-side by Centaur —
-with source-linked feed evidence and per-trader verified 1D/7D/30D track records:
+with source-linked feed evidence and per-trader verified 1D/7D/30D track records.
+
+On top of the raw views, Social Edge computes its own answer layer:
+
+- **Edge Verdicts** — one `STRONG`/`FOLLOW`/`NO EDGE` call per asset with a
+  signed score, confidence, and human-readable drivers. Weighs smart-money
+  gap, crowd-fade lean (inverted — smart money fades the crowd), early-opportunity
+  flow, trending drift, the audited 30D win rate of traders calling the asset,
+  and how many of those calls were earliest tracked. Rendered as a verdict
+  strip in the spotlight stage and as a per-row badge in the divergence table.
+- **First-vs-late call order** — every receipt is indexed against all feed
+  events for the same asset+direction: `firstCall` marks the earliest tracked
+  call ("Earliest call" badge) and `earlierCalls` counts prior joiners
+  ("joiner · N earlier"). Computed in `buildCallIndex`/`annotateCallOrder`
+  over a 160-item feed window; "first" means first observed in that window.
+- **Shareable verdict links** — `/edge?a=<SYMBOL>` deep-links to an asset's
+  spotlight, resolves server-side in `generateMetadata`, and unfurls a
+  dedicated `type=edge-verdict` OG card (`/api/og`) with the verdict, score,
+  confidence, and lead driver. The spotlight stage has a "Share verdict"
+  copy-link button.
 
 | View | Endpoint | Question it answers |
 |---|---|---|
@@ -27,9 +46,9 @@ On top of the live views, Social Edge adds:
 ## Files
 
 - `services/centaurService.js` — read-only client over `fetchWithBudget` (`x-api-key` auth, 60s cache, graceful null on failure).
-- `services/edgeAggregator.js` — 2-stage parallel assembler (runs `resolveAssets`, `getTraderStats`, and missing Smart Money feed backfill concurrently), strips Telegram HTML + trailing `t.co` shortlinks, and exposes `getEdgePayload()` + `getAssetEvidence(assetId)`.
+- `services/edgeAggregator.js` — 2-stage parallel assembler (runs `resolveAssets`, `getTraderStats`, and missing Smart Money feed backfill concurrently), strips Telegram HTML + trailing `t.co` shortlinks, annotates call order, computes Edge Verdicts, and exposes `getEdgePayload()` + `getAssetEvidence(assetId)`.
 - `app/api/edge/route.js` — `GET /api/edge` (and `?assetId=<id>`) with `Cache-Control: public, s-maxage=60, stale-while-revalidate=600`.
-- `app/api/og/route.js` — `type=route&name=edge` and `type=edge-receipt` dynamic OG image generation.
+- `app/api/og/route.js` — `type=route&name=edge`, `type=edge-receipt`, and `type=edge-verdict` dynamic OG image generation.
 - `app/edge/page.js` — Server Component entry point that SSR-hydrates `EdgeBoardClient` with zero client-fetch skeleton delay.
 - `app/edge/EdgeBoardClient.js` — interactive workbench over Fourcast's WebGL `LiquidField` and frosted `GlassPanel` instruments.
 

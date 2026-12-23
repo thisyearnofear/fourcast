@@ -437,6 +437,15 @@ function EvidenceList({ items, traderStats, perfWindow, windowLabel, loadingEvid
                 </span>
               )}
               <DirectionMark direction={item.direction} className="text-xs" />
+              {item.firstCall ? (
+                <span className="border border-[var(--color-accent)] bg-[var(--color-accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">
+                  Earliest call
+                </span>
+              ) : item.earlierCalls > 0 ? (
+                <span className="border border-[var(--color-rule)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--color-ink-faint)]">
+                  joiner · {item.earlierCalls} earlier
+                </span>
+              ) : null}
               {item.price != null && (
                 <span className="font-mono text-xs tabular-nums text-[var(--color-ink-muted)]">
                   @ {fmtPrice(item.price, item.quoteSymbol)}
@@ -483,8 +492,10 @@ function LeadDivergenceStage({
   sealedReceipt,
   sealing,
   onSealThesis,
+  verdict,
 }) {
   const [copiedHash, setCopiedHash] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   if (!row) return null;
   const asset = row.asset;
   const symbol = asset?.symbol || asset?.name || `Asset ${row.assetId}`;
@@ -502,6 +513,15 @@ function LeadDivergenceStage({
       await navigator.clipboard.writeText(activeSealed.hash);
       setCopiedHash(true);
       setTimeout(() => setCopiedHash(false), 1800);
+    } catch {}
+  };
+
+  const copyVerdictLink = async () => {
+    try {
+      const url = `${window.location.origin}/edge?a=${encodeURIComponent(symbol)}`;
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
     } catch {}
   };
 
@@ -575,6 +595,47 @@ function LeadDivergenceStage({
           <div className="mt-6">
             <TensionBar smart={row.smart} crowd={row.crowd} />
           </div>
+
+          {/* Edge Verdict — the one-answer layer on top of the raw views */}
+          {verdict && (
+            <div className="mt-5 border-l-2 border-[var(--color-accent)] bg-[var(--color-paper-deep)] px-4 py-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-faint)]">
+                  Edge verdict
+                </span>
+                {verdict.label === 'NO EDGE' ? (
+                  <span className="font-mono text-sm font-semibold uppercase tracking-[0.08em] text-[var(--color-ink-muted)]">
+                    No edge — signals conflict
+                  </span>
+                ) : (
+                  <span
+                    className="font-mono text-sm font-semibold uppercase tracking-[0.08em]"
+                    style={{
+                      color: verdict.side === 'long' ? 'var(--color-accent)' : 'var(--color-breach)',
+                    }}
+                  >
+                    {verdict.label} {verdict.side}
+                  </span>
+                )}
+                <span className="font-mono text-[11px] tabular-nums text-[var(--color-ink-faint)]">
+                  score {verdict.score > 0 ? '+' : ''}
+                  {verdict.score} · {verdict.confidence} confidence
+                </span>
+              </div>
+              {verdict.drivers?.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {verdict.drivers.slice(0, 3).map((d, i) => (
+                    <li
+                      key={i}
+                      className="font-mono text-[11px] leading-5 text-[var(--color-ink-muted)]"
+                    >
+                      · {d}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
           {/* Hairline split readouts (no nested bordered boxes inside GlassPanel) */}
           <div className="mt-5 grid grid-cols-1 divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
@@ -657,6 +718,15 @@ function LeadDivergenceStage({
               {isMarketNative ? `Trade ${symbol} Markets` : `Search Markets (${symbol})`}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
+            <button
+              type="button"
+              onClick={copyVerdictLink}
+              title="Copy a shareable link to this asset's edge verdict"
+              className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--color-rule-strong)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+            >
+              {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedLink ? 'Link copied' : 'Share verdict'}
+            </button>
           </div>
 
           {/* Persisted SHA-256 confirmation strip (left-rule only, no nested box) */}
@@ -1230,7 +1300,7 @@ function EdgeSkeleton() {
   );
 }
 
-export default function EdgeBoardClient({ initialData = null, initialTheses = [] }) {
+export default function EdgeBoardClient({ initialData = null, initialTheses = [], focusAssetId = null }) {
   const { mode: audienceMode } = useAudience();
   const audienceCfg = AUDIENCE_COPY[audienceMode] || AUDIENCE_COPY.analyst;
   const userChoseWindow = useRef(false);
@@ -1305,6 +1375,10 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
     () => ({ ...(data?.traderStats || {}), ...extraTraderStats }),
     [data?.traderStats, extraTraderStats]
   );
+  const verdictByAssetId = useMemo(
+    () => Object.fromEntries((data?.verdicts || []).map((v) => [v.assetId, v])),
+    [data?.verdicts]
+  );
 
   const ensureAssetEvidence = useCallback(
     async (assetId) => {
@@ -1332,6 +1406,15 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
     },
     [data?.feedByAsset, extraFeedByAsset, loadingAssetIds]
   );
+
+  // Deep link: /edge?a=<symbol> spotlights that asset's verdict on load.
+  const didFocusRef = useRef(false);
+  useEffect(() => {
+    if (didFocusRef.current || focusAssetId == null) return;
+    didFocusRef.current = true;
+    setSelectedAssetId(focusAssetId);
+    ensureAssetEvidence(focusAssetId);
+  }, [focusAssetId, ensureAssetEvidence]);
 
   const allSmartRows = useMemo(() => data?.views?.smartMoney?.results || [], [data]);
   const smartRows = useMemo(() => {
@@ -1394,8 +1477,8 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
       }
     }
     list.sort((a, b) => {
-      const scoreA = (a.text ? 2 : 0) + (a.hasStats ? 2 : 0);
-      const scoreB = (b.text ? 2 : 0) + (b.hasStats ? 2 : 0);
+      const scoreA = (a.text ? 2 : 0) + (a.hasStats ? 2 : 0) + (a.firstCall ? 1 : 0);
+      const scoreB = (b.text ? 2 : 0) + (b.hasStats ? 2 : 0) + (b.firstCall ? 1 : 0);
       if (scoreB !== scoreA) return scoreB - scoreA;
       return new Date(b.timeOfEvent || 0).getTime() - new Date(a.timeOfEvent || 0).getTime();
     });
@@ -1620,6 +1703,7 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
               <tbody className="divide-y divide-[var(--color-rule)]">
                 {smartRows.map((row) => {
                   const asset = row.asset;
+                  const verdict = verdictByAssetId[row.assetId];
                   const expanded = expandedAsset === row.assetId;
                   const isSpotlight = activeSpotlightRow?.assetId === row.assetId;
                   const evidence = mergedFeedByAsset[row.assetId] || [];
@@ -1650,6 +1734,20 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
                               <div className="text-[11px] text-[var(--color-ink-faint)]">
                                 {asset?.name}
                               </div>
+                              {verdict && verdict.label !== 'NO EDGE' && (
+                                <div
+                                  className="mt-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]"
+                                  style={{
+                                    color:
+                                      verdict.side === 'long'
+                                        ? 'var(--color-accent)'
+                                        : 'var(--color-breach)',
+                                  }}
+                                >
+                                  {verdict.label} {verdict.side} · {verdict.score > 0 ? '+' : ''}
+                                  {verdict.score}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -1796,6 +1894,7 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
           sealedReceipt={sealedReceipt}
           sealing={sealing}
           onSealThesis={handleSealThesis}
+          verdict={activeSpotlightRow ? verdictByAssetId[activeSpotlightRow.assetId] : null}
         />
 
         {/* Open evidence-strip vitals */}

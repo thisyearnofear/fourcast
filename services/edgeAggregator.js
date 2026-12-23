@@ -11,6 +11,9 @@ import {
 
 const MAX_FEED_ITEMS_PER_ASSET = 4;
 const MAX_TRADERS_WITH_STATS = 16;
+// Wider feed window so first-vs-late call ordering sees more history.
+const FEED_LIMIT = 160;
+const CALL_EPSILON_MS = 60_000;
 
 // Fresh for 90s, stale-while-revalidate out to 10min per server instance.
 // Paired with Vercel CDN s-maxage/SWR headers in /api/edge for global speed.
@@ -65,10 +68,46 @@ function collectAssetIds(...payloads) {
   return [...ids];
 }
 
-function compactFeedItem(item, assetId) {
+/**
+ * Index every feed event by (assetId, direction) so each receipt can be
+ * labelled as the earliest tracked call for that side or a later joiner —
+ * the first-vs-late signal copy-traders actually need. "First" means first
+ * observed inside Centaur's recent partner-feed window, not proven first ever.
+ */
+function buildCallIndex(feed) {
+  const index = new Map();
+  for (const item of listOf(feed)) {
+    for (const event of item.events || []) {
+      const assetId = event.assetId;
+      const dir = String(event.direction || '').toLowerCase();
+      if (assetId == null || !dir) continue;
+      const t = Date.parse(event.timeOfEvent || item.writtenAt || '') || 0;
+      const key = `${assetId}|${dir}`;
+      if (!index.has(key)) index.set(key, []);
+      index.get(key).push({ t });
+    }
+  }
+  for (const arr of index.values()) arr.sort((a, b) => a.t - b.t);
+  return index;
+}
+
+function annotateCallOrder(compact, assetId, callIndex) {
+  if (!compact || !callIndex) return compact;
+  const dir = String(compact.direction || '').toLowerCase();
+  if (!dir) return compact;
+  const entries = callIndex.get(`${assetId}|${dir}`);
+  if (!entries?.length) return compact;
+  const t = Date.parse(compact.timeOfEvent || compact.writtenAt || '') || 0;
+  const earlierCalls = entries.filter((e) => e.t < t - CALL_EPSILON_MS).length;
+  compact.earlierCalls = earlierCalls;
+  compact.firstCall = earlierCalls === 0 && t <= entries[0].t + CALL_EPSILON_MS;
+  return compact;
+}
+
+function compactFeedItem(item, assetId, callIndex) {
   const event = (item.events || []).find((e) => e.assetId === assetId) || item.events?.[0];
   if (!event) return null;
-  return {
+  const compact = {
     trader: {
       id: item.trader?.id ?? event.traderId ?? null,
       name: item.trader?.name ?? null,
@@ -86,6 +125,7 @@ function compactFeedItem(item, assetId) {
     sourceUrl: item.source?.url ?? null,
     text: sanitizeSourceText(item.source?.text),
   };
+  return annotateCallOrder(compact, assetId, callIndex);
 }
 
 function compactTraderStats(data) {
@@ -118,7 +158,7 @@ function compactTraderStats(data) {
   return map;
 }
 
-function bucketFeed(feed, allowedAssetSet, feedByAsset, seenTraderIds) {
+function bucketFeed(feed, allowedAssetSet, feedByAsset, seenTraderIds, callIndex) {
   for (const item of listOf(feed)) {
     for (const event of item.events || []) {
       const assetId = event.assetId;
@@ -126,13 +166,151 @@ function bucketFeed(feed, allowedAssetSet, feedByAsset, seenTraderIds) {
       if (allowedAssetSet && !allowedAssetSet.has(assetId)) continue;
       const bucket = (feedByAsset[assetId] ||= []);
       if (bucket.length >= MAX_FEED_ITEMS_PER_ASSET) continue;
-      const compact = compactFeedItem(item, assetId);
+      const compact = compactFeedItem(item, assetId, callIndex);
       if (!compact) continue;
       if (compact.sourceUrl && bucket.some((b) => b.sourceUrl === compact.sourceUrl)) continue;
       bucket.push(compact);
       if (compact.trader.id != null) seenTraderIds.add(compact.trader.id);
     }
   }
+}
+
+const DIR_SIGN = { long: 1, short: -1 };
+
+function dirSign(direction) {
+  return DIR_SIGN[String(direction || '').toLowerCase()] ?? 0;
+}
+
+function dirLabel(direction) {
+  const d = String(direction || '').toLowerCase();
+  return d === 'long' || d === 'short' ? d : null;
+}
+
+/**
+ * Edge Verdict — one answer per asset, computed from the four Position
+ * Intelligence views plus receipt quality. This is the "FOLLOW / NO EDGE"
+ * layer Centaur's raw views don't provide: it weighs smart-money gap,
+ * crowd-fade lean, early-opportunity flow, trending drift, and the audited
+ * 30D records of the traders actually calling it.
+ */
+function computeEdgeVerdicts({ views, feedByAsset, traderStats }) {
+  const byAsset = new Map();
+  const slot = (assetId) => {
+    if (assetId == null) return null;
+    if (!byAsset.has(assetId)) byAsset.set(assetId, {});
+    return byAsset.get(assetId);
+  };
+
+  for (const row of views.smartMoney?.results || []) {
+    const s = slot(row.assetId);
+    if (s) s.smart = row;
+  }
+  for (const row of views.crowdFade?.results || []) {
+    const s = slot(row.assetId);
+    if (s) s.fade = row;
+  }
+  for (const row of views.earlyOpportunities?.results || []) {
+    const s = slot(row.assetId);
+    if (s) s.early = row;
+  }
+  for (const row of views.trending?.results || []) {
+    const s = slot(row.assetId);
+    if (s) s.trend = row;
+  }
+
+  const verdicts = [];
+  for (const [assetId, sig] of byAsset) {
+    let score = 0;
+    const drivers = [];
+    let contributors = 0;
+
+    const smartDir = dirSign(sig.smart?.smart?.direction);
+    if (smartDir !== 0) {
+      contributors += 1;
+      const gap = Math.abs(sig.smart?.gap ?? 0);
+      score += smartDir * (1 + Math.min(gap, 15) / 15);
+      drivers.push(
+        `Smart money net ${dirLabel(sig.smart.smart.direction)} (gap ${gap.toFixed(1)}pp)`
+      );
+    }
+
+    const fadeDir = dirLabel(sig.fade?.fadeDirection || sig.fade?.direction);
+    if (fadeDir) {
+      contributors += 1;
+      const lean = -dirSign(fadeDir);
+      score += lean * 1.5;
+      drivers.push(
+        `Crowd crowded ${fadeDir}${sig.fade?.traderCount != null ? ` (${sig.fade.traderCount} traders)` : ''} — smart leans ${lean > 0 ? 'long' : 'short'}`
+      );
+    }
+
+    const earlyDir = dirLabel(sig.early?.direction);
+    if (earlyDir) {
+      contributors += 1;
+      score += dirSign(earlyDir);
+      drivers.push(
+        `Early opportunity ${earlyDir}${sig.early?.traderCount != null ? ` (${sig.early.traderCount} traders)` : ''}`
+      );
+    }
+
+    const trendDir = dirLabel(sig.trend?.direction);
+    if (trendDir) {
+      contributors += 1;
+      score += dirSign(trendDir) * 0.75;
+      drivers.push(`Trending positioning shifting ${trendDir}`);
+    }
+
+    // Receipt quality: audited 30D records of traders calling this asset,
+    // plus how many of those calls were the earliest tracked for their side.
+    const items = feedByAsset?.[assetId] || [];
+    const winRates = [];
+    let earliestCalls = 0;
+    for (const item of items) {
+      if (item.firstCall) earliestCalls += 1;
+      const stats = item.trader?.id != null ? traderStats?.[item.trader.id] : null;
+      const wr = stats?.d30?.winRatePercentage;
+      if (wr != null) winRates.push(wr);
+    }
+    const avgWinRate = winRates.length
+      ? winRates.reduce((a, b) => a + b, 0) / winRates.length
+      : null;
+    if (avgWinRate != null) {
+      score += ((avgWinRate - 50) / 50) * 0.5;
+      drivers.push(`Backing traders avg ${avgWinRate.toFixed(0)}% 30D win rate`);
+    }
+    if (earliestCalls > 0) {
+      score += Math.min(earliestCalls, 3) * 0.25;
+      drivers.push(`${earliestCalls} earliest tracked ${earliestCalls === 1 ? 'call' : 'calls'}`);
+    }
+
+    const abs = Math.abs(score);
+    const label = abs >= 3 ? 'STRONG' : abs >= 1.5 ? 'FOLLOW' : 'NO EDGE';
+    const side = label === 'NO EDGE' ? null : score > 0 ? 'long' : 'short';
+    const confidence =
+      contributors >= 3 && items.length > 0
+        ? 'high'
+        : contributors >= 2
+          ? 'medium'
+          : 'low';
+
+    verdicts.push({
+      assetId,
+      side,
+      score: Math.round(score * 10) / 10,
+      label,
+      confidence,
+      drivers: drivers.slice(0, 4),
+      stats: {
+        evidenceItems: items.length,
+        earliestCalls,
+        avgWinRate30d: avgWinRate != null ? Math.round(avgWinRate * 10) / 10 : null,
+        contributors,
+      },
+    });
+  }
+
+  verdicts.sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
+  return verdicts;
 }
 
 export async function buildEdgePayload() {
@@ -142,7 +320,7 @@ export async function buildEdgePayload() {
     getCrowdFade({ limit: 20 }),
     getEarlyOpportunities({ limit: 20 }),
     getTrending({ windowDays: 7, limit: 10 }),
-    getFeed({ limit: 60 }),
+    getFeed({ limit: FEED_LIMIT }),
   ]);
 
   const viewPayloads = [smartMoney, crowdFade, earlyOpportunities, trending];
@@ -150,9 +328,10 @@ export async function buildEdgePayload() {
   const assetIdSet = new Set(assetIds);
 
   // Bucket Stage-1 feed immediately so trader IDs are known BEFORE Stage 2.
+  const callIndex = buildCallIndex(feed);
   const feedByAsset = {};
   const seenTraderIds = new Set();
-  bucketFeed(feed, assetIdSet, feedByAsset, seenTraderIds);
+  bucketFeed(feed, assetIdSet, feedByAsset, seenTraderIds, callIndex);
 
   const smartAssetIds = listOf(smartMoney)
     .map((r) => r?.assetId)
@@ -174,8 +353,9 @@ export async function buildEdgePayload() {
   const traderStats = compactTraderStats(statsData);
 
   if (smartFeed) {
+    const smartCallIndex = buildCallIndex(smartFeed);
     const extraTraderIds = new Set();
-    bucketFeed(smartFeed, new Set(missingSmartIds), feedByAsset, extraTraderIds);
+    bucketFeed(smartFeed, new Set(missingSmartIds), feedByAsset, extraTraderIds, smartCallIndex);
     const unscored = [...extraTraderIds]
       .filter((id) => !traderStats[id])
       .slice(0, 6);
@@ -199,16 +379,19 @@ export async function buildEdgePayload() {
     };
   };
 
+  const views = {
+    smartMoney: withAssets(smartMoney),
+    crowdFade: withAssets(crowdFade),
+    earlyOpportunities: withAssets(earlyOpportunities),
+    trending: withAssets(trending),
+  };
+
   return {
     configured: true,
     generatedAt: new Date().toISOString(),
     assets,
-    views: {
-      smartMoney: withAssets(smartMoney),
-      crowdFade: withAssets(crowdFade),
-      earlyOpportunities: withAssets(earlyOpportunities),
-      trending: withAssets(trending),
-    },
+    views,
+    verdicts: computeEdgeVerdicts({ views, feedByAsset, traderStats }),
     feedByAsset,
     traderStats,
     meta: {
@@ -259,10 +442,11 @@ export async function getAssetEvidence(assetId) {
   const numericId = Number(assetId);
   if (!Number.isFinite(numericId)) return { assetId, items: [], traderStats: {} };
 
-  const feed = await getFeed({ assetIds: String(numericId), limit: 6 });
+  const feed = await getFeed({ assetIds: String(numericId), limit: 12 });
+  const callIndex = buildCallIndex(feed);
   const feedByAsset = {};
   const traderIds = new Set();
-  bucketFeed(feed, new Set([numericId]), feedByAsset, traderIds);
+  bucketFeed(feed, new Set([numericId]), feedByAsset, traderIds, callIndex);
   const items = feedByAsset[numericId] || [];
   const ids = [...traderIds].slice(0, 6);
   const statsData = ids.length ? await getTraderStats(ids) : null;

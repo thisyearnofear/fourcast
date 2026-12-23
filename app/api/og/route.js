@@ -56,6 +56,10 @@ export async function GET(req) {
     return renderEdgeReceiptOG(searchParams);
   }
 
+  if (type === "edge-verdict") {
+    return renderEdgeVerdictOG(searchParams);
+  }
+
   if (type === "calibration") {
     return renderCalibrationOG(searchParams);
   }
@@ -1532,6 +1536,152 @@ async function renderEdgeReceiptOG(searchParams) {
                 </span>
                 <span style={{ fontSize: "40px", fontWeight: 700, color: BRAND_HEX.inkMuted, marginTop: "4px" }}>
                   {calls}
+                </span>
+              </div>
+            )}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <span style={{ fontSize: "15px", color: BRAND_HEX.accent }}>fourcastapp.vercel.app/edge</span>
+            <span style={{ fontSize: "13px", color: BRAND_HEX.inkFaint, marginTop: "4px" }}>
+              Verified via @centaur_io Position Intelligence
+            </span>
+          </div>
+        </div>
+      </div>
+    ),
+    await ogOptions()
+  );
+}
+
+/**
+ * OG card for a shareable Social Edge verdict (/edge?a=<symbol>).
+ * Query params: asset, side (long|short), label (STRONG|FOLLOW|NO EDGE),
+ * score, confidence, driver, win.
+ */
+async function renderEdgeVerdictOG(searchParams) {
+  const asset = (searchParams.get("asset") || "MARKET").slice(0, 20);
+  const side = (searchParams.get("side") || "").toLowerCase();
+  const label = (searchParams.get("label") || "NO EDGE").toUpperCase();
+  const score = searchParams.get("score");
+  const confidence = (searchParams.get("confidence") || "").toLowerCase();
+  const driver = (searchParams.get("driver") || "Smart-money positioning vs the crowd, verified via Centaur.").slice(0, 140);
+  const win = searchParams.get("win");
+
+  const noEdge = label === "NO EDGE" || !side;
+  const sideColor = side === "long" ? BRAND_HEX.accent : BRAND_HEX.breach;
+  const headline = noEdge ? "NO EDGE" : `${label} ${side.toUpperCase()}`;
+  const scoreNum = score != null && !Number.isNaN(Number(score)) ? Number(score) : null;
+  const winNum = win != null && !Number.isNaN(Number(win)) ? Math.max(0, Math.min(100, Number(win))) : null;
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          height: "100%",
+          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          backgroundColor: BRAND_HEX.paperDeep,
+          color: BRAND_HEX.ink,
+          fontFamily: OG_FONTS,
+          position: "relative",
+          padding: "56px 64px",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(circle at 86% 12%, rgba(99,240,168,0.16), transparent 42%), radial-gradient(circle at 12% 88%, rgba(253,116,102,0.10), transparent 42%)",
+          }}
+        />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <span style={{ fontSize: "24px", fontWeight: 700, color: BRAND_HEX.ink }}>fourcast</span>
+            <span
+              style={{
+                fontSize: "13px",
+                padding: "5px 12px",
+                border: "1px solid rgba(99,240,168,0.35)",
+                background: "rgba(99,240,168,0.12)",
+                color: BRAND_HEX.accent,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+              }}
+            >
+              SOCIAL EDGE VERDICT
+            </span>
+          </div>
+          <span style={{ fontSize: "28px", fontWeight: 700, color: BRAND_HEX.ink }}>{asset}</span>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", marginTop: "36px", position: "relative" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "28px",
+            }}
+          >
+            <span
+              style={{
+                fontSize: "88px",
+                fontWeight: 700,
+                lineHeight: 1,
+                letterSpacing: "-0.02em",
+                color: noEdge ? BRAND_HEX.inkMuted : sideColor,
+              }}
+            >
+              {headline}
+            </span>
+            {scoreNum != null && (
+              <span style={{ fontSize: "44px", fontWeight: 700, color: BRAND_HEX.inkMuted }}>
+                {`${scoreNum > 0 ? "+" : ""}${scoreNum}`}
+              </span>
+            )}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: "26px",
+              paddingLeft: "24px",
+              borderLeft: `4px solid ${noEdge ? BRAND_HEX.inkMuted : BRAND_HEX.accent}`,
+              fontSize: "30px",
+              lineHeight: 1.32,
+              color: BRAND_HEX.ink,
+              fontFamily: "'DM Sans', system-ui",
+              maxWidth: "1040px",
+            }}
+          >
+            {`“${driver}”`}
+          </div>
+          {confidence && (
+            <div style={{ display: "flex", marginTop: "18px", fontSize: "16px", color: BRAND_HEX.inkFaint, letterSpacing: "0.14em", textTransform: "uppercase" }}>
+              {`${confidence} confidence · live Centaur positioning`}
+            </div>
+          )}
+        </div>
+
+        <div
+          style={{
+            marginTop: "auto",
+            paddingTop: "28px",
+            borderTop: "1px solid rgba(242,238,227,0.14)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            position: "relative",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "36px" }}>
+            {winNum != null && (
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <span style={{ fontSize: "13px", color: BRAND_HEX.inkFaint, letterSpacing: "0.14em" }}>
+                  AVG 30D WIN RATE
+                </span>
+                <span style={{ fontSize: "40px", fontWeight: 700, color: BRAND_HEX.ink, marginTop: "4px" }}>
+                  {`${winNum.toFixed(0)}%`}
                 </span>
               </div>
             )}
