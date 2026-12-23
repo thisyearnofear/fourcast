@@ -38,7 +38,7 @@ function compactWhitespace(value) {
 export function outcomeEvidence(answer) {
   if (!answer) return null;
 
-  if (answer.evidence?.type === 'wikipedia_explicit_outcome') {
+  if (answer.evidence?.type === 'wikipedia_explicit_outcome' || answer.evidence?.type === 'wikipedia_explicit_occurrence') {
     return {
       type: 'public_record_explicit_outcome',
       source: answer.source ?? 'wikipedia',

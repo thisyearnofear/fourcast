@@ -112,3 +112,100 @@ describe('public-event outcome extraction', () => {
     assert.equal(got.metadata.resolution_status, 'settled');
   });
 });
+
+const MOVEIT_2023 = {
+  title: '2023 MOVEit data breach',
+  extract:
+    'In May 2023, a critical vulnerability in the MOVEit managed file transfer software was discovered. The discovery of this vulnerability triggered a wave of cyberattacks and data breaches. Exploited by the ransomware group CL0P, the flaw enabled unauthorized access to sensitive databases, leading to the compromise of over 2,700 organizations and exposing the personal data of approximately 93.3 million individuals. The breach had far-reaching effects across sectors like healthcare, finance, and government, emphasizing the systemic risks inherent in the interconnected nature of the digital supply chain.',
+};
+
+describe('occurrence-proposition resolution', () => {
+  it('detects occurrence propositions and rejects contest or negated ones', () => {
+    assert.equal(
+      __testing.occurrenceProposition('Did the CL0P ransomware group exploit the MOVEit Transfer vulnerability in 2023?'),
+      'the CL0P ransomware group exploit the MOVEit Transfer vulnerability in 2023',
+    );
+    assert.equal(__testing.occurrenceProposition('Did Spain win the UEFA Euro 2024 final?'), null);
+    assert.equal(__testing.occurrenceProposition('Was Carlos Alcaraz the winner of Wimbledon 2024?'), null);
+    assert.equal(__testing.occurrenceProposition('Did the breach not affect healthcare?'), null);
+    assert.equal(__testing.occurrenceProposition('Short?'), null);
+  });
+
+  it('resolves a confirmed occurrence proposition yes with verified quote', async () => {
+    const got = await resolveFromWikipedia(
+      'Did the CL0P ransomware group exploit the MOVEit vulnerability in 2023?',
+      wikiMock(MOVEIT_2023),
+    );
+    assert.equal(got.outcome, 'yes');
+    assert.equal(got.resolved_yes, true);
+    assert.equal(got.winner, null);
+    assert.equal(got.evidence.type, 'wikipedia_explicit_occurrence');
+    assert.equal(got.evidence.quote_verified, true);
+    assert.ok(got.evidence.coverage >= 0.85);
+  });
+
+  it('verifies comparative numeric claims arithmetically', async () => {
+    const got = await resolveFromWikipedia(
+      'Did the 2023 MOVEit data breach compromise more than 2,000 organizations?',
+      wikiMock(MOVEIT_2023),
+    );
+    assert.equal(got.outcome, 'yes');
+  });
+
+  it('stays unresolved when the numeric claim contradicts the record', async () => {
+    const got = await resolveFromWikipedia(
+      'Did the 2023 MOVEit data breach compromise more than 5,000 organizations?',
+      wikiMock(MOVEIT_2023),
+    );
+    assert.equal(got, null);
+  });
+
+  it('stays unresolved for a false premise the record does not support', async () => {
+    const got = await resolveFromWikipedia(
+      'Did the 2023 MOVEit data breach originate from a vulnerability in Microsoft Exchange Server?',
+      wikiMock(MOVEIT_2023),
+    );
+    assert.equal(got, null);
+  });
+
+  it('stays unresolved when the year does not match the record', async () => {
+    const got = await resolveFromWikipedia(
+      'Did the CL0P ransomware group exploit the MOVEit vulnerability in 2019?',
+      wikiMock(MOVEIT_2023),
+    );
+    assert.equal(got, null);
+  });
+
+  it('keeps loser-trap contest questions on the strict contest path', async () => {
+    const fetchImpl = wikiMock(WIMBLEDON_2024);
+    const got = await resolveFromWikipedia(
+      'Did Novak Djokovic win the 2024 Wimbledon men singles title?',
+      fetchImpl,
+    );
+    assert.equal(got.outcome, 'no');
+  });
+
+  it('numeric claim confirmation unit-tests', () => {
+    assert.equal(
+      __testing.numericClaimsConfirmed(
+        'the breach compromise more than 2,000 organizations',
+        'leading to the compromise of over 2,700 organizations and exposing data',
+      ),
+      true,
+    );
+    assert.equal(
+      __testing.numericClaimsConfirmed(
+        'the breach compromise more than 2,000 organizations',
+        'leading to the compromise of over 900 organizations',
+      ),
+      false,
+    );
+    assert.equal(
+      __testing.numericClaimsConfirmed(
+        'the breach expose 93.3 million individuals',
+        'no numbers here',
+      ),
+      true,
+    );
+  });
+});

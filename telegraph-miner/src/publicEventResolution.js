@@ -46,7 +46,14 @@ function searchVariants(event) {
   const stripped = clean
     .replace(/[?!.]+$/g, '')
     .replace(/^(did|does|do|was|were|is|are|has|have|had)\s+/i, '');
-  return unique([tokens(clean).join(' '), stripped, clean]).slice(0, 3);
+  // Quantity phrases ("more than 2,000") are verification constraints, not
+  // topical content — keeping them in the search query starves the index.
+  const contentOnly = stripped
+    .replace(/(?:more than|over|at least|exceeding|approximately|nearly|about|around)\s+[\d,]+(?:\.\d+)?\s*(?:million|billion|thousand)?/gi, ' ')
+    .replace(/\b(?:more than|over|at least|exceeding)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return unique([tokens(clean).join(' '), stripped, contentOnly, clean]).slice(0, 4);
 }
 
 async function wikiApi(params, fetchImpl = fetch) {
@@ -192,6 +199,129 @@ function outcomeFromExtract(extract) {
   return null;
 }
 
+const OCCURRENCE_AUX = /^(?:did|does|do|was|were|is|are|has|have|had)\s+/i;
+const CONTEST_MARKERS = /\b(?:win|won|wins|beat|beats|defeat|defeats|defeated|claim|claims|claimed|secure|secures|secured|capture|captured|retain|retained|champion|champions|championship|winner|victorious|victory|pole position|finalist|runner-up|title)\b/i;
+const OCCURRENCE_NEGATION = /\b(?:not|never|no)\b/i;
+
+/**
+ * Occurrence-style propositions ask whether something happened ("Did the CL0P
+ * group exploit the MOVEit vulnerability?") rather than who won a contest.
+ * They are only eligible when no contest marker is present: winner-style
+ * questions must stay on the strict winner/loser path, because a loser's name
+ * also appears in the outcome sentence and a token-coverage test cannot tell
+ * the winner from the runner-up. Returns null whenever in doubt.
+ */
+function occurrenceProposition(event) {
+  const text = String(event || '').replace(/\s+/g, ' ').trim().replace(/[?!.]+$/g, '');
+  if (!OCCURRENCE_AUX.test(text)) return null;
+  if (CONTEST_MARKERS.test(text)) return null;
+  if (OCCURRENCE_NEGATION.test(text)) return null;
+  const stripped = text.replace(OCCURRENCE_AUX, '').trim();
+  if (stripped.length < 12) return null;
+  return stripped;
+}
+
+function stemMatch(token, haySet) {
+  if (haySet.has(token)) return true;
+  if (token.length < 4) return false;
+  for (const candidate of haySet) {
+    if (candidate.length < 4) continue;
+    if (candidate.startsWith(token) || token.startsWith(candidate)) return true;
+  }
+  return false;
+}
+
+function parseScaledNumber(raw, scale) {
+  const value = Number(String(raw || '').replace(/,/g, ''));
+  if (!Number.isFinite(value)) return null;
+  const multiplier = /million/i.test(scale || '') ? 1e6 : /billion/i.test(scale || '') ? 1e9 : /thousand/i.test(scale || '') ? 1e3 : 1;
+  return value * multiplier;
+}
+
+/**
+ * Comparative numeric claims ("more than 2,000 organizations") must verify
+ * arithmetically against an explicit number with the same unit in the extract.
+ * Returns true when every such claim is confirmed, false when any claim cannot
+ * be confirmed — the proposition then stays unresolved rather than guessed.
+ */
+function numericClaimsConfirmed(proposition, head) {
+  const claims = [];
+  const claimRe = /(?:more than|over|at least|exceeding)\s+([\d,]+(?:\.\d+)?)\s*(million|billion|thousand)?\s+([a-z]+)/gi;
+  let match;
+  while ((match = claimRe.exec(proposition))) {
+    claims.push({ threshold: parseScaledNumber(match[1], match[2]), unit: match[3].toLowerCase() });
+  }
+  if (!claims.length) return true;
+
+  const numbers = [];
+  const numRe = /([\d,]+(?:\.\d+)?)\s*(million|billion|thousand)?\s+([a-z]+)/gi;
+  while ((match = numRe.exec(head))) {
+    const value = parseScaledNumber(match[1], match[2]);
+    if (value != null) numbers.push({ value, unit: match[3].toLowerCase() });
+  }
+
+  return claims.every((claim) => {
+    const unitStem = claim.unit.slice(0, 5);
+    return numbers.some((row) => row.unit.slice(0, 5) === unitStem && row.value >= claim.threshold);
+  });
+}
+
+/**
+ * Confirm an occurrence proposition against an article extract. Conservative
+ * by construction: every content token of the proposition must be visible in
+ * the extract head (stem-tolerant), years must match exactly, numeric claims
+ * must verify arithmetically, and anything short of that is unresolved rather
+ * than "no" — absence of evidence is not evidence of absence.
+ */
+function occurrenceConfirmation(proposition, extract) {
+  const head = compactWhitespace(String(extract || '').replace(/==\s*[^=]+?\s*==/g, ' ')).slice(0, 2600);
+  if (!head) return null;
+  // Comparative quantity phrases are question phrasing, not content: they are
+  // verified arithmetically by numericClaimsConfirmed instead of by coverage.
+  const contentText = String(proposition)
+    .replace(/(?:more than|over|at least|exceeding|approximately|nearly|about|around)\s+[\d,]+(?:\.\d+)?\s*(?:million|billion|thousand)?/gi, ' ')
+    .replace(/\b(?:more than|over|at least|exceeding)\b/gi, ' ');
+  const propTokens = tokens(contentText).filter((token) => !/^\d+$/.test(token));
+  if (propTokens.length < 3) return null;
+
+  const years = proposition.match(/\b(?:19|20)\d{2}\b/g) || [];
+  if (years.some((year) => !head.includes(year))) return null;
+
+  const hayTokens = new Set(tokens(head));
+  const hits = propTokens.filter((token) => stemMatch(token, hayTokens));
+  const coverage = hits.length / propTokens.length;
+  if (coverage < 0.85) return null;
+  if (!numericClaimsConfirmed(proposition, head)) return null;
+
+  const sentences = head.split(/(?<=[.!?])\s+/).slice(0, 12);
+  // Weight tokens by inverse sentence frequency so the quote prefers the
+  // proposition's discriminative terms ("healthcare") over ubiquitous ones.
+  const df = new Map();
+  const sentenceTokenSets = sentences.map((sentence) => new Set(tokens(sentence)));
+  for (const token of propTokens) {
+    df.set(token, sentenceTokenSets.filter((set) => stemMatch(token, set)).length || 1);
+  }
+  let quote = null;
+  let quoteScore = 0;
+  let quoteHits = 0;
+  for (const set of sentenceTokenSets) {
+    let score = 0;
+    let hits = 0;
+    for (const token of propTokens) {
+      if (!stemMatch(token, set)) continue;
+      hits += 1;
+      score += 1 / df.get(token);
+    }
+    if (hits >= Math.min(3, propTokens.length) && score > quoteScore) {
+      quoteScore = score;
+      quoteHits = hits;
+      quote = sentences[sentenceTokenSets.indexOf(set)];
+    }
+  }
+  if (!quote || quoteHits < Math.min(3, propTokens.length)) return null;
+  return { quote, coverage };
+}
+
 
 function compactWhitespace(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();
@@ -314,6 +444,38 @@ export async function resolveFromWikipedia(event, fetchImpl = fetch) {
 
   const titles = await searchTitles(question, fetchImpl);
   const pages = await fetchExtracts(titles, fetchImpl);
+
+  const proposition = occurrenceProposition(question);
+  if (proposition && !claimedSubject(question)) {
+    const relevant = pages
+      .map((page) => ({ ...page, relevance: pageRelevance(question, page.title, page.extract) }))
+      .filter((page) => page.relevance >= 0.34)
+      .sort((a, b) => b.relevance - a.relevance);
+
+    for (const page of relevant) {
+      const confirmation = occurrenceConfirmation(proposition, page.extract);
+      if (!confirmation) continue;
+      return {
+        outcome: 'yes',
+        resolved: true,
+        resolved_yes: true,
+        winner: null,
+        resolved_at: null,
+        sources: [`https://en.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`],
+        summary: `${confirmation.quote} Source: English Wikipedia article "${page.title}".`,
+        evidence: {
+          type: 'wikipedia_explicit_occurrence',
+          title: page.title,
+          quote: confirmation.quote,
+          quote_verified: compactWhitespace(page.extract).includes(compactWhitespace(confirmation.quote)),
+          relevance: Number(page.relevance.toFixed(3)),
+          coverage: Number(confirmation.coverage.toFixed(3)),
+        },
+      };
+    }
+    return null;
+  }
+
   const candidates = [];
 
   for (const page of pages) {
@@ -439,4 +601,7 @@ export const __testing = {
   pageRelevance,
   contextCompatible,
   searchVariants,
+  occurrenceProposition,
+  occurrenceConfirmation,
+  numericClaimsConfirmed,
 };
