@@ -174,13 +174,14 @@ export async function reconcileDueEdgeTheses({
     if (fetchSpotPrices) {
       priceByAssetId = await fetchSpotPrices([...assetIdsNeeded]);
     } else {
-      const centaur = (await import('./centaurService.js')).default;
-      const resolved = await centaur.resolveAssets([...assetIdsNeeded]);
-      for (const [id, asset] of Object.entries(resolved || {})) {
-        const price = Number(asset?.price ?? asset?.currentPrice ?? asset?.spotPrice);
-        if (Number.isFinite(price) && price > 0) {
-          priceByAssetId[Number(id)] = price;
-        }
+      // Centaur exposes no quote endpoint — current prices only ride inside
+      // signal view rows. resolveAssets returns catalog metadata without
+      // prices, which is why reconciliation must read the payload views.
+      const { getEdgePayload } = await import('./edgeAggregator.js');
+      const { collectViewPrices } = await import('./edgeVerdictTracker.js');
+      const payload = await getEdgePayload();
+      for (const [id, v] of collectViewPrices(payload).entries()) {
+        priceByAssetId[Number(id)] = v.price;
       }
     }
 

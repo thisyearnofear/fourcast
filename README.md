@@ -29,7 +29,7 @@ Three pillars, working as one system:
 
 Status is tracked in [docs/EXECUTION_PLAN.md](docs/EXECUTION_PLAN.md) and [docs/SURFACES.md](docs/SURFACES.md) (dated, read from running services — not aspirational).
 
-- **Social Edge** — [`/edge`](https://fourcastapp.vercel.app/edge): a consensus board built on [Centaur](https://centaur.io)'s verified-trader data (smart-money vs crowd positioning, crowd-fade, early opportunities, trending) with source-linked trade evidence and trader track records. Entry for the Centaur Builder Challenge — see [docs/CENTAUR_EDGE.md](docs/CENTAUR_EDGE.md) for the data flow and setup (`CENTAUR_API_KEY`).
+- **Social Edge** — [`/edge`](https://fourcastapp.vercel.app/edge): verified-trader positioning turned into sealed, self-scoring calls. Edge Verdicts (`STRONG`/`FOLLOW`/`NO EDGE` per asset) are SHA-256 sealed with spot prices before outcomes and reconciled at 7D/30D — the board shows its own hit rate. Provider-agnostic (Centaur → Socialscan → keyless preview fixture), with trader pods, basket equity curves, source-linked receipts, and MCP tools (`edge_verdict`, `edge_receipts`, `edge_pod`). Try it with zero keys: `npm install && npm run dev` → `/edge` renders from the preview snapshot. See [docs/CENTAUR_EDGE.md](docs/CENTAUR_EDGE.md).
 
 ## Tech stack
 

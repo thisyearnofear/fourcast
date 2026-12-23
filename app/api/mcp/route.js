@@ -293,12 +293,21 @@ async function handleToolCall(name, args) {
         return { content: [{ type: 'text', text: `No tracked asset matching "${args.asset}".` }], isError: true };
       }
       const verdict = (payload.verdicts || []).find((v) => v.assetId === asset.id) || null;
+      // Track record: how often sealed verdicts proved directionally correct
+      // over their 7D/30D windows — the trust context for the live call.
+      let trackRecord = null;
+      try {
+        const { listEdgeVerdicts } = await import('@/services/db');
+        const { summarizeVerdictTrackRecord } = await import('@/services/edgeVerdictTracker');
+        trackRecord = summarizeVerdictTrackRecord(await listEdgeVerdicts(100));
+      } catch { /* track record is additive — never break the verdict lookup */ }
       return {
         content: [{
           type: 'text',
           text: JSON.stringify({
             asset: { id: asset.id, symbol: asset.symbol, name: asset.name },
             verdict,
+            trackRecord,
             provider: payload.provider || 'centaur',
             generatedAt: payload.generatedAt,
             share_url: `${APP_URL}/edge?a=${encodeURIComponent(asset.symbol || asset.name)}`,

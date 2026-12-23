@@ -1949,5 +1949,111 @@ export async function recordEdgeThesisReconciliation({
   return { success: true };
 }
 
+// ── Edge verdicts: auto-sealed directional calls + reconciliation ──────────
+
+export async function saveEdgeVerdict(verdict) {
+  await migrationsReady;
+  await execute(
+    `INSERT OR IGNORE INTO edge_verdicts (
+      hash, asset_id, symbol, asset_name, label, side, score, confidence,
+      spot_price, drivers, snapshot_json, captured_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      verdict.hash,
+      verdict.assetId,
+      verdict.symbol,
+      verdict.assetName ?? null,
+      verdict.label,
+      verdict.side,
+      verdict.score ?? null,
+      verdict.confidence ?? null,
+      verdict.spotPrice ?? null,
+      JSON.stringify(verdict.drivers || []),
+      verdict.snapshotJson,
+      verdict.capturedAt,
+    ]
+  );
+  return { success: true };
+}
+
+function mapEdgeVerdictRow(r) {
+  return {
+    hash: r.hash,
+    assetId: r.asset_id,
+    symbol: r.symbol,
+    assetName: r.asset_name,
+    label: r.label,
+    side: r.side,
+    score: r.score,
+    confidence: r.confidence,
+    spotPrice: r.spot_price,
+    drivers: (() => { try { return JSON.parse(r.drivers || '[]'); } catch { return []; } })(),
+    capturedAt: r.captured_at,
+    reconciled7dPrice: r.reconciled_7d_price ?? null,
+    reconciled7dReturnPct: r.reconciled_7d_return_pct ?? null,
+    reconciled7dOutcome: r.reconciled_7d_outcome ?? null,
+    reconciled7dAt: r.reconciled_7d_at ?? null,
+    reconciled30dPrice: r.reconciled_30d_price ?? null,
+    reconciled30dReturnPct: r.reconciled_30d_return_pct ?? null,
+    reconciled30dOutcome: r.reconciled_30d_outcome ?? null,
+    reconciled30dAt: r.reconciled_30d_at ?? null,
+  };
+}
+
+const EDGE_VERDICT_COLS = `hash, asset_id, symbol, asset_name, label, side, score, confidence,
+  spot_price, drivers, captured_at, created_at,
+  reconciled_7d_price, reconciled_7d_return_pct, reconciled_7d_outcome, reconciled_7d_at,
+  reconciled_30d_price, reconciled_30d_return_pct, reconciled_30d_outcome, reconciled_30d_at`;
+
+export async function listEdgeVerdicts(limit = 50) {
+  await migrationsReady;
+  const rows = await query(
+    `SELECT ${EDGE_VERDICT_COLS} FROM edge_verdicts ORDER BY created_at DESC LIMIT ?`,
+    [limit]
+  );
+  return (rows || []).map(mapEdgeVerdictRow);
+}
+
+export async function listUnreconciledEdgeVerdicts(limit = 200) {
+  await migrationsReady;
+  const rows = await query(
+    `SELECT ${EDGE_VERDICT_COLS} FROM edge_verdicts
+     WHERE reconciled_7d_at IS NULL OR reconciled_30d_at IS NULL
+     ORDER BY created_at ASC LIMIT ?`,
+    [limit]
+  );
+  return (rows || []).map(mapEdgeVerdictRow);
+}
+
+/** Most recent sealed verdict per asset — dedupe input for the daily sealer. */
+export async function latestEdgeVerdictsByAsset() {
+  await migrationsReady;
+  const rows = await query(
+    `SELECT ${EDGE_VERDICT_COLS} FROM edge_verdicts v
+     WHERE created_at = (SELECT MAX(created_at) FROM edge_verdicts WHERE asset_id = v.asset_id)
+     GROUP BY asset_id`
+  );
+  const map = {};
+  for (const r of rows || []) map[r.asset_id] = mapEdgeVerdictRow(r);
+  return map;
+}
+
+export async function recordEdgeVerdictReconciliation({ hash, windowKey, price, returnPct, outcome, reconciledAt }) {
+  await migrationsReady;
+  if (windowKey !== '7d' && windowKey !== '30d') {
+    throw new Error(`Unsupported reconciliation window: ${windowKey}`);
+  }
+  await execute(
+    `UPDATE edge_verdicts
+     SET reconciled_${windowKey}_price = ?,
+         reconciled_${windowKey}_return_pct = ?,
+         reconciled_${windowKey}_outcome = ?,
+         reconciled_${windowKey}_at = ?
+     WHERE hash = ? AND reconciled_${windowKey}_at IS NULL`,
+    [price, returnPct, outcome, reconciledAt, hash]
+  );
+  return { success: true };
+}
+
 // Export db instance, helpers, and migrations readiness
 export { db, execute, query, migrationsReady };

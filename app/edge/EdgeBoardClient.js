@@ -493,6 +493,7 @@ function LeadDivergenceStage({
   sealing,
   onSealThesis,
   verdict,
+  trackRecord,
 }) {
   const [copiedHash, setCopiedHash] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -633,6 +634,17 @@ function LeadDivergenceStage({
                     </li>
                   ))}
                 </ul>
+              )}
+              {trackRecord && (trackRecord['7d']?.overall?.decided > 0 || trackRecord['30d']?.overall?.decided > 0) && (
+                <div className="mt-2 border-t border-[var(--color-rule)] pt-1.5 font-mono text-[10px] leading-4 text-[var(--color-ink-faint)]">
+                  sealed track record (all verdicts)
+                  {trackRecord['7d']?.overall?.decided > 0 && (
+                    <> · 7D {trackRecord['7d'].overall.hitRate}% correct (n={trackRecord['7d'].overall.decided})</>
+                  )}
+                  {trackRecord['30d']?.overall?.decided > 0 && (
+                    <> · 30D {trackRecord['30d'].overall.hitRate}% correct (n={trackRecord['30d'].overall.decided})</>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -1320,6 +1332,7 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
   const [sealing, setSealing] = useState(false);
   const [reconcilingTheses, setReconcilingTheses] = useState(false);
   const [reconcileNote, setReconcileNote] = useState(null);
+  const [verdictTrack, setVerdictTrack] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(() => (initialData ? new Date() : null));
   const [cacheAgeMs, setCacheAgeMs] = useState(initialData?.cacheAgeMs ?? null);
   const { setState: setBackdrop } = useBackdrop();
@@ -1406,6 +1419,19 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
     },
     [data?.feedByAsset, extraFeedByAsset, loadingAssetIds]
   );
+
+  // Verdict track record: aggregate hit rates over sealed, reconciled calls.
+  // Independent of the board payload — DB-backed, provider-agnostic provenance.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/edge/verdicts', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.trackRecord) setVerdictTrack(json.trackRecord);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   // Deep link: /edge?a=<symbol> spotlights that asset's verdict on load.
   const didFocusRef = useRef(false);
@@ -1941,6 +1967,7 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
           sealing={sealing}
           onSealThesis={handleSealThesis}
           verdict={activeSpotlightRow ? verdictByAssetId[activeSpotlightRow.assetId] : null}
+          trackRecord={verdictTrack}
         />
         )}
 

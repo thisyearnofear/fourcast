@@ -123,6 +123,28 @@ On top of the live views, Social Edge adds:
 - `app/edge/EdgeBoardClient.js` — interactive workbench over Fourcast's WebGL `LiquidField` and frosted `GlassPanel` instruments.
 
 
+## Verdict track record (sealed + reconciled)
+
+Every verdict the board computes is a claim — so the product scores its own
+claims. The daily reconcile cron (`/api/edge/thesis/reconcile`, 12:30 UTC):
+
+1. **Reconciles** due sealed theses and verdicts against current view-row
+   prices (Centaur has no quote endpoint — prices ride inside signal view
+   rows only, so assets outside the view universe stay honestly pending).
+2. **Seals** today's actionable verdicts (`STRONG`/`FOLLOW` with a side) as
+   SHA-256 snapshots with spot price, drivers, and score — deduped per asset
+   (same side within 7D is the same call; a flip is a new one). `NO EDGE` is
+   an abstention and is never sealed: you cannot score sitting out.
+3. Outcomes land at 7D/30D: signed return beyond ±0.05% → correct/incorrect,
+   inside → flat. Hit rates count decided outcomes only.
+
+`GET /api/edge/verdicts` serves the sealed calls plus aggregate hit rates —
+overall and split by label, because whether `STRONG` actually outperforms
+`FOLLOW` is the epistemically interesting question. The verdict strip in the
+spotlight carries the aggregate line ("sealed track record · 7D 62% correct
+(n=21)"), and the `edge_verdict` MCP tool returns the same track record so
+agents can weight the call by its measured reliability.
+
 ## Forecast pipeline integration
 
 `/api/analyze` enriches every forecast whose market title matches a tracked
