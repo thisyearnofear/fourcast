@@ -84,6 +84,7 @@ const nextConfig = {
     ],
   },
   experimental: {
+    agentUpgrade: 'security',
     optimizePackageImports: ['connectkit', 'wagmi', 'viem'],
   },
   webpack: (config) => {
