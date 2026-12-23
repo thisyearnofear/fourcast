@@ -122,6 +122,24 @@ On top of the live views, Social Edge adds:
 - `app/edge/page.js` — Server Component entry point that SSR-hydrates `EdgeBoardClient` with zero client-fetch skeleton delay.
 - `app/edge/EdgeBoardClient.js` — interactive workbench over Fourcast's WebGL `LiquidField` and frosted `GlassPanel` instruments.
 
+
+## Forecast pipeline integration
+
+`/api/analyze` enriches every forecast whose market title matches a tracked
+asset: `findSocialEdgeForQuery` builds a prompt summary (edge verdict +
+drivers, smart-vs-crowd decomposition when the provider supports it, plus up
+to three source-linked calls annotated with audited 30D win rates) injected
+into the Venice synthesis context. The same object rides the analysis
+response as `social_edge` (verdict, views, evidence count, provider) and is
+rendered in the markets UI analysis panel — verdict badge, smart/crowd
+directions, and a link back to the asset's edge board — so the evidence the
+forecast consumed is visible where the trade decision happens.
+
+Provider-agnostic end to end: enrichment follows the same provider chain as
+the board (no Centaur-key gate), and synthesized fallback rows degrade to
+consensus counts rather than fake smart-vs-crowd decomposition. Non-blocking
+— capped at 2.5s, null on miss.
+
 ## Honesty notes
 
 Centaur extracts *self-reported* public trades from curated X and Telegram

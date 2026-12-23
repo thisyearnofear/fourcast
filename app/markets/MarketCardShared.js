@@ -189,6 +189,59 @@ export function StaggeredMarketCard({
 }
 
 /**
+ * SocialEdgeEvidence — verified trader positioning for the asset this market
+ * references. The analysis pipeline already injects this into the forecast;
+ * this block shows the evidence itself, per Fourcast's shown-not-hidden rule.
+ */
+function SocialEdgeEvidence({ socialEdge }) {
+  if (!socialEdge) return null;
+  const verdict = socialEdge.verdict;
+  const smart = socialEdge.views?.smartMoney;
+  const label = verdict?.label || null;
+  const labelColor =
+    label === 'STRONG' || label === 'FOLLOW'
+      ? 'border-accent/40 bg-accent/10 text-accent'
+      : 'border-[var(--color-rule)] text-[var(--color-ink-muted)]';
+  const href = `/edge?a=${encodeURIComponent(socialEdge.symbol || socialEdge.name || '')}`;
+
+  return (
+    <div className="rounded-lg border border-[var(--color-rule)] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="fc-kicker opacity-70">Social edge · verified positioning</div>
+        {label && (
+          <span className={`border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${labelColor}`}>
+            {label}{verdict.side ? ` ${verdict.side}` : ''}
+          </span>
+        )}
+      </div>
+      <div className="mt-2 space-y-1 text-xs leading-5 text-[var(--color-ink-muted)]">
+        {smart?.smart && (
+          <div>
+            Smart money <span className="font-medium text-[var(--color-ink)]">{smart.smart.direction ?? '—'}</span>
+            {' vs crowd '}
+            <span className="font-medium text-[var(--color-ink)]">{smart.crowd?.direction ?? '—'}</span>
+            {smart.gap != null && <> · gap {Math.abs(smart.gap).toFixed(0)}pp</>}
+          </div>
+        )}
+        {verdict?.drivers?.[0] && <div className="opacity-80">{verdict.drivers[0]}</div>}
+        {!smart?.smart && !verdict && socialEdge.evidenceCount > 0 && (
+          <div>{socialEdge.evidenceCount} source-linked calls in the current window</div>
+        )}
+      </div>
+      <div className="mt-2 flex items-center justify-between">
+        <span className="fc-kicker opacity-40">
+          {socialEdge.provider && socialEdge.provider !== 'centaur' ? `${socialEdge.provider} fallback` : 'centaur'}
+          {socialEdge.evidenceCount ? ` · ${socialEdge.evidenceCount} receipts` : ''}
+        </span>
+        <a href={href} className="fc-kicker text-[var(--color-accent)] transition hover:underline">
+          Open edge board →
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/**
  * DenseAnalysisPanel — venue-voice analysis body shared by desktop expand + sheet.
  * Act-first: odds + edge + Act widget; reasoning one tap away.
  */
@@ -248,6 +301,8 @@ function DenseAnalysisPanel({
  {analysis.recommended_action}
  </p>
  )}
+
+ <SocialEdgeEvidence socialEdge={analysis.social_edge} />
 
  {/* Insight card — ML forecast distribution (recharts; replaces the
  deferred liveline carousel). Renders only when SynthData percentiles

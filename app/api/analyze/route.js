@@ -345,6 +345,8 @@ export async function executeAnalysis(request, onStage = () => {}, { skipAuth = 
         name: socialEdgeContext.name,
         views: socialEdgeContext.views,
         evidenceCount: socialEdgeContext.evidenceCount,
+        verdict: socialEdgeContext.verdict || null,
+        provider: socialEdgeContext.provider || null,
       } : null,
       source: brightDataIntel ? 'brightdata+ai' : (analysis.source || 'unknown'),
       forecastSource: brightDataIntel ? 'brightdata+research' : analysis.source,

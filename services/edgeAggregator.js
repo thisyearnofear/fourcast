@@ -626,13 +626,16 @@ function matchesQuery(queryLower, asset) {
  * positioning. Used by /api/analyze so Fourcast's AI forecaster cites verified
  * smart-money vs crowd signals whenever a market references a tracked asset.
  *
- * Non-blocking: capped at 2.5s when cache is cold and returns null on miss or
- * when CENTAUR_API_KEY is unset.
+ * Non-blocking: capped at 2.5s when cache is cold and returns null when no
+ * provider in the chain is available.
  */
 export async function findSocialEdgeForQuery(text) {
-  if (!text || typeof text !== 'string' || !isCentaurConfigured()) return null;
+  if (!text || typeof text !== 'string') return null;
   const queryLower = text.toLowerCase();
   try {
+    // Provider-agnostic: the payload chain (Centaur → Socialscan → preview)
+    // decides availability, not the Centaur key. Forecast enrichment must
+    // survive the same failover the board does.
     const payload = await Promise.race([
       getEdgePayload(),
       new Promise((resolve) => setTimeout(() => resolve(null), 2500)),
@@ -654,11 +657,24 @@ export async function findSocialEdgeForQuery(text) {
     const earlyOpportunity = earlyList.find((r) => r.assetId === matched.id) || null;
     const trending = trendList.find((r) => r.assetId === matched.id) || null;
     const evidence = (payload.feedByAsset?.[matched.id] || []).slice(0, 3);
+    const verdict = (payload.verdicts || []).find((v) => v.assetId === matched.id) || null;
+    const providerLabel = payload.provider === 'centaur' ? 'CENTAUR' : `${String(payload.provider || 'social').toUpperCase()} (fallback)`;
 
-    const lines = [`CENTAUR SOCIAL EDGE (${matched.symbol || matched.name}, live positioning):`];
-    if (smartMoney) {
+    const lines = [`SOCIAL EDGE — ${providerLabel} (${matched.symbol || matched.name}, live positioning):`];
+    if (verdict) {
+      const drivers = (verdict.drivers || []).slice(0, 2).join('; ');
+      lines.push(
+        `- Edge verdict: ${verdict.label}${verdict.side ? ` ${verdict.side}` : ''} (score ${verdict.score?.toFixed?.(1) ?? '?'}, ${verdict.confidence} confidence)${drivers ? ` — ${drivers}` : ''}`
+      );
+    }
+    if (smartMoney?.smart) {
       lines.push(
         `- Smart Money vs Crowd: gap ${smartMoney.gap?.toFixed(1) ?? '?'}pp | Smart ${smartMoney.smart?.direction ?? '?'} (${smartMoney.smart?.openReturnPercent != null ? `${smartMoney.smart.openReturnPercent.toFixed(1)}% open` : 'open'}) vs Crowd ${smartMoney.crowd?.direction ?? '?'} (${smartMoney.crowd?.openReturnPercent != null ? `${smartMoney.crowd.openReturnPercent.toFixed(1)}% open` : 'open'})`
+      );
+    } else if (smartMoney) {
+      // Synthesized fallback rows carry consensus counts, not decomposition.
+      lines.push(
+        `- Positioning consensus: ${smartMoney.direction || '?'} (${smartMoney.traderCount ?? '?'} traders, ${smartMoney.callCount ?? '?'} calls)`
       );
     }
     if (crowdFade) {
@@ -687,6 +703,16 @@ export async function findSocialEdgeForQuery(text) {
         trending: trending ? { direction: trending.direction, traderCount: trending.traderCount } : null,
       },
       evidenceCount: evidence.length,
+      verdict: verdict
+        ? {
+            label: verdict.label,
+            side: verdict.side,
+            score: verdict.score,
+            confidence: verdict.confidence,
+            drivers: verdict.drivers,
+          }
+        : null,
+      provider: payload.provider || null,
       promptSummary: lines.join('\n'),
     };
   } catch {
