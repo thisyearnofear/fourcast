@@ -53,7 +53,12 @@ function searchVariants(event) {
     .replace(/\b(?:more than|over|at least|exceeding)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return unique([tokens(clean).join(' '), stripped, contentOnly, clean]).slice(0, 4);
+  const contentTokensList = tokens(contentOnly);
+  // Verbose propositions dilute the search index: "2022 medibank data breach
+  // expose customer health information" matches nothing, while its head tokens
+  // identify the event exactly. Truncated prefixes recover the right page.
+  const prefixes = [8, 5].map((n) => contentTokensList.slice(0, n).join(' ')).filter((v) => v.length >= 12);
+  return unique([tokens(clean).join(' '), ...prefixes, stripped, contentOnly, clean]).slice(0, 5);
 }
 
 async function wikiApi(params, fetchImpl = fetch) {
@@ -274,7 +279,13 @@ function numericClaimsConfirmed(proposition, head) {
  * than "no" — absence of evidence is not evidence of absence.
  */
 function occurrenceConfirmation(proposition, extract) {
-  const head = compactWhitespace(String(extract || '').replace(/==\s*[^=]+?\s*==/g, ' ')).slice(0, 2600);
+  // Incidents are often covered in sections deep inside a parent article
+  // (the Medibank cyberattack lives inside the Medibank article), so the scan
+  // window is wider than the lede-focused contest window. Precision is
+  // unaffected: the exact-year, coverage, quote-window and arithmetic guards
+  // apply unchanged. Section headers stay in the text — they are the article's
+  // own framing of the event ("2022 cyberattack") and part of the record.
+  const head = compactWhitespace(String(extract || '')).slice(0, 12000);
   if (!head) return null;
   // Comparative quantity phrases are question phrasing, not content: they are
   // verified arithmetically by numericClaimsConfirmed instead of by coverage.
@@ -304,7 +315,14 @@ function occurrenceConfirmation(proposition, extract) {
   if (coverage < 0.85) return null;
   if (!numericClaimsConfirmed(proposition, head)) return null;
 
-  const sentences = head.split(/(?<=[.!?])\s+/).slice(0, 12);
+  // Section headers are hard boundaries: a quote window never spans one, so the
+  // quote stays verbatim contiguous text and header markup never bleeds into it.
+  const sentences = head
+    .split(/={2,}\s*[^=]+?\s*={2,}/g)
+    .flatMap((block) => block.split(/(?<=[.!?])\s+/))
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0)
+    .slice(0, 80);
   // Weight tokens by inverse sentence frequency so the quote prefers the
   // proposition's discriminative terms ("healthcare") over ubiquitous ones.
   const df = new Map();
@@ -409,7 +427,12 @@ function claimedSubject(event) {
 function pageRelevance(event, title, extract) {
   const asked = contentTokens(event);
   if (!asked.length) return 0;
-  const hay = new Set(contentTokens(`${title} ${String(extract || '').slice(0, 1200)}`));
+  // List articles are indexes, not evidence: their adjacent sentences are about
+  // other events entirely, so token overlap in a listicle proves nothing about
+  // the proposition asked. Verification of the 2022 Optus breach must not be
+  // "confirmed" by a List-of-cyberattacks paragraph on the DNC hack.
+  if (/^list of\b/i.test(String(title).trim())) return 0;
+  const hay = new Set(contentTokens(`${title} ${String(extract || '').slice(0, 12000)}`));
   const overlap = asked.filter((token) => hay.has(token)).length;
   let score = overlap / asked.length;
   const years = String(event).match(/\b(?:19|20)\d{2}\b/g) || [];
@@ -428,7 +451,7 @@ async function searchTitles(event, fetchImpl) {
       action: 'query',
       list: 'search',
       srsearch: variant,
-      srlimit: 6,
+      srlimit: 10,
     }, fetchImpl)
   ));
   const titles = [];

@@ -158,6 +158,19 @@ describe('occurrence-proposition resolution', () => {
     assert.equal(got.evidence.quote_verified, true);
   });
 
+  it('never confirms from list articles — their sentences are about other events', async () => {
+    const page = {
+      title: 'List of cyberattacks',
+      extract:
+        '2022 Optus data breach, customer details exposed. Democratic National Committee cyber attacks, against the Democratic National Committee by the Russian-sponsored cyber-espionage groups Cozy Bear and Fancy Bear. The state-sponsored hacking groups caused many breaches in 2022.',
+    };
+    const got = await resolveFromWikipedia(
+      'Was the 2022 Optus breach caused by a state-sponsored hacking group?',
+      wikiMock(page),
+    );
+    assert.equal(got, null);
+  });
+
   it('verifies comparative numeric claims arithmetically', async () => {
     const got = await resolveFromWikipedia(
       'Did the 2023 MOVEit data breach compromise more than 2,000 organizations?',
