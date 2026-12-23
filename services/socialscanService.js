@@ -40,15 +40,36 @@ async function ssGet(path, params = {}) {
 }
 
 /**
- * Fetch recent calls. Returns the array of call posts (each post has
- * `canonical.calls`), newest first.
+ * Fetch recent calls for one platform (`twitter` or `telegram`).
+ * GET /v3/calls takes a single `platform` value — no multi-platform filter.
  */
-export function getCalls(params = {}) {
+function getCallsForPlatform(platform, params = {}) {
   return ssGet('/v3/calls', {
     limit: 100,
-    platforms: 'twitter,telegram',
+    platform,
     ...params,
   });
+}
+
+/**
+ * Fetch recent X + Telegram calls and merge newest-first.
+ * Returns the `items` array of post envelopes (each with `canonical.calls`).
+ */
+export async function getCalls(params = {}) {
+  const [twitter, telegram] = await Promise.all([
+    getCallsForPlatform('twitter', params),
+    getCallsForPlatform('telegram', params),
+  ]);
+  const items = [
+    ...(Array.isArray(twitter?.items) ? twitter.items : []),
+    ...(Array.isArray(telegram?.items) ? telegram.items : []),
+  ];
+  items.sort((a, b) =>
+    String(b?.canonical?.postedAt || b?.canonical?.firstSeenAt || '').localeCompare(
+      String(a?.canonical?.postedAt || a?.canonical?.firstSeenAt || '')
+    )
+  );
+  return { items: items.slice(0, Number(params.limit) || 100) };
 }
 
 /** Trader PnL record (GET /v3/traders/{id}/pnl). */
@@ -76,6 +97,15 @@ function isActionable(call) {
     || ['buy', 'sell'].includes(call?.action);
 }
 
+/** Socialscan Amount {value, decimals, currency} → JS number (USD). */
+function amountToNumber(amount) {
+  if (!amount || amount.value == null) return null;
+  const base = Number(amount.value);
+  if (!Number.isFinite(base)) return null;
+  const decimals = Number.isFinite(Number(amount.decimals)) ? Number(amount.decimals) : 18;
+  return base / 10 ** decimals;
+}
+
 /**
  * Flatten Socialscan call posts into canonical feed items compatible with
  * edgeAggregator's bucketFeed / compactFeedItem expectations.
@@ -97,39 +127,56 @@ export function normalizeCalls(data) {
       const token = call.token || null;
       const symbol = call.symbol || token?.symbol || null;
       if (!symbol) continue;
-      const price = call.price && typeof call.price.value === 'string'
-        ? Number(call.price.value) / 1e18
-        : call.price?.value ?? null;
+      const platform = c?.platform
+        || (post?.sources && typeof post.sources === 'object' ? Object.keys(post.sources)[0] : null)
+        || null;
+      // Emit the same shape edgeAggregator.compactFeedItem produces so the
+      // board's receipt list, badges and stats lookups work unchanged.
       items.push({
         id: `ss-${post?.id || c?.id || items.length}-${call.symbol || symbol}`,
-        kind: 'trade',
-        symbol,
-        assetSymbol: symbol,
+        trader: {
+          id: traderId,
+          name: handle || traderId || null,
+          slug: null,
+          avatarUrl: null,
+        },
+        eventType: call.status || null,
         direction,
-        status: call.status || null,
-        leverage: call.leverage ?? null,
-        market: call.market || null,
-        entry: call.entry && typeof call.entry.value === 'string'
-          ? Number(call.entry.value) / 1e18
-          : call.entry?.value ?? null,
-        targets: Array.isArray(call.targets) ? call.targets.map((t) => Number(t.value) / 1e18) : [],
-        stop: call.stop && typeof call.stop.value === 'string'
-          ? Number(call.stop.value) / 1e18
-          : call.stop?.value ?? null,
-        price,
-        priceAt: call.priceAt || postedAt,
-        postedAt,
+        price: amountToNumber(call.price),
+        quoteSymbol: call.price?.currency === 'USD' ? 'USD' : null,
+        priceStatus: call.price ? 'final' : null,
+        timeOfEvent: call.priceAt || postedAt,
+        writtenAt: postedAt,
+        sourcePlatform: platform,
+        sourceUrl: c?.url || null,
         text: c?.body || null,
-        platform: c?.platform || post?.sources && Object.keys(post.sources)[0] || null,
-        url: c?.url || post?.url || null,
-        trader: traderId
-          ? { id: traderId, handle, name: handle || traderId, platform: c?.platform || null }
-          : handle ? { id: null, handle, name: handle, platform: c?.platform || null } : null,
-        assetId: null,
+        leverage: call.leverage ?? null,
+        entry: amountToNumber(call.entry),
+        stop: amountToNumber(call.stop),
+        targets: Array.isArray(call.targets) ? call.targets.map(amountToNumber).filter((v) => v != null) : [],
+        assetId: `sym:${(symbol || '').toUpperCase()}`,
+        symbol,
         provider: 'socialscan',
       });
     }
   }
+
+  // First-vs-late call order per asset+direction: count strictly-earlier
+  // calls for the same symbol+side; zero means earliest observed.
+  const EPS = 60_000;
+  for (const item of items) {
+    const t = item.timeOfEvent || item.writtenAt;
+    if (!t) continue;
+    const ti = new Date(t).getTime();
+    const earlier = items.filter((o) => {
+      if (o === item || o.assetId !== item.assetId || o.direction !== item.direction) return false;
+      const ot = o.timeOfEvent || o.writtenAt;
+      return ot && new Date(ot).getTime() < ti - EPS;
+    }).length;
+    item.earlierCalls = earlier;
+    item.firstCall = earlier === 0;
+  }
+
   return items;
 }
 
@@ -166,18 +213,20 @@ export function synthesizeViews(items) {
     const direction = net > 0 ? 'long' : net < 0 ? 'short' : null;
     if (!direction) continue;
 
-    // earliest call per direction
+    // earliest/latest call timestamps per direction
     for (const i of symItems) {
+      const ts = i.timeOfEvent || i.writtenAt;
       const k = `${symbol}:${i.direction}`;
-      if (!seenCallTimes.has(k) || (i.postedAt && i.postedAt < seenCallTimes.get(k))) {
-        seenCallTimes.set(k, i.postedAt);
-      }
+      if (!ts) continue;
+      if (!seenCallTimes.has(k) || ts < seenCallTimes.get(k)) seenCallTimes.set(k, ts);
     }
 
     results.push({
-      assetId: null,
+      // Symbol-keyed pseudo assetId keeps the row compatible with the board's
+      // assetId lookups (feedByAsset, evidence counts, deep links).
+      assetId: `sym:${symbol}`,
       symbol,
-      asset: { id: null, symbol, name: symbol, kind: 'crypto' },
+      asset: { id: `sym:${symbol}`, symbol, name: symbol, kind: 'crypto' },
       direction,
       netCalls: net,
       longCount,
@@ -185,7 +234,7 @@ export function synthesizeViews(items) {
       traderCount: traders.size,
       callCount: symItems.length,
       firstCallAt: seenCallTimes.get(`${symbol}:${direction}`) || null,
-      latestCallAt: symItems.map((i) => i.postedAt).filter(Boolean).sort().pop() || null,
+      latestCallAt: symItems.map((i) => i.timeOfEvent || i.writtenAt).filter(Boolean).sort().pop() || null,
       confidence: Math.min(100, traders.size * 10 + symItems.length * 2),
     });
   }
@@ -233,13 +282,13 @@ export async function buildSocialscanPayload() {
   if (!items.length) return null;
 
   const views = synthesizeViews(items);
-  const assetIds = new Set();
   const feedByAsset = {};
   const seenTraderIds = new Set();
 
-  // Bucket by symbol (assetId stays null; UI resolves via item.symbol/asset).
+  // Bucket by symbol-keyed pseudo assetId (see synthesizeViews).
   for (const item of items.slice(0, 160)) {
-    const key = item.symbol;
+    const key = item.assetId;
+    if (!key) continue;
     if (!feedByAsset[key]) feedByAsset[key] = [];
     if (feedByAsset[key].length < 4) feedByAsset[key].push(item);
     if (item.trader?.id) seenTraderIds.add(item.trader.id);
@@ -255,12 +304,15 @@ export async function buildSocialscanPayload() {
   }
 
   const assets = {};
-  for (const sym of Object.keys(feedByAsset)) {
-    assets[`sym:${sym}`] = { id: null, symbol: sym, name: sym, kind: 'crypto' };
-  }
   for (const view of Object.values(views)) {
     for (const row of view?.results || []) {
-      if (row.symbol) assets[`sym:${row.symbol}`] = row.asset || assets[`sym:${row.symbol}`];
+      if (row.assetId) assets[row.assetId] = row.asset || { id: row.assetId, symbol: row.symbol, name: row.symbol };
+    }
+  }
+  for (const key of Object.keys(feedByAsset)) {
+    if (!assets[key]) {
+      const sym = key.replace(/^sym:/, '');
+      assets[key] = { id: key, symbol: sym, name: sym, kind: 'crypto' };
     }
   }
 
@@ -270,6 +322,9 @@ export async function buildSocialscanPayload() {
     generatedAt: new Date().toISOString(),
     assets,
     views,
+    // Verdicts need Centaur's smart-money-vs-crowd decomposition; the
+    // synthesized views don't carry enough structure yet — honest empty.
+    verdicts: [],
     feedByAsset,
     traderStats,
     meta: {

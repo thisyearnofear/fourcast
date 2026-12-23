@@ -109,17 +109,33 @@ export async function buildBasketCurve(traderIds, { horizons = HORIZONS } = {}) 
     }
   }
 
-  // ── Step curve: equal-weight mean of scored position returns per horizon ──
+  // ── Step curve: basket = equal-weight mean of per-trader mean returns, so
+  //    a hyperactive trader can't dominate the curve. Benchmark = median of
+  //    all scored position returns in the same selection. ──
   const points = horizons.map((h) => {
     const key = horizonKey(h);
-    const vals = positionRows.map((p) => p.returns[key]).filter((v) => v != null);
-    const podReturn = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-    const benchmark = median(vals);
+    const byTraderVals = new Map(); // traderId -> [returns]
+    const allVals = [];
+    for (const p of positionRows) {
+      const v = p.returns[key];
+      if (v == null || p.traderId == null) continue;
+      allVals.push(v);
+      if (!byTraderVals.has(p.traderId)) byTraderVals.set(p.traderId, []);
+      byTraderVals.get(p.traderId).push(v);
+    }
+    const traderMeans = [...byTraderVals.values()].map(
+      (vs) => vs.reduce((a, b) => a + b, 0) / vs.length
+    );
+    const podReturn = traderMeans.length
+      ? traderMeans.reduce((a, b) => a + b, 0) / traderMeans.length
+      : null;
+    const benchmark = median(allVals);
     return {
       window: h,
       podReturnPct: round2(podReturn),
       benchmarkReturnPct: round2(benchmark),
-      positions: vals.length,
+      traders: traderMeans.length,
+      positions: allVals.length,
     };
   });
 
@@ -183,7 +199,7 @@ export async function buildBasketCurve(traderIds, { horizons = HORIZONS } = {}) 
       meta: {
         positionsScored: positionRows.filter((p) => Object.keys(p.returns).length).length,
         positionsTotal: positionRows.length,
-        benchmark: 'cross-sectional median position return (same cohort selection)',
+        benchmark: 'median scored position return across the same cohort selection',
       },
     },
   };

@@ -375,7 +375,7 @@ export async function buildEdgePayload() {
         ? getFeed({ assetIds: missingSmartIds.join(','), limit: 16 })
         : Promise.resolve(null),
       getTheses({ limit: 15 }),
-      getLeadersBook({ limit: 20 }),
+      getLeadersBook(),
       getSpecialistIdeas({ limit: 20 }),
     ]);
 

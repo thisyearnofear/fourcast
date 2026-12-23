@@ -122,10 +122,15 @@ export default function PodBoardClient({ initialIds = null }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search traders by name or handle…"
-                className="fc-input w-full rounded-lg py-2 pl-9 pr-3 text-sm"
+                className="w-full rounded-lg py-2 pl-9 pr-3 text-sm"
+                style={{
+                  border: '1px solid color-mix(in oklab, var(--color-ink) 15%, transparent)',
+                  background: 'color-mix(in oklab, var(--color-ink) 4%, transparent)',
+                  color: 'var(--color-ink)',
+                }}
               />
             </div>
-            <button type="submit" disabled={searching} className="fc-btn rounded-lg px-4 py-2 text-sm">
+            <button type="submit" disabled={searching} className="fc-action rounded-lg px-4 py-2 text-sm">
               {searching ? '…' : 'Search'}
             </button>
           </form>
@@ -291,7 +296,7 @@ export default function PodBoardClient({ initialIds = null }) {
 
             {/* Share */}
             <div className="flex flex-wrap items-center gap-3">
-              <button onClick={copyLink} className="fc-btn inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm">
+              <button onClick={copyLink} className="fc-action fc-action--quiet inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm">
                 {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy pod link'}
               </button>
               <Link href={`/edge/curve?ids=${selected.join(',')}`} className="fc-kicker inline-flex items-center gap-1.5 opacity-80 hover:opacity-100">

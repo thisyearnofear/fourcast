@@ -82,9 +82,14 @@ export default function CurveBoardClient({ initialIds = null }) {
               value={idsInput}
               onChange={(e) => setIdsInput(e.target.value)}
               placeholder="e.g. 2914,57,1641"
-              className="fc-input flex-1 rounded-lg px-3 py-2 text-sm"
+              className="flex-1 rounded-lg px-3 py-2 text-sm"
+              style={{
+                border: '1px solid color-mix(in oklab, var(--color-ink) 15%, transparent)',
+                background: 'color-mix(in oklab, var(--color-ink) 4%, transparent)',
+                color: 'var(--color-ink)',
+              }}
             />
-            <button type="submit" disabled={loading} className="fc-btn rounded-lg px-4 py-2 text-sm">
+            <button type="submit" disabled={loading} className="fc-action rounded-lg px-4 py-2 text-sm">
               {loading ? '…' : 'Load'}
             </button>
           </form>

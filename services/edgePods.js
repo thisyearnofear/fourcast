@@ -113,7 +113,7 @@ function jaccard(a, b) {
 export async function searchTraders(query, limit = 12) {
   if (!isCentaurConfigured()) return { configured: false, traders: [] };
   const q = String(query || '').trim();
-  const data = await getTraders({ q: q || undefined, limit });
+  const data = await getTraders({ search: q || undefined, limit });
   const rows = listOf(data);
   return {
     configured: true,
@@ -169,10 +169,13 @@ export async function buildPod(traderIds) {
     }
   }
 
-  // ── Per-trader asset footprint → independence (Jaccard < 25%) ──
+  // ── Per-trader asset footprint → independence (Jaccard < 25%).
+  //    Exits ('close') don't count — independence measures shared exposure,
+  //    and a closed position is no longer exposure. ──
   const footprint = new Map(); // traderId -> Set(assetId)
   for (const item of tape) {
     if (item.assetId == null || item.traderId == null) continue;
+    if (item.eventType === 'close') continue;
     if (!footprint.has(item.traderId)) footprint.set(item.traderId, new Set());
     footprint.get(item.traderId).add(item.assetId);
   }
@@ -239,6 +242,7 @@ export async function buildPod(traderIds) {
   const byAsset = new Map();
   for (const item of tape) {
     if (item.assetId == null || !item.direction) continue;
+    if (item.eventType === 'close') continue;
     if (!byAsset.has(item.assetId)) {
       byAsset.set(item.assetId, {
         assetId: item.assetId,
@@ -255,7 +259,6 @@ export async function buildPod(traderIds) {
   }
   const consensus = [...byAsset.values()]
     .map((r) => {
-      const agree = Math.max(r.longs.size, r.shorts.size);
       const oppose = Math.min(r.longs.size, r.shorts.size);
       const direction = r.longs.size >= r.shorts.size ? 'long' : 'short';
       const support = direction === 'long' ? r.longs.size : r.shorts.size;

@@ -1,7 +1,7 @@
 {
   "configured": true,
   "provider": "centaur",
-  "generatedAt": "2026-12-23T01:48:08.105Z",
+  "generatedAt": "2026-12-23T01:57:29.098Z",
   "assets": {
     "1": {
       "id": 1,
@@ -55,28 +55,6 @@
       ],
       "matchedInstrumentId": null
     },
-    "15": {
-      "id": 15,
-      "name": "Zcash",
-      "symbol": "ZEC",
-      "slug": "crypto-zec",
-      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png",
-      "assetClass": "crypto",
-      "resolvedAssetClass": "crypto",
-      "instruments": [
-        {
-          "id": 15,
-          "assetId": 15,
-          "ticker": "ZEC",
-          "name": "Zcash",
-          "assetClass": "crypto",
-          "isMain": true,
-          "compositeFigi": null,
-          "shareClassFigi": null
-        }
-      ],
-      "matchedInstrumentId": null
-    },
     "98": {
       "id": 98,
       "name": "Solana",
@@ -99,6 +77,28 @@
       ],
       "matchedInstrumentId": null
     },
+    "201": {
+      "id": 201,
+      "name": "Worldcoin",
+      "symbol": "WLD",
+      "slug": "crypto-wld",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/13502.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 201,
+          "assetId": 201,
+          "ticker": "WLD",
+          "name": "Worldcoin",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
     "236": {
       "id": 236,
       "name": "Starknet",
@@ -113,6 +113,28 @@
           "assetId": 236,
           "ticker": "STRK",
           "name": "Starknet",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "302": {
+      "id": 302,
+      "name": "Ethena",
+      "symbol": "ENA",
+      "slug": "crypto-ena",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/30171.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 302,
+          "assetId": 302,
+          "ticker": "ENA",
+          "name": "Ethena",
           "assetClass": "crypto",
           "isMain": true,
           "compositeFigi": null,
@@ -265,6 +287,28 @@
           "assetId": 749,
           "ticker": "TSLA",
           "name": "Tesla",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "751": {
+      "id": 751,
+      "name": "Robinhood",
+      "symbol": "HOOD",
+      "slug": "equities-hood",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39478.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 751,
+          "assetId": 751,
+          "ticker": "HOOD",
+          "name": "Robinhood",
           "assetClass": "equities",
           "isMain": true,
           "compositeFigi": null,
@@ -645,6 +689,28 @@
       ],
       "matchedInstrumentId": null
     },
+    "889": {
+      "id": 889,
+      "name": "Arm Holdings",
+      "symbol": "ARM",
+      "slug": "equities-arm",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39994.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 889,
+          "assetId": 889,
+          "ticker": "ARM",
+          "name": "Arm Holdings",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
     "899": {
       "id": 899,
       "name": "Nebius Group N.V.",
@@ -681,6 +747,50 @@
           "assetId": 901,
           "ticker": "BE",
           "name": "Bloom Energy Corporation",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "903": {
+      "id": 903,
+      "name": "BlackBerry Limited",
+      "symbol": "BB",
+      "slug": "equities-bb",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/blackberry--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 903,
+          "assetId": 903,
+          "ticker": "BB",
+          "name": "BlackBerry Limited",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "909": {
+      "id": 909,
+      "name": "AST SpaceMobile",
+      "symbol": "ASTS",
+      "slug": "equities-asts",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40108.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 909,
+          "assetId": 909,
+          "ticker": "ASTS",
+          "name": "AST SpaceMobile",
           "assetClass": "equities",
           "isMain": true,
           "compositeFigi": null,
@@ -731,6 +841,28 @@
       ],
       "matchedInstrumentId": null
     },
+    "935": {
+      "id": 935,
+      "name": "Super Micro Computer",
+      "symbol": "SMCI",
+      "slug": "equities-smci",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40549.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 935,
+          "assetId": 935,
+          "ticker": "SMCI",
+          "name": "Super Micro Computer",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
     "939": {
       "id": 939,
       "name": "ProShares Ultra VIX Short Term Futures ETF",
@@ -745,6 +877,72 @@
           "assetId": 939,
           "ticker": "UVXY",
           "name": "ProShares Ultra VIX Short Term Futures ETF",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "967": {
+      "id": 967,
+      "name": "Sivers Semiconductors",
+      "symbol": "SIVEF",
+      "slug": "equities-sivef",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/sivers-semiconductors-ab--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 967,
+          "assetId": 967,
+          "ticker": "SIVEF",
+          "name": "Sivers Semiconductors",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "990": {
+      "id": 990,
+      "name": "Reddit",
+      "symbol": "RDDT",
+      "slug": "equities-rddt",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/reddit--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 990,
+          "assetId": 990,
+          "ticker": "RDDT",
+          "name": "Reddit",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "992": {
+      "id": 992,
+      "name": "Ouster",
+      "symbol": "OUST",
+      "slug": "equities-oust",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/ouster--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 992,
+          "assetId": 992,
+          "ticker": "OUST",
+          "name": "Ouster",
           "assetClass": "equities",
           "isMain": true,
           "compositeFigi": null,
@@ -775,20 +973,20 @@
       ],
       "matchedInstrumentId": null
     },
-    "1104": {
-      "id": 1104,
-      "name": "Industrial Select Sector SPDR Fund",
-      "symbol": "XLI",
-      "slug": "equities-xli",
-      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/industrial-SPDR--big.svg",
+    "1092": {
+      "id": 1092,
+      "name": "Tempus AI",
+      "symbol": "TEM",
+      "slug": "equities-tem",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/tempus-ai--big.svg",
       "assetClass": "equities",
-      "resolvedAssetClass": "indices",
+      "resolvedAssetClass": "stocks",
       "instruments": [
         {
-          "id": 1104,
-          "assetId": 1104,
-          "ticker": "XLI",
-          "name": "Industrial Select Sector SPDR Fund",
+          "id": 1092,
+          "assetId": 1092,
+          "ticker": "TEM",
+          "name": "Tempus AI",
           "assetClass": "equities",
           "isMain": true,
           "compositeFigi": null,
@@ -797,32 +995,110 @@
       ],
       "matchedInstrumentId": null
     },
-    "1144": {
-      "id": 1144,
-      "name": "Technology Select Sector SPDR Fund",
-      "symbol": "XLK",
-      "slug": "equities-xlk",
-      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/technology-SPDR-big.svg",
+    "1094": {
+      "id": 1094,
+      "name": "Aehr Test Systems",
+      "symbol": "AEHR",
+      "slug": "equities-aehr",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/aehr-test-systems--big.svg",
       "assetClass": "equities",
-      "resolvedAssetClass": "indices",
+      "resolvedAssetClass": "stocks",
       "instruments": [
         {
-          "id": 1144,
-          "assetId": 1144,
-          "ticker": "XLK",
-          "name": "Technology Select Sector SPDR Fund",
+          "id": 1094,
+          "assetId": 1094,
+          "ticker": "AEHR",
+          "name": "Aehr Test Systems",
           "assetClass": "equities",
           "isMain": true,
           "compositeFigi": null,
           "shareClassFigi": null
-        },
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1157": {
+      "id": 1157,
+      "name": "Lemonade",
+      "symbol": "LMND",
+      "slug": "equities-lmnd",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/lemonade--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
         {
-          "id": 953,
-          "assetId": 1144,
-          "ticker": "VGT",
-          "name": "Vanguard Information Technology Index Fund ETF",
+          "id": 1157,
+          "assetId": 1157,
+          "ticker": "LMND",
+          "name": "Lemonade",
           "assetClass": "equities",
-          "isMain": false,
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1219": {
+      "id": 1219,
+      "name": "Rubrik",
+      "symbol": "RBRK",
+      "slug": "equities-rbrk",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/rubrik--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 1219,
+          "assetId": 1219,
+          "ticker": "RBRK",
+          "name": "Rubrik",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1284": {
+      "id": 1284,
+      "name": "LightPath Technologies",
+      "symbol": "LPTH",
+      "slug": "equities-lpth",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/lightpath-technologies--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 1284,
+          "assetId": 1284,
+          "ticker": "LPTH",
+          "name": "LightPath Technologies",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1348": {
+      "id": 1348,
+      "name": "Everpure",
+      "symbol": "P",
+      "slug": "equities-p",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/pure-storage--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 1348,
+          "assetId": 1348,
+          "ticker": "P",
+          "name": "Everpure",
+          "assetClass": "equities",
+          "isMain": true,
           "compositeFigi": null,
           "shareClassFigi": null
         }
@@ -871,6 +1147,50 @@
       ],
       "matchedInstrumentId": null
     },
+    "1489": {
+      "id": 1489,
+      "name": "Lattice Semiconductor",
+      "symbol": "LSCC",
+      "slug": "equities-lscc",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/lattice-semiconductor--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 1489,
+          "assetId": 1489,
+          "ticker": "LSCC",
+          "name": "Lattice Semiconductor",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1492": {
+      "id": 1492,
+      "name": "Sitime",
+      "symbol": "SITM",
+      "slug": "equities-sitm",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/sitime--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 1492,
+          "assetId": 1492,
+          "ticker": "SITM",
+          "name": "Sitime",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
     "1873": {
       "id": 1873,
       "name": "SPDR S&P Homebuilders ETF",
@@ -907,6 +1227,28 @@
           "assetId": 1894,
           "ticker": "CAT",
           "name": "Caterpillar",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1896": {
+      "id": 1896,
+      "name": "SharonAI Holdings",
+      "symbol": "SHAZ",
+      "slug": "equities-shaz",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/sharonai--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 1896,
+          "assetId": 1896,
+          "ticker": "SHAZ",
+          "name": "SharonAI Holdings",
           "assetClass": "equities",
           "isMain": true,
           "compositeFigi": null,
@@ -1036,7 +1378,7 @@
   },
   "views": {
     "smartMoney": {
-      "calculationAt": "2026-12-23T01:47:48.888Z",
+      "calculationAt": "2026-12-23T01:57:24.949Z",
       "parameters": {
         "limit": 20,
         "minEvaluations": 5,
@@ -1117,10 +1459,10 @@
             "eligibleCount": 56,
             "netPercent": -1.79,
             "averageEntry": 30.88730531538805,
-            "currentPrice": 28.898,
-            "currentQuoteAt": "2026-12-23T01:34:28.068Z",
+            "currentPrice": 29.16,
+            "currentQuoteAt": "2026-12-23T01:44:29.316Z",
             "priceStatus": "available",
-            "openReturnPercent": 6.44
+            "openReturnPercent": 5.59
           },
           "crowd": {
             "direction": "long",
@@ -1130,10 +1472,10 @@
             "eligibleCount": 362,
             "netPercent": 2.49,
             "averageEntry": 26.92173121772926,
-            "currentPrice": 28.898,
-            "currentQuoteAt": "2026-12-23T01:34:28.068Z",
+            "currentPrice": 29.16,
+            "currentQuoteAt": "2026-12-23T01:44:29.316Z",
             "priceStatus": "available",
-            "openReturnPercent": 7.34
+            "openReturnPercent": 8.31
           },
           "asset": {
             "id": 380,
@@ -1169,10 +1511,10 @@
             "eligibleCount": 59,
             "netPercent": -1.69,
             "averageEntry": 64.4938241442576,
-            "currentPrice": 59.05,
-            "currentQuoteAt": "2026-12-23T01:34:29.749Z",
+            "currentPrice": 58.95,
+            "currentQuoteAt": "2026-12-23T01:44:29.671Z",
             "priceStatus": "available",
-            "openReturnPercent": 8.44
+            "openReturnPercent": 8.6
           },
           "crowd": {
             "direction": "long",
@@ -1182,10 +1524,10 @@
             "eligibleCount": 359,
             "netPercent": 2.51,
             "averageEntry": 86.9996030351806,
-            "currentPrice": 59.05,
-            "currentQuoteAt": "2026-12-23T01:34:29.749Z",
+            "currentPrice": 58.95,
+            "currentQuoteAt": "2026-12-23T01:44:29.671Z",
             "priceStatus": "available",
-            "openReturnPercent": -32.13
+            "openReturnPercent": -32.24
           },
           "asset": {
             "id": 98,
@@ -1325,10 +1667,10 @@
             "eligibleCount": 55,
             "netPercent": -1.82,
             "averageEntry": 161.63,
-            "currentPrice": 161.585,
-            "currentQuoteAt": "2026-12-23T01:36:10.524Z",
+            "currentPrice": 161.615,
+            "currentQuoteAt": "2026-12-23T01:46:11.504Z",
             "priceStatus": "available",
-            "openReturnPercent": 0.03
+            "openReturnPercent": 0.01
           },
           "crowd": {
             "direction": "long",
@@ -1338,10 +1680,10 @@
             "eligibleCount": 363,
             "netPercent": 0.28,
             "averageEntry": 156.86,
-            "currentPrice": 161.585,
-            "currentQuoteAt": "2026-12-23T01:36:10.524Z",
+            "currentPrice": 161.615,
+            "currentQuoteAt": "2026-12-23T01:46:11.504Z",
             "priceStatus": "available",
-            "openReturnPercent": 3.01
+            "openReturnPercent": 3.03
           },
           "asset": {
             "id": 857,
@@ -1499,28 +1841,7 @@
             "priceStatus": "available",
             "openReturnPercent": 2.35
           },
-          "asset": {
-            "id": 1104,
-            "name": "Industrial Select Sector SPDR Fund",
-            "symbol": "XLI",
-            "slug": "equities-xli",
-            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/industrial-SPDR--big.svg",
-            "assetClass": "equities",
-            "resolvedAssetClass": "indices",
-            "instruments": [
-              {
-                "id": 1104,
-                "assetId": 1104,
-                "ticker": "XLI",
-                "name": "Industrial Select Sector SPDR Fund",
-                "assetClass": "equities",
-                "isMain": true,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              }
-            ],
-            "matchedInstrumentId": null
-          }
+          "asset": null
         },
         {
           "assetId": 1977,
@@ -1577,7 +1898,7 @@
       ]
     },
     "crowdFade": {
-      "calculationAt": "2026-12-23T01:47:48.970Z",
+      "calculationAt": "2026-12-23T01:57:24.886Z",
       "parameters": {
         "minAbsNet": 7,
         "limit": 20
@@ -1735,6 +2056,42 @@
           }
         },
         {
+          "assetId": 380,
+          "direction": "long",
+          "traderCount": 9,
+          "positionCount": 9,
+          "pricedEntries": 9,
+          "averageEntry": 26.92173121772926,
+          "currentPrice": 29.16,
+          "currentQuoteAt": "2026-12-23T01:44:29.316Z",
+          "priceStatus": "available",
+          "openReturnPercent": 8.31,
+          "net": 8,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 380,
+            "name": "Venice Token",
+            "symbol": "VVV",
+            "slug": "crypto-vvv",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/35509.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 380,
+                "assetId": 380,
+                "ticker": "VVV",
+                "name": "Venice Token",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
           "assetId": 782,
           "direction": "long",
           "traderCount": 17,
@@ -1771,33 +2128,33 @@
           }
         },
         {
-          "assetId": 380,
+          "assetId": 840,
           "direction": "long",
-          "traderCount": 9,
-          "positionCount": 9,
-          "pricedEntries": 9,
-          "averageEntry": 26.92173121772926,
-          "currentPrice": 28.898,
-          "currentQuoteAt": "2026-12-23T01:34:28.068Z",
+          "traderCount": 23,
+          "positionCount": 23,
+          "pricedEntries": 23,
+          "averageEntry": 142.6456695652174,
+          "currentPrice": 151.95,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
           "priceStatus": "available",
-          "openReturnPercent": 7.34,
-          "net": 8,
+          "openReturnPercent": 6.52,
+          "net": 21,
           "fadeDirection": "short",
           "asset": {
-            "id": 380,
-            "name": "Venice Token",
-            "symbol": "VVV",
-            "slug": "crypto-vvv",
-            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/35509.png",
-            "assetClass": "crypto",
-            "resolvedAssetClass": "crypto",
+            "id": 840,
+            "name": "SpaceX",
+            "symbol": "SPCX",
+            "slug": "equities-spcx",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/spacex.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
             "instruments": [
               {
-                "id": 380,
-                "assetId": 380,
-                "ticker": "VVV",
-                "name": "Venice Token",
-                "assetClass": "crypto",
+                "id": 840,
+                "assetId": 840,
+                "ticker": "SPCX",
+                "name": "SpaceX",
+                "assetClass": "equities",
                 "isMain": true,
                 "compositeFigi": null,
                 "shareClassFigi": null
@@ -1813,10 +2170,10 @@
           "positionCount": 23,
           "pricedEntries": 23,
           "averageEntry": 62.84787396691518,
-          "currentPrice": 67.137,
-          "currentQuoteAt": "2026-12-23T01:34:28.380Z",
+          "currentPrice": 66.935,
+          "currentQuoteAt": "2026-12-23T01:44:29.669Z",
           "priceStatus": "available",
-          "openReturnPercent": 6.82,
+          "openReturnPercent": 6.5,
           "net": 20,
           "fadeDirection": "short",
           "asset": {
@@ -1855,42 +2212,6 @@
                 "name": "Bitwise Hyperliquid ETF",
                 "assetClass": "equities",
                 "isMain": false,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              }
-            ],
-            "matchedInstrumentId": null
-          }
-        },
-        {
-          "assetId": 840,
-          "direction": "long",
-          "traderCount": 23,
-          "positionCount": 23,
-          "pricedEntries": 23,
-          "averageEntry": 142.6456695652174,
-          "currentPrice": 151.95,
-          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
-          "priceStatus": "available",
-          "openReturnPercent": 6.52,
-          "net": 21,
-          "fadeDirection": "short",
-          "asset": {
-            "id": 840,
-            "name": "SpaceX",
-            "symbol": "SPCX",
-            "slug": "equities-spcx",
-            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/spacex.svg",
-            "assetClass": "equities",
-            "resolvedAssetClass": "stocks",
-            "instruments": [
-              {
-                "id": 840,
-                "assetId": 840,
-                "ticker": "SPCX",
-                "name": "SpaceX",
-                "assetClass": "equities",
-                "isMain": true,
                 "compositeFigi": null,
                 "shareClassFigi": null
               }
@@ -2219,38 +2540,7 @@
           "openReturnPercent": -2.42,
           "net": 8,
           "fadeDirection": "short",
-          "asset": {
-            "id": 1144,
-            "name": "Technology Select Sector SPDR Fund",
-            "symbol": "XLK",
-            "slug": "equities-xlk",
-            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/technology-SPDR-big.svg",
-            "assetClass": "equities",
-            "resolvedAssetClass": "indices",
-            "instruments": [
-              {
-                "id": 1144,
-                "assetId": 1144,
-                "ticker": "XLK",
-                "name": "Technology Select Sector SPDR Fund",
-                "assetClass": "equities",
-                "isMain": true,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              },
-              {
-                "id": 953,
-                "assetId": 1144,
-                "ticker": "VGT",
-                "name": "Vanguard Information Technology Index Fund ETF",
-                "assetClass": "equities",
-                "isMain": false,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              }
-            ],
-            "matchedInstrumentId": null
-          }
+          "asset": null
         },
         {
           "assetId": 743,
@@ -2325,54 +2615,34 @@
           }
         },
         {
-          "assetId": 2047,
+          "assetId": 901,
           "direction": "long",
-          "traderCount": 26,
-          "positionCount": 26,
-          "pricedEntries": 26,
-          "averageEntry": 3869.2235512759985,
-          "currentPrice": 3604.67,
-          "currentQuoteAt": "2026-12-23T01:34:27.524Z",
+          "traderCount": 17,
+          "positionCount": 17,
+          "pricedEntries": 17,
+          "averageEntry": 223.30471176470587,
+          "currentPrice": 208,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
           "priceStatus": "available",
-          "openReturnPercent": -6.84,
-          "net": 25,
+          "openReturnPercent": -6.85,
+          "net": 17,
           "fadeDirection": "short",
           "asset": {
-            "id": 2047,
-            "name": "Gold",
-            "symbol": "XAU",
-            "slug": "fx-xau",
-            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/gold.svg",
-            "assetClass": "commodities",
-            "resolvedAssetClass": "commodities",
+            "id": 901,
+            "name": "Bloom Energy Corporation",
+            "symbol": "BE",
+            "slug": "equities-be",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40064.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
             "instruments": [
               {
-                "id": 2047,
-                "assetId": 2047,
-                "ticker": "XAU",
-                "name": "Gold",
-                "assetClass": "commodities",
+                "id": 901,
+                "assetId": 901,
+                "ticker": "BE",
+                "name": "Bloom Energy Corporation",
+                "assetClass": "equities",
                 "isMain": true,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              },
-              {
-                "id": 86,
-                "assetId": 2047,
-                "ticker": "PAXG",
-                "name": "Gold",
-                "assetClass": "commodities",
-                "isMain": false,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              },
-              {
-                "id": 955,
-                "assetId": 2047,
-                "ticker": "GLD",
-                "name": "SPDR Gold Shares",
-                "assetClass": "commodities",
-                "isMain": false,
                 "compositeFigi": null,
                 "shareClassFigi": null
               }
@@ -2382,9 +2652,776 @@
         }
       ]
     },
-    "earlyOpportunities": null,
+    "earlyOpportunities": {
+      "calculationAt": "2026-12-23T01:57:24.975Z",
+      "parameters": {
+        "windowDays": 7,
+        "minTraders": 2,
+        "maxTraders": 6,
+        "movementThresholdPercent": 5,
+        "limit": 20
+      },
+      "coverage": {
+        "latest": {
+          "requestedAssets": 165,
+          "availableAssets": 165,
+          "insufficientHistoryAssets": 0,
+          "missingAssets": 0,
+          "failedAssets": 0
+        },
+        "historical": {
+          "requestedAssets": 165,
+          "availableAssets": 165,
+          "insufficientHistoryAssets": 0,
+          "missingAssets": 0,
+          "failedAssets": 0
+        }
+      },
+      "results": [
+        {
+          "assetId": 1219,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 115.03766666666667,
+          "currentPrice": 140.94,
+          "currentQuoteAt": "2026-12-23T00:57:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 22.52,
+          "historicalPrice": 105.76,
+          "historicalQuoteAt": "2026-12-16T00:25:00Z",
+          "movementPercent": 33.26,
+          "asset": {
+            "id": 1219,
+            "name": "Rubrik",
+            "symbol": "RBRK",
+            "slug": "equities-rbrk",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/rubrik--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1219,
+                "assetId": 1219,
+                "ticker": "RBRK",
+                "name": "Rubrik",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 909,
+          "direction": "long",
+          "traderCount": 6,
+          "positionCount": 6,
+          "pricedEntries": 6,
+          "averageEntry": 49.544583333333335,
+          "currentPrice": 30.17,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -39.11,
+          "historicalPrice": 22.84,
+          "historicalQuoteAt": "2026-12-16T00:58:00Z",
+          "movementPercent": 32.09,
+          "asset": {
+            "id": 909,
+            "name": "AST SpaceMobile",
+            "symbol": "ASTS",
+            "slug": "equities-asts",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40108.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 909,
+                "assetId": 909,
+                "ticker": "ASTS",
+                "name": "AST SpaceMobile",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 201,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 0.409429128728603,
+          "currentPrice": 0.2443,
+          "currentQuoteAt": "2026-12-23T01:44:29.870Z",
+          "priceStatus": "available",
+          "openReturnPercent": -40.33,
+          "historicalPrice": 0.18525922428182376,
+          "historicalQuoteAt": "2026-12-16T01:57:00Z",
+          "movementPercent": 31.87,
+          "asset": {
+            "id": 201,
+            "name": "Worldcoin",
+            "symbol": "WLD",
+            "slug": "crypto-wld",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/13502.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 201,
+                "assetId": 201,
+                "ticker": "WLD",
+                "name": "Worldcoin",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1896,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 21.23,
+          "currentPrice": 29.47,
+          "currentQuoteAt": "2026-12-23T00:39:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 38.81,
+          "historicalPrice": 23.3,
+          "historicalQuoteAt": "2026-12-16T00:51:00Z",
+          "movementPercent": 26.48,
+          "asset": {
+            "id": 1896,
+            "name": "SharonAI Holdings",
+            "symbol": "SHAZ",
+            "slug": "equities-shaz",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/sharonai--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1896,
+                "assetId": 1896,
+                "ticker": "SHAZ",
+                "name": "SharonAI Holdings",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1348,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 108.55125,
+          "currentPrice": 136.5701,
+          "currentQuoteAt": "2026-12-23T00:06:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 25.81,
+          "historicalPrice": 108,
+          "historicalQuoteAt": "2026-12-15T23:41:00Z",
+          "movementPercent": 26.45,
+          "asset": {
+            "id": 1348,
+            "name": "Everpure",
+            "symbol": "P",
+            "slug": "equities-p",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/pure-storage--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1348,
+                "assetId": 1348,
+                "ticker": "P",
+                "name": "Everpure",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 236,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 0.06725523825168328,
+          "currentPrice": 0.05501,
+          "currentQuoteAt": "2026-12-23T01:44:29.939Z",
+          "priceStatus": "available",
+          "openReturnPercent": -18.21,
+          "historicalPrice": 0.043577813127731534,
+          "historicalQuoteAt": "2026-12-16T01:57:00Z",
+          "movementPercent": 26.23,
+          "asset": {
+            "id": 236,
+            "name": "Starknet",
+            "symbol": "STRK",
+            "slug": "crypto-strk",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/22691.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 236,
+                "assetId": 236,
+                "ticker": "STRK",
+                "name": "Starknet",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1092,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 73.1622,
+          "currentPrice": 68.8381,
+          "currentQuoteAt": "2026-12-23T00:52:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -5.91,
+          "historicalPrice": 54.86,
+          "historicalQuoteAt": "2026-12-16T00:52:00Z",
+          "movementPercent": 25.48,
+          "asset": {
+            "id": 1092,
+            "name": "Tempus AI",
+            "symbol": "TEM",
+            "slug": "equities-tem",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/tempus-ai--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1092,
+                "assetId": 1092,
+                "ticker": "TEM",
+                "name": "Tempus AI",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 935,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 30.61916666666667,
+          "currentPrice": 26.2,
+          "currentQuoteAt": "2026-12-23T00:58:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -14.43,
+          "historicalPrice": 20.9148,
+          "historicalQuoteAt": "2026-12-16T00:59:00Z",
+          "movementPercent": 25.27,
+          "asset": {
+            "id": 935,
+            "name": "Super Micro Computer",
+            "symbol": "SMCI",
+            "slug": "equities-smci",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40549.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 935,
+                "assetId": 935,
+                "ticker": "SMCI",
+                "name": "Super Micro Computer",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 302,
+          "direction": "long",
+          "traderCount": 6,
+          "positionCount": 6,
+          "pricedEntries": 6,
+          "averageEntry": 0.15200790428195265,
+          "currentPrice": 0.11942,
+          "currentQuoteAt": "2026-12-23T01:44:30.357Z",
+          "priceStatus": "available",
+          "openReturnPercent": -21.44,
+          "historicalPrice": 0.09612000867814496,
+          "historicalQuoteAt": "2026-12-16T01:57:00Z",
+          "movementPercent": 24.24,
+          "asset": {
+            "id": 302,
+            "name": "Ethena",
+            "symbol": "ENA",
+            "slug": "crypto-ena",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/30171.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 302,
+                "assetId": 302,
+                "ticker": "ENA",
+                "name": "Ethena",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1284,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 14.9619,
+          "currentPrice": 7.3,
+          "currentQuoteAt": "2026-12-22T23:49:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -51.21,
+          "historicalPrice": 5.9,
+          "historicalQuoteAt": "2026-12-16T00:58:00Z",
+          "movementPercent": 23.73,
+          "asset": {
+            "id": 1284,
+            "name": "LightPath Technologies",
+            "symbol": "LPTH",
+            "slug": "equities-lpth",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/lightpath-technologies--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1284,
+                "assetId": 1284,
+                "ticker": "LPTH",
+                "name": "LightPath Technologies",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1094,
+          "direction": "long",
+          "traderCount": 6,
+          "positionCount": 6,
+          "pricedEntries": 6,
+          "averageEntry": 64.894925,
+          "currentPrice": 52.75,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -18.71,
+          "historicalPrice": 42.8,
+          "historicalQuoteAt": "2026-12-16T00:55:00Z",
+          "movementPercent": 23.25,
+          "asset": {
+            "id": 1094,
+            "name": "Aehr Test Systems",
+            "symbol": "AEHR",
+            "slug": "equities-aehr",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/aehr-test-systems--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1094,
+                "assetId": 1094,
+                "ticker": "AEHR",
+                "name": "Aehr Test Systems",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1489,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 141.9675,
+          "currentPrice": 189.87,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 33.74,
+          "historicalPrice": 156.02,
+          "historicalQuoteAt": "2026-12-16T00:26:00Z",
+          "movementPercent": 21.7,
+          "asset": {
+            "id": 1489,
+            "name": "Lattice Semiconductor",
+            "symbol": "LSCC",
+            "slug": "equities-lscc",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/lattice-semiconductor--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1489,
+                "assetId": 1489,
+                "ticker": "LSCC",
+                "name": "Lattice Semiconductor",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 751,
+          "direction": "long",
+          "traderCount": 6,
+          "positionCount": 6,
+          "pricedEntries": 6,
+          "averageEntry": 88.77094166666667,
+          "currentPrice": 76.8529,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -13.43,
+          "historicalPrice": 63.35,
+          "historicalQuoteAt": "2026-12-16T00:59:00Z",
+          "movementPercent": 21.31,
+          "asset": {
+            "id": 751,
+            "name": "Robinhood",
+            "symbol": "HOOD",
+            "slug": "equities-hood",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39478.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 751,
+                "assetId": 751,
+                "ticker": "HOOD",
+                "name": "Robinhood",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 889,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 220.40875,
+          "currentPrice": 188.53,
+          "currentQuoteAt": "2026-12-23T00:56:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -14.46,
+          "historicalPrice": 155.95,
+          "historicalQuoteAt": "2026-12-16T00:49:00Z",
+          "movementPercent": 20.89,
+          "asset": {
+            "id": 889,
+            "name": "Arm Holdings",
+            "symbol": "ARM",
+            "slug": "equities-arm",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39994.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 889,
+                "assetId": 889,
+                "ticker": "ARM",
+                "name": "Arm Holdings",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 990,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 99.5825,
+          "currentPrice": 114.06,
+          "currentQuoteAt": "2026-12-23T00:46:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 14.54,
+          "historicalPrice": 95.2,
+          "historicalQuoteAt": "2026-12-16T00:48:00Z",
+          "movementPercent": 19.81,
+          "asset": {
+            "id": 990,
+            "name": "Reddit",
+            "symbol": "RDDT",
+            "slug": "equities-rddt",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/reddit--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 990,
+                "assetId": 990,
+                "ticker": "RDDT",
+                "name": "Reddit",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 967,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 2,
+          "averageEntry": null,
+          "currentPrice": 1.31,
+          "currentQuoteAt": "2026-12-22T20:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": null,
+          "historicalPrice": 1.1,
+          "historicalQuoteAt": "2026-12-15T20:54:00Z",
+          "movementPercent": 19.09,
+          "asset": {
+            "id": 967,
+            "name": "Sivers Semiconductors",
+            "symbol": "SIVEF",
+            "slug": "equities-sivef",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/sivers-semiconductors-ab--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 967,
+                "assetId": 967,
+                "ticker": "SIVEF",
+                "name": "Sivers Semiconductors",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 903,
+          "direction": "long",
+          "traderCount": 4,
+          "positionCount": 4,
+          "pricedEntries": 4,
+          "averageEntry": 8.867775,
+          "currentPrice": 13.18,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 48.63,
+          "historicalPrice": 11.1786,
+          "historicalQuoteAt": "2026-12-16T00:58:00Z",
+          "movementPercent": 17.9,
+          "asset": {
+            "id": 903,
+            "name": "BlackBerry Limited",
+            "symbol": "BB",
+            "slug": "equities-bb",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/blackberry--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 903,
+                "assetId": 903,
+                "ticker": "BB",
+                "name": "BlackBerry Limited",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 992,
+          "direction": "long",
+          "traderCount": 4,
+          "positionCount": 4,
+          "pricedEntries": 4,
+          "averageEntry": 29.649575000000002,
+          "currentPrice": 29.82,
+          "currentQuoteAt": "2026-12-23T00:52:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 0.57,
+          "historicalPrice": 25.31,
+          "historicalQuoteAt": "2026-12-16T00:59:00Z",
+          "movementPercent": 17.82,
+          "asset": {
+            "id": 992,
+            "name": "Ouster",
+            "symbol": "OUST",
+            "slug": "equities-oust",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/ouster--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 992,
+                "assetId": 992,
+                "ticker": "OUST",
+                "name": "Ouster",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1157,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 40.141933333333334,
+          "currentPrice": 44.481,
+          "currentQuoteAt": "2026-12-23T00:12:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 10.81,
+          "historicalPrice": 37.8,
+          "historicalQuoteAt": "2026-12-16T00:59:00Z",
+          "movementPercent": 17.67,
+          "asset": {
+            "id": 1157,
+            "name": "Lemonade",
+            "symbol": "LMND",
+            "slug": "equities-lmnd",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/lemonade--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1157,
+                "assetId": 1157,
+                "ticker": "LMND",
+                "name": "Lemonade",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1492,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 174.77,
+          "currentPrice": 163.79,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -6.28,
+          "historicalPrice": 139.23,
+          "historicalQuoteAt": "2026-12-16T00:57:00Z",
+          "movementPercent": 17.64,
+          "asset": {
+            "id": 1492,
+            "name": "Sitime",
+            "symbol": "SITM",
+            "slug": "equities-sitm",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/sitime--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1492,
+                "assetId": 1492,
+                "ticker": "SITM",
+                "name": "Sitime",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        }
+      ]
+    },
     "trending": {
-      "calculationAt": "2026-12-23T01:47:48.943Z",
+      "calculationAt": "2026-12-23T01:57:24.939Z",
       "parameters": {
         "windowDays": 7,
         "limit": 10
@@ -2452,10 +3489,10 @@
           "positionCount": 3,
           "pricedEntries": 3,
           "averageEntry": 63.158245242673075,
-          "currentPrice": 67.137,
-          "currentQuoteAt": "2026-12-23T01:34:28.380Z",
+          "currentPrice": 66.935,
+          "currentQuoteAt": "2026-12-23T01:44:29.669Z",
           "priceStatus": "available",
-          "openReturnPercent": -6.3,
+          "openReturnPercent": -5.98,
           "countBefore": 5,
           "netNow": -20,
           "netBefore": -27,
@@ -2558,36 +3595,15 @@
           "positionCount": 30,
           "pricedEntries": 30,
           "averageEntry": 852.1788973259081,
-          "currentPrice": 757.23,
-          "currentQuoteAt": "2026-12-23T01:34:28.736Z",
+          "currentPrice": 747.63,
+          "currentQuoteAt": "2026-12-23T01:44:30.731Z",
           "priceStatus": "available",
-          "openReturnPercent": -11.14,
+          "openReturnPercent": -12.27,
           "countBefore": 26,
           "netNow": 25,
           "netBefore": 20,
           "delta": 5,
-          "asset": {
-            "id": 15,
-            "name": "Zcash",
-            "symbol": "ZEC",
-            "slug": "crypto-zec",
-            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png",
-            "assetClass": "crypto",
-            "resolvedAssetClass": "crypto",
-            "instruments": [
-              {
-                "id": 15,
-                "assetId": 15,
-                "ticker": "ZEC",
-                "name": "Zcash",
-                "assetClass": "crypto",
-                "isMain": true,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              }
-            ],
-            "matchedInstrumentId": null
-          }
+          "asset": null
         },
         {
           "assetId": 822,
@@ -2602,8 +3618,8 @@
           "openReturnPercent": 11.14,
           "countBefore": 7,
           "netNow": -49,
-          "netBefore": -53,
-          "delta": 4,
+          "netBefore": -54,
+          "delta": 5,
           "asset": {
             "id": 822,
             "name": "NVIDIA",
@@ -2826,10 +3842,10 @@
           "positionCount": 1,
           "pricedEntries": 1,
           "averageEntry": 0.04260113176729135,
-          "currentPrice": 0.05525,
-          "currentQuoteAt": "2026-12-23T01:34:29.200Z",
+          "currentPrice": 0.05501,
+          "currentQuoteAt": "2026-12-23T01:44:29.939Z",
           "priceStatus": "available",
-          "openReturnPercent": -29.69,
+          "openReturnPercent": -29.13,
           "countBefore": 1,
           "netNow": -1,
           "netBefore": -4,
@@ -2876,7 +3892,7 @@
           "mustBeTrue": "Hyperscalers keep AI capital spending high and NVIDIA's data-centre demand and guidance stay strong.",
           "wrongIf": "Hyperscalers cut AI capex plans or NVIDIA reports or guides to decelerating data-centre demand.",
           "status": "active",
-          "importance": 370.26821216724386,
+          "importance": 370.24969099596933,
           "backerCount": 45,
           "firstVoicedAt": "2026-08-26T19:18:42.000Z",
           "lastSupportAt": "2026-12-21T22:06:36.000Z",
@@ -2960,7 +3976,7 @@
           "mustBeTrue": "NVIDIA keeps delivering strong earnings growth that exceeds the plateau the market is pricing in.",
           "wrongIf": "NVIDIA's quarterly reports show earnings growth stalling or guidance flattening, confirming the plateau the market priced.",
           "status": "active",
-          "importance": 362.6374639779024,
+          "importance": 362.6193245039748,
           "backerCount": 40,
           "firstVoicedAt": "2026-08-26T08:18:26.000Z",
           "lastSupportAt": "2026-12-21T19:22:20.000Z",
@@ -3044,7 +4060,7 @@
           "mustBeTrue": "AI inference usage, including long-context workloads, keeps scaling so data-centre memory demand stays above industry supply.",
           "wrongIf": "AI inference memory usage plateaus or declines, or DRAM/HBM contract prices fall as the shortage eases.",
           "status": "active",
-          "importance": 296.7992966553349,
+          "importance": 296.78445046971353,
           "backerCount": 32,
           "firstVoicedAt": "2026-09-04T04:11:20.000Z",
           "lastSupportAt": "2026-12-21T00:21:55.000Z",
@@ -3128,7 +4144,7 @@
           "mustBeTrue": "The decline was driven by liquidations of leveraged positions rather than a change in fundamentals, and that selling has run its course.",
           "wrongIf": "Bitcoin breaks below the low of the washout in the following sessions instead of recovering.",
           "status": "active",
-          "importance": 292.8675659254948,
+          "importance": 292.8236195737748,
           "backerCount": 43,
           "firstVoicedAt": "2026-09-12T10:10:59.000Z",
           "lastSupportAt": "2026-12-21T21:19:58.000Z",
@@ -3244,7 +4260,7 @@
           "mustBeTrue": "AI usage volumes keep growing and translate into rising spending on AI companies' products and infrastructure.",
           "wrongIf": "Reported AI usage or hyperscaler AI capital spending stalls or declines over several quarters.",
           "status": "active",
-          "importance": 284.5458451124979,
+          "importance": 284.5316118562809,
           "backerCount": 34,
           "firstVoicedAt": "2026-09-04T03:23:36.000Z",
           "lastSupportAt": "2026-12-21T10:49:32.000Z",
@@ -3338,7 +4354,7 @@
           "mustBeTrue": "Recession fears stay unfounded and fear-driven drawdowns keep being bought and recovered.",
           "wrongIf": "A recession materializes and the index fails to recover from a drawdown, making lower lows instead of new highs.",
           "status": "active",
-          "importance": 272.10119995559063,
+          "importance": 272.0603697086532,
           "backerCount": 44,
           "firstVoicedAt": "2026-09-07T03:09:10.000Z",
           "lastSupportAt": "2026-12-21T23:19:01.000Z",
@@ -3423,7 +4439,7 @@
           "mustBeTrue": "Hyperscaler capex keeps rising and memory demand grows faster than capacity additions, so supply stays constrained.",
           "wrongIf": "Hyperscaler capex guidance falls or memory contract prices decline as supply catches up with demand.",
           "status": "active",
-          "importance": 254.73404070903217,
+          "importance": 254.7212986678783,
           "backerCount": 31,
           "firstVoicedAt": "2026-09-04T11:34:15.000Z",
           "lastSupportAt": "2026-12-22T01:28:49.000Z",
@@ -3501,7 +4517,7 @@
           "mustBeTrue": "Forward earnings estimates for Micron hold or rise while its multiple stays low enough to expand.",
           "wrongIf": "Forward earnings consensus for Micron is cut materially, or the multiple stays compressed as estimates rise.",
           "status": "active",
-          "importance": 226.34901857923794,
+          "importance": 226.3376963841286,
           "backerCount": 25,
           "firstVoicedAt": "2026-09-04T11:34:15.000Z",
           "lastSupportAt": "2026-12-21T16:43:48.000Z",
@@ -3585,7 +4601,7 @@
           "mustBeTrue": "Fiscal deficits and war costs keep eroding confidence in fiat and financial assets, sustaining demand for gold despite higher rates.",
           "wrongIf": "Gold falls over the coming months as rate hikes lift real yields and fiscal deficits narrow.",
           "status": "active",
-          "importance": 204.22013950437378,
+          "importance": 204.2099242170303,
           "backerCount": 19,
           "firstVoicedAt": "2026-09-06T11:34:42.000Z",
           "lastSupportAt": "2026-12-19T16:41:05.000Z",
@@ -3689,7 +4705,7 @@
           "mustBeTrue": "AI data centre memory consumption keeps growing faster than DRAM and HBM supply can be added.",
           "wrongIf": "DRAM or HBM contract prices fall or inventories build, showing supply has caught up with AI data centre demand.",
           "status": "active",
-          "importance": 200.51760146418823,
+          "importance": 200.50757138135032,
           "backerCount": 24,
           "firstVoicedAt": "2026-09-04T04:11:20.000Z",
           "lastSupportAt": "2026-12-21T13:34:14.000Z",
@@ -3767,7 +4783,7 @@
           "mustBeTrue": "Forward earnings estimates for SK Hynix hold or rise and the market assigns a higher multiple to them.",
           "wrongIf": "Forward consensus EPS for SK Hynix is revised down or the multiple stays compressed while estimates hold.",
           "status": "active",
-          "importance": 191.6690841131698,
+          "importance": 191.6594966416607,
           "backerCount": 22,
           "firstVoicedAt": "2026-09-04T11:34:15.000Z",
           "lastSupportAt": "2026-12-21T13:34:14.000Z",
@@ -3851,7 +4867,7 @@
           "mustBeTrue": "AI applications get adopted widely enough to materially raise the compute demand for data-centre chips.",
           "wrongIf": "Chipmakers' data-centre revenue guidance or hyperscaler capex is cut over the next few quarters despite new AI launches.",
           "status": "active",
-          "importance": 190.76932652410366,
+          "importance": 190.75978405933256,
           "backerCount": 25,
           "firstVoicedAt": "2026-09-05T03:22:24.000Z",
           "lastSupportAt": "2026-12-19T12:24:02.000Z",
@@ -3955,7 +4971,7 @@
           "mustBeTrue": "Operating cash flow and customer prepayments grow enough to cover a large share of capex, reducing the need for new equity or convertible issuance.",
           "wrongIf": "Nebius keeps issuing large amounts of equity or convertibles to fund capex, and its share count keeps rising at a similar or faster pace.",
           "status": "active",
-          "importance": 188.436591823082,
+          "importance": 188.4271660439391,
           "backerCount": 20,
           "firstVoicedAt": "2026-09-16T21:40:21.000Z",
           "lastSupportAt": "2026-12-22T02:54:00.000Z",
@@ -4039,7 +5055,7 @@
           "mustBeTrue": "AI data centre construction keeps accelerating and data centres need on-site power that Bloom supplies.",
           "wrongIf": "Hyperscalers cut their data centre capex plans or AI chip demand falls short of guidance, slowing the buildout.",
           "status": "active",
-          "importance": 184.03328293797634,
+          "importance": 184.02407741656913,
           "backerCount": 20,
           "firstVoicedAt": "2026-08-27T04:18:54.000Z",
           "lastSupportAt": "2026-12-21T13:34:14.000Z",
@@ -4117,7 +5133,7 @@
           "mustBeTrue": "Nebius's equity holdings keep substantial value relative to its market capitalization, and the market credits that value in the share price.",
           "wrongIf": "Nebius's holdings are marked down or sold at lower valuations, or the stock trades well below the value of its holdings without recovering.",
           "status": "active",
-          "importance": 178.21431284652104,
+          "importance": 178.2053983955816,
           "backerCount": 18,
           "firstVoicedAt": "2026-09-07T01:28:44.000Z",
           "lastSupportAt": "2026-12-22T02:54:00.000Z",
@@ -4185,9 +5201,438 @@
         }
       ]
     },
-    "leadersBook": null,
+    "leadersBook": {
+      "calculationAt": "2026-12-23T01:57:27.696Z",
+      "parameters": {
+        "sampleWindow": "12M",
+        "evaluationWindow": "30D",
+        "minLeaderEvaluations": 0,
+        "leaderCount": 30,
+        "confluenceLimit": 10,
+        "minConfluenceTraders": 2
+      },
+      "coverage": {
+        "requestedAssets": 165,
+        "availableAssets": 165,
+        "insufficientHistoryAssets": 0,
+        "missingAssets": 0,
+        "failedAssets": 0
+      },
+      "results": [
+        {
+          "assetId": 781,
+          "direction": "long",
+          "traderCount": 5,
+          "positionCount": 5,
+          "pricedEntries": 5,
+          "averageEntry": 454.473,
+          "currentPrice": 479.8,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 5.57,
+          "netCount": 5,
+          "asset": {
+            "id": 781,
+            "name": "Advanced Micro Devices",
+            "symbol": "AMD",
+            "slug": "equities-amd",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39489.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 781,
+                "assetId": 781,
+                "ticker": "AMD",
+                "name": "Advanced Micro Devices",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 815,
+          "direction": "long",
+          "traderCount": 5,
+          "positionCount": 5,
+          "pricedEntries": 5,
+          "averageEntry": 701.24192,
+          "currentPrice": 732.819,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 4.5,
+          "netCount": 5,
+          "asset": {
+            "id": 815,
+            "name": "Meta Platforms",
+            "symbol": "META",
+            "slug": "equities-meta",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39513.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 815,
+                "assetId": 815,
+                "ticker": "META",
+                "name": "Meta Platforms",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 2042,
+          "direction": "long",
+          "traderCount": 5,
+          "positionCount": 5,
+          "pricedEntries": 5,
+          "averageEntry": 62.8985,
+          "currentPrice": 55.24,
+          "currentQuoteAt": "2026-12-22T23:00:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -12.18,
+          "netCount": 5,
+          "asset": {
+            "id": 2042,
+            "name": "iShares Future AI & Tech ETF",
+            "symbol": "ARTY",
+            "slug": "equities-arty",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/ishares%20EWJ.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 2042,
+                "assetId": 2042,
+                "ticker": "ARTY",
+                "name": "iShares Future AI & Tech ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1685,
+                "assetId": 2042,
+                "ticker": "FAI",
+                "name": "First Trust Bloomberg Artificial Intelligence ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 822,
+          "direction": "long",
+          "traderCount": 5,
+          "positionCount": 5,
+          "pricedEntries": 5,
+          "averageEntry": 169.71875,
+          "currentPrice": 135.89675,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -19.93,
+          "netCount": 5,
+          "asset": {
+            "id": 822,
+            "name": "NVIDIA",
+            "symbol": "NVDA",
+            "slug": "equities-nvda",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nvidia.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 822,
+                "assetId": 822,
+                "ticker": "NVDA",
+                "name": "NVIDIA",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 899,
+          "direction": "long",
+          "traderCount": 5,
+          "positionCount": 5,
+          "pricedEntries": 5,
+          "averageEntry": 173.67415,
+          "currentPrice": 94.337,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -45.68,
+          "netCount": 5,
+          "asset": {
+            "id": 899,
+            "name": "Nebius Group N.V.",
+            "symbol": "NBIS",
+            "slug": "equities-nbis",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nebius-group-nv--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 899,
+                "assetId": 899,
+                "ticker": "NBIS",
+                "name": "Nebius Group N.V.",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 876,
+          "direction": "long",
+          "traderCount": 4,
+          "positionCount": 4,
+          "pricedEntries": 4,
+          "averageEntry": 620.366875,
+          "currentPrice": 636,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 2.52,
+          "netCount": 4,
+          "asset": null
+        },
+        {
+          "assetId": 800,
+          "direction": "long",
+          "traderCount": 4,
+          "positionCount": 4,
+          "pricedEntries": 4,
+          "averageEntry": 301.75075,
+          "currentPrice": 292.12,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -3.19,
+          "netCount": 4,
+          "asset": {
+            "id": 800,
+            "name": "Alphabet (Google)",
+            "symbol": "GOOGL",
+            "slug": "equities-googl",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/alphabet.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 800,
+                "assetId": 800,
+                "ticker": "GOOGL",
+                "name": "Alphabet (Google)",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1847,
+                "assetId": 800,
+                "ticker": "GOOG",
+                "name": "Alphabet (Class C)",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 919,
+          "direction": "long",
+          "traderCount": 4,
+          "positionCount": 4,
+          "pricedEntries": 4,
+          "averageEntry": 500.626875,
+          "currentPrice": 446.81,
+          "currentQuoteAt": "2026-12-23T00:58:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -10.75,
+          "netCount": 4,
+          "asset": {
+            "id": 919,
+            "name": "VanEck Semiconductor ETF",
+            "symbol": "SMH",
+            "slug": "equities-smh",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39498.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 919,
+                "assetId": 919,
+                "ticker": "SMH",
+                "name": "VanEck Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 894,
+                "assetId": 919,
+                "ticker": "SOXL",
+                "name": "Direxion Daily Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1842,
+                "assetId": 919,
+                "ticker": "SOXX",
+                "name": "iShares Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 882,
+          "direction": "long",
+          "traderCount": 4,
+          "positionCount": 4,
+          "pricedEntries": 4,
+          "averageEntry": 64.23205,
+          "currentPrice": 56.67,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -11.77,
+          "netCount": 4,
+          "asset": null
+        },
+        {
+          "assetId": 878,
+          "direction": "long",
+          "traderCount": 4,
+          "positionCount": 4,
+          "pricedEntries": 4,
+          "averageEntry": 49.332075,
+          "currentPrice": 41.07,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -16.75,
+          "netCount": 4,
+          "asset": {
+            "id": 878,
+            "name": "Roundhill Memory ETF",
+            "symbol": "DRAM",
+            "slug": "equities-dram",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39945.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 878,
+                "assetId": 878,
+                "ticker": "DRAM",
+                "name": "Roundhill Memory ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        }
+      ],
+      "portfolios": [
+        {
+          "traderId": 2268,
+          "rank": 1,
+          "medianReturnPercent": 14.71,
+          "evaluatedCount": 5
+        },
+        {
+          "traderId": 411,
+          "rank": 2,
+          "medianReturnPercent": 8.98,
+          "evaluatedCount": 6
+        },
+        {
+          "traderId": 578,
+          "rank": 3,
+          "medianReturnPercent": 7.88,
+          "evaluatedCount": 24
+        },
+        {
+          "traderId": 544,
+          "rank": 4,
+          "medianReturnPercent": 4.44,
+          "evaluatedCount": 25
+        },
+        {
+          "traderId": 684,
+          "rank": 5,
+          "medianReturnPercent": 3.98,
+          "evaluatedCount": 47
+        },
+        {
+          "traderId": 1758,
+          "rank": 6,
+          "medianReturnPercent": 3.89,
+          "evaluatedCount": 26
+        },
+        {
+          "traderId": 733,
+          "rank": 7,
+          "medianReturnPercent": 3.75,
+          "evaluatedCount": 19
+        },
+        {
+          "traderId": 214,
+          "rank": 8,
+          "medianReturnPercent": 1.86,
+          "evaluatedCount": 88
+        },
+        {
+          "traderId": 1104,
+          "rank": 9,
+          "medianReturnPercent": 1.76,
+          "evaluatedCount": 11
+        },
+        {
+          "traderId": 2825,
+          "rank": 10,
+          "medianReturnPercent": 1.72,
+          "evaluatedCount": 76
+        }
+      ]
+    },
     "specialistIdeas": {
-      "calculationAt": "2026-12-23T01:48:06.431Z",
+      "calculationAt": "2026-12-23T01:57:27.709Z",
       "parameters": {
         "limit": 20,
         "minEvaluations": 5,
@@ -4211,10 +5656,10 @@
           "positionCount": 7,
           "pricedEntries": 7,
           "averageEntry": 63020.523500525785,
-          "currentPrice": 47289.1,
-          "currentQuoteAt": "2026-12-23T01:34:28.317Z",
+          "currentPrice": 47237.8,
+          "currentQuoteAt": "2026-12-23T01:44:30.307Z",
           "priceStatus": "available",
-          "openReturnPercent": -24.96,
+          "openReturnPercent": -25.04,
           "specialists": [
             {
               "traderId": 6,
@@ -4363,10 +5808,10 @@
           "positionCount": 2,
           "pricedEntries": 2,
           "averageEntry": 1644.742690448179,
-          "currentPrice": 1522.3,
-          "currentQuoteAt": "2026-12-23T01:34:28.060Z",
+          "currentPrice": 1521.42,
+          "currentQuoteAt": "2026-12-23T01:44:30.560Z",
           "priceStatus": "available",
-          "openReturnPercent": -7.44,
+          "openReturnPercent": -7.5,
           "specialists": [
             {
               "traderId": 47,
@@ -4388,10 +5833,10 @@
           "positionCount": 2,
           "pricedEntries": 2,
           "averageEntry": 598.5530636134454,
-          "currentPrice": 757.23,
-          "currentQuoteAt": "2026-12-23T01:34:28.736Z",
+          "currentPrice": 747.63,
+          "currentQuoteAt": "2026-12-23T01:44:30.731Z",
           "priceStatus": "available",
-          "openReturnPercent": 26.51,
+          "openReturnPercent": 24.91,
           "specialists": [
             {
               "traderId": 2134,
@@ -4404,28 +5849,7 @@
               "winRatePercent": 80
             }
           ],
-          "asset": {
-            "id": 15,
-            "name": "Zcash",
-            "symbol": "ZEC",
-            "slug": "crypto-zec",
-            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png",
-            "assetClass": "crypto",
-            "resolvedAssetClass": "crypto",
-            "instruments": [
-              {
-                "id": 15,
-                "assetId": 15,
-                "ticker": "ZEC",
-                "name": "Zcash",
-                "assetClass": "crypto",
-                "isMain": true,
-                "compositeFigi": null,
-                "shareClassFigi": null
-              }
-            ],
-            "matchedInstrumentId": null
-          }
+          "asset": null
         }
       ]
     }
@@ -4501,13 +5925,13 @@
       }
     },
     {
-      "assetId": 2047,
+      "assetId": 901,
       "side": "long",
       "score": 1.9,
       "label": "FOLLOW",
       "confidence": "medium",
       "drivers": [
-        "Crowd crowded short (26 traders) — smart leans long",
+        "Crowd crowded short (17 traders) — smart leans long",
         "1 live thesis (1 backing)"
       ],
       "stats": {
@@ -4875,6 +6299,310 @@
       }
     },
     {
+      "assetId": 1219,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (3 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 909,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (6 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 201,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (2 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1896,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (2 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1348,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (2 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1092,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (2 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 935,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (3 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 302,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (6 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1284,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (2 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1094,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (6 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1489,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (3 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 751,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (6 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 889,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (2 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 990,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (3 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 967,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (3 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 903,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (4 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 992,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (4 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1157,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (3 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1492,
+      "side": null,
+      "score": 1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Early opportunity long (3 traders)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
       "assetId": 939,
       "side": null,
       "score": -0.9,
@@ -4974,22 +6702,6 @@
       }
     },
     {
-      "assetId": 236,
-      "side": null,
-      "score": -0.7,
-      "label": "NO EDGE",
-      "confidence": "low",
-      "drivers": [
-        "Trending positioning shifting short"
-      ],
-      "stats": {
-        "evidenceItems": 0,
-        "earliestCalls": 0,
-        "avgWinRate30d": null,
-        "contributors": 1
-      }
-    },
-    {
       "assetId": 380,
       "side": null,
       "score": 0.6,
@@ -5041,7 +6753,7 @@
       }
     },
     {
-      "assetId": 901,
+      "assetId": 2042,
       "side": null,
       "score": 0.4,
       "label": "NO EDGE",
@@ -5057,7 +6769,7 @@
       }
     },
     {
-      "assetId": 2042,
+      "assetId": 2047,
       "side": null,
       "score": 0.4,
       "label": "NO EDGE",
@@ -5070,6 +6782,23 @@
         "earliestCalls": 0,
         "avgWinRate30d": null,
         "contributors": 1
+      }
+    },
+    {
+      "assetId": 236,
+      "side": null,
+      "score": 0.3,
+      "label": "NO EDGE",
+      "confidence": "medium",
+      "drivers": [
+        "Early opportunity long (2 traders)",
+        "Trending positioning shifting short"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
       }
     },
     {
@@ -5502,7 +7231,7 @@
   },
   "meta": {
     "feedItems": 0,
-    "assetsResolved": 40,
-    "assetIdsRequested": 34
+    "assetsResolved": 56,
+    "assetIdsRequested": 53
   }
 }
