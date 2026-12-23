@@ -200,6 +200,9 @@ export default function PodBoardClient({ initialIds = null }) {
                 <div className="text-xs opacity-60">
                   mean overlap {pod.independence?.meanOverlap != null ? `${pod.independence.meanOverlap}%` : '—'} (limit 25%)
                 </div>
+                {pod.independence?.caveat && (
+                  <div className="mt-1 text-[10px] leading-3 opacity-40">{pod.independence.caveat}</div>
+                )}
               </GlassPanel>
               <GlassPanel className="p-4">
                 <div className="fc-kicker mb-1">Pod 30D win rate</div>

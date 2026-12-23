@@ -20,7 +20,15 @@ import {
 const HORIZONS = ['1D', '7D', '30D'];
 const MAX_POSITIONS = 200;
 
-const listOf = (d) => (Array.isArray(d) ? d : d?.results || d?.items || d?.data || d?.positions || d?.rows || []);
+// Centaur list envelopes: query endpoints → rows, catalog endpoints →
+// results. Never treat a bare object as a list.
+const listOf = (d) => {
+  if (Array.isArray(d)) return d;
+  for (const key of ['rows', 'results', 'items', 'positions']) {
+    if (Array.isArray(d?.[key])) return d[key];
+  }
+  return Array.isArray(d?.data) ? d.data : [];
+};
 
 const num = (v) => {
   if (v == null) return null;
@@ -139,7 +147,9 @@ export async function buildBasketCurve(traderIds, { horizons = HORIZONS } = {}) 
     };
   });
 
-  // ── Attribution: per-trader mean return across their scored positions ──
+  // ── Attribution: per-trader mean 30D return across their scored positions.
+  //    Only positions scored on the same 30D window contribute to the mean —
+  //    mixing 1D/7D/30D returns in one average would compare unlike windows. ──
   const byTrader = new Map();
   for (const p of positionRows) {
     if (p.traderId == null) continue;
@@ -147,13 +157,13 @@ export async function buildBasketCurve(traderIds, { horizons = HORIZONS } = {}) 
     const t = byTrader.get(p.traderId);
     t.positions += 1;
     if (p.symbol) t.symbols.add(p.symbol);
-    const r = p.returns['30d'] ?? p.returns['7d'] ?? p.returns['1d'];
-    if (r != null) t.returns.push(r);
+    if (p.returns['30d'] != null) t.returns.push(p.returns['30d']);
   }
   const attribution = [...byTrader.entries()]
     .map(([traderId, t]) => ({
       traderId,
       positions: t.positions,
+      scored30d: t.returns.length,
       meanReturnPct: t.returns.length ? round2(t.returns.reduce((a, b) => a + b, 0) / t.returns.length) : null,
       topSymbols: [...t.symbols].slice(0, 3),
     }))

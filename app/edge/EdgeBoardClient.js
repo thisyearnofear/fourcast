@@ -1921,7 +1921,11 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
           </Link>
         </div>
 
-        {/* Lead divergence hero stage */}
+        {/* Lead divergence hero stage — only when the provider decomposes
+            smart money vs crowd (Centaur). Synthesized fallback views lack
+            that decomposition, and an empty tension instrument reads as
+            broken rather than absent, so we drop the stage honestly. */}
+        {activeSpotlightRow?.smart && (
         <LeadDivergenceStage
           row={activeSpotlightRow}
           smartRows={allSmartRows}
@@ -1938,6 +1942,7 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
           onSealThesis={handleSealThesis}
           verdict={activeSpotlightRow ? verdictByAssetId[activeSpotlightRow.assetId] : null}
         />
+        )}
 
         {/* Open evidence-strip vitals */}
         <VitalsStrip

@@ -160,7 +160,7 @@ export default function CurveBoardClient({ initialIds = null }) {
 
         {curve?.attribution?.length > 0 && (
           <GlassPanel className="mb-6 p-5">
-            <div className="fc-kicker mb-3 flex items-center gap-2"><TrendingUp size={12} /> Attribution — who drove the basket</div>
+            <div className="fc-kicker mb-3 flex items-center gap-2"><TrendingUp size={12} /> Attribution — who drove the basket (30D mean)</div>
             <div className="space-y-2">
               {curve.attribution.map((t) => (
                 <div key={t.traderId} className="flex items-center gap-3">
@@ -177,7 +177,7 @@ export default function CurveBoardClient({ initialIds = null }) {
                     />
                   </div>
                   <div className="w-20 text-right text-xs">{fmtPct(t.meanReturnPct)}</div>
-                  <div className="w-16 text-right text-[11px] opacity-50">{t.positions} pos</div>
+                  <div className="w-16 text-right text-[11px] opacity-50">{t.scored30d ?? 0}/{t.positions} pos</div>
                 </div>
               ))}
             </div>

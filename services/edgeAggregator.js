@@ -545,9 +545,23 @@ export async function getEdgePayload() {
  * a row whose posts weren't in the global 60-event feed window.
  */
 export async function getAssetEvidence(assetId) {
-  if (!isCentaurConfigured()) return { configured: false, assetId, items: [], traderStats: {} };
   const numericId = Number(assetId);
-  if (!Number.isFinite(numericId)) return { assetId, items: [], traderStats: {} };
+  const isNumeric = Number.isFinite(numericId);
+
+  // Provider-agnostic path: when Centaur isn't the board's provider (or the
+  // id isn't a Centaur numeric id — e.g. Socialscan `sym:BTC` pseudo ids),
+  // serve receipts straight from the active payload's feed buckets.
+  if (!isCentaurConfigured() || !isNumeric) {
+    const payload = await getEdgePayload();
+    const items = payload?.feedByAsset?.[assetId] || payload?.feedByAsset?.[numericId] || [];
+    return {
+      configured: Boolean(payload?.configured),
+      provider: payload?.provider || null,
+      assetId,
+      items,
+      traderStats: payload?.traderStats || {},
+    };
+  }
 
   const feed = await getFeed({ assetIds: String(numericId), limit: 12 });
   const callIndex = buildCallIndex(feed);
@@ -555,6 +569,15 @@ export async function getAssetEvidence(assetId) {
   const traderIds = new Set();
   bucketFeed(feed, new Set([numericId]), feedByAsset, traderIds, callIndex);
   const items = feedByAsset[numericId] || [];
+  if (!items.length) {
+    // Centaur keyed but no dedicated evidence — fall back to whatever the
+    // board payload already carries for this asset rather than showing none.
+    const payload = await getEdgePayload();
+    const fallback = payload?.feedByAsset?.[numericId] || [];
+    if (fallback.length) {
+      return { assetId: numericId, items: fallback, traderStats: payload?.traderStats || {} };
+    }
+  }
   const ids = [...traderIds].slice(0, 6);
   const statsData = ids.length ? await getTraderStats(ids) : null;
   return {

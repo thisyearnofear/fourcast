@@ -26,7 +26,15 @@ const POD_MAX = 5;
 const MAX_TAPE_ITEMS = 40;
 const OVERLAP_LIMIT = 0.25;
 
-const listOf = (d) => (Array.isArray(d) ? d : d?.results || d?.items || d?.data || []);
+// Centaur list envelopes: /feed → results, query endpoints → rows,
+// /traders/stats → results. Never treat a bare object as a list.
+const listOf = (d) => {
+  if (Array.isArray(d)) return d;
+  for (const key of ['results', 'rows', 'items']) {
+    if (Array.isArray(d?.[key])) return d[key];
+  }
+  return Array.isArray(d?.data) ? d.data : [];
+};
 
 function pct(n) {
   return n == null ? null : Math.round(n * 10) / 10;
@@ -193,7 +201,16 @@ export async function buildPod(traderIds) {
     }
   }
   const meanOverlap = pairCount ? overlapSum / pairCount : null;
-  const independent = meanOverlap == null ? null : meanOverlap < OVERLAP_LIMIT;
+  // Independence is measured over the recent tape window only. Sparse tape
+  // (few footprint assets across members) can't prove independence — a near-
+  // zero overlap then says nothing, so refuse the PASS label honestly.
+  const totalFootprint = [...footprint.values()].reduce((a, s) => a + s.size, 0);
+  const sparse = totalFootprint < ids.length * 2;
+  const independent = sparse
+    ? null
+    : meanOverlap == null
+      ? null
+      : meanOverlap < OVERLAP_LIMIT;
 
   // ── Audited performance per trader ──
   const perfRows = listOf(perf);
@@ -220,11 +237,16 @@ export async function buildPod(traderIds) {
   const traders = ids.map((id) => {
     const perfRow = perfByTrader.get(id) || {};
     const statRow = statsByTrader.get(id) || {};
-    const pick = (h) => perfRow[h] || {
-      positions: statRow?.[`${h}PositionsCount`] ?? statRow?.positionsCount ?? null,
-      winRate: statRow?.[`${h}WinRatePercentage`] ?? statRow?.winRatePercentage ?? null,
-      avgReturn: statRow?.[`${h}AverageReturnPercentage`] ?? statRow?.averageReturnPercentage ?? null,
-    };
+    const tbp = statRow?.summary?.timeBasedPerformances || {};
+    const pick = (h) => perfRow[h] || (() => {
+      // /traders/stats fallback: nested per-window performances keyed '1D'|'7D'|'30D'
+      const w = tbp[h.replace('d', 'D').toUpperCase()] || {};
+      return {
+        positions: w.positionsCount ?? null,
+        winRate: w.winRatePercentage ?? null,
+        avgReturn: w.averageReturnPercentage ?? null,
+      };
+    })();
     const assets = footprint.get(id) || new Set();
     return {
       id,
@@ -292,6 +314,10 @@ export async function buildPod(traderIds) {
         meanOverlap: pct(meanOverlap),
         limit: OVERLAP_LIMIT,
         independent,
+        sparse,
+        caveat: sparse
+          ? 'Measured over the recent call tape only — too few positions to judge independence'
+          : 'Measured over the recent call tape window (≤40 events)',
         pairwise,
       },
       consensus,

@@ -257,8 +257,10 @@ export async function fetchWithBudget(url, options = {}) {
     ...(finalBody ? { body: finalBody } : {}),
   };
 
-  // Cache check
-  if (cacheTtlMs && method === 'GET') {
+  // Cache check — GET and POST only; the key already embeds the body, so
+  // POSTs with different bodies never collide.
+  const cacheable = cacheTtlMs && (method === 'GET' || method === 'POST');
+  if (cacheable) {
     const cached = cacheGet(cacheKey(url, mergedFetchOptions));
     if (cached != null) {
       return { data: cached, cached: true, durationMs: 0 };
@@ -325,8 +327,8 @@ export async function fetchWithBudget(url, options = {}) {
       // Mark success on circuit breaker
       if (cb) cb.success();
 
-      // Cache successful GET responses
-      if (cacheTtlMs && method === 'GET') {
+      // Cache successful responses (GET/POST with cacheTtlMs set)
+      if (cacheable) {
         cacheSet(cacheKey(url, mergedFetchOptions), data, cacheTtlMs);
       }
 

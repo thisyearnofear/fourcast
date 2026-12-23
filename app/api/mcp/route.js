@@ -14,6 +14,8 @@
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
+const APP_URL = process.env.NEXT_PUBLIC_HOST || 'https://fourcastapp.vercel.app';
+
 const TOOLS = [
   {
     name: 'search_web',
@@ -299,7 +301,7 @@ async function handleToolCall(name, args) {
             verdict,
             provider: payload.provider || 'centaur',
             generatedAt: payload.generatedAt,
-            share_url: `https://fourcastapp.vercel.app/edge?a=${encodeURIComponent(asset.symbol || asset.name)}`,
+            share_url: `${APP_URL}/edge?a=${encodeURIComponent(asset.symbol || asset.name)}`,
           }, null, 2),
         }],
       };
@@ -322,15 +324,21 @@ async function handleToolCall(name, args) {
         return { content: [{ type: 'text', text: `No tracked asset matching "${args.asset}".` }], isError: true };
       }
       const limit = Math.min(12, Math.max(1, Number(args.limit) || 5));
-      const items = (payload.feedByAsset?.[asset.id] || []).slice(0, limit).map((item) => ({
+      // Prefer the dedicated per-asset evidence fetch — the global feed
+      // window often misses assets with sparse recent coverage.
+      const { getAssetEvidence } = await import('@/services/edgeAggregator');
+      const evidence = await getAssetEvidence(asset.id);
+      const source = (evidence?.items?.length ? evidence.items : payload.feedByAsset?.[asset.id]) || [];
+      const statsLookup = evidence?.items?.length ? evidence.traderStats : payload.traderStats;
+      const items = source.slice(0, limit).map((item) => ({
         trader: item.trader?.name || item.trader?.handle || null,
         direction: item.direction || null,
         firstCall: item.firstCall || false,
         earlierCalls: item.earlierCalls ?? 0,
         text: item.text || null,
         sourceUrl: item.sourceUrl || null,
-        postedAt: item.postedAt || item.time || null,
-        winRate30d: item.trader?.id != null ? payload.traderStats?.[item.trader.id]?.d30?.winRatePercentage ?? null : null,
+        postedAt: item.timeOfEvent || item.writtenAt || null,
+        winRate30d: item.trader?.id != null ? statsLookup?.[item.trader.id]?.d30?.winRatePercentage ?? null : null,
       }));
       return {
         content: [{
@@ -346,7 +354,7 @@ async function handleToolCall(name, args) {
 
     case 'edge_pod': {
       const { buildPod } = await import('@/services/edgePods');
-      const ids = (args.trader_ids || []).map(Number).filter(Number.isFinite);
+      const ids = (args.trader_ids || args.traderIds || []).map(Number).filter(Number.isFinite);
       const result = await buildPod(ids);
       if (!result.configured) {
         return { content: [{ type: 'text', text: 'Trader pod data unavailable (provider not configured).' }], isError: true };
@@ -367,7 +375,7 @@ async function handleToolCall(name, args) {
               podStats: p.podStats,
               tape: (p.tape || []).slice(0, 15),
             },
-            share_url: `https://fourcastapp.vercel.app/edge/pod?ids=${p.traderIds.join(',')}`,
+            share_url: `${APP_URL}/edge/pod?ids=${p.traderIds.join(',')}`,
           }, null, 2),
         }],
       };
