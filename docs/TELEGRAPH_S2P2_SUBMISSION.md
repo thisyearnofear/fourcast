@@ -1,0 +1,128 @@
+# Season II Part 2 — submission package
+
+> Working document for the Part 2 submission window (17 Dec 2026 – 1 Jan 2027,
+> 23:59 UTC). Part 2 tracks: **MINER**, **WASM** (evaluator adapters), **EVAL**
+> (evaluation pool material). No app track — the Cascade application work counts
+> through the miners' consumption evidence.
+>
+> Mechanics: each item is filed by a `personal_sign` message from the wallet
+> that registered it, naming the team's Anjoman account wallet. Executor:
+> `scripts/telegraph-hackathon-submit.mjs` (validated against the live API —
+> `list` returns 200).
+
+## Operator checklist (the only manual steps)
+
+- [ ] **Sign in to anjoman.ai with wallet `0x55a5…7058` at least once** — this
+  is the account every entry files under, and the API refuses accounts that
+  have never signed in (404). Part 1 used email-OTP; Part 2 submissions key on
+  the *wallet* sign-in, so do it even though the account exists.
+- [ ] **Create an API key + claim testnet balance** on the dashboard — needed
+  for the Telegraph MCP request evidence (`details.mcp` is *required on all
+  three tracks*).
+- [ ] Confirm contact identity: contactName / contactEmail / discordUsername
+  (`quincybob`).
+- [ ] Sign or browser-submit the Fourcast miner entry (6309 is registered by
+  `0x55a5…7058`; the hot key cannot sign for it). Everything else — 6898, the
+  adapter, the eval rows — the agent files autonomously once the account exists.
+- [ ] Confirm the mission-slug mapping below before filing (editable later via
+  `Action: edit`, so not blocking).
+
+## Inventory of what we file
+
+| track | item | signing wallet | content status |
+|---|---|---|---|
+| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | drafted below |
+| MINER | 6898 (Cognivern) | `0x8a1b…4d2e` (agent) | drafted below |
+| WASM | 1981 (real3 adapter) | `0x8a1b…4d2e` (agent) | drafted below |
+| EVAL | each admitted row hash | `0x8a1b…4d2e` (agent) | needs row-hash inventory at filing time |
+
+---
+
+## MINER 6309 — Fourcast event-outcome resolution
+
+```json
+{
+  "projectName": "fourcast-event-resolution",
+  "githubUrl": "https://github.com/thisyearnofear/fourcast",
+  "accessUrl": "https://miner.sportwarren.com",
+  "publicSummary": "Evidence-anchored outcome resolution: resolves occurrence and contest propositions about public events (cyber incidents, sports, elections) against explicit public-record evidence with verbatim quotes, arithmetic verification of numeric claims, and fail-closed unresolved answers for anything the record does not confirm. Powers the verification layer of the Telegraph Cascade cyber-impact product.",
+  "howToRun": "GET https://miner.sportwarren.com/event-outcome?event=Did%20the%202023%20MOVEit%20data%20breach%20compromise%20more%20than%202%2C000%20organizations%3F — or consume through the Telegraph engine as miner 6309 on EVENT_OUTCOME_RESOLUTION_GENERAL. Tests: npm ci && npm test in telegraph-miner/ (119 passing).",
+  "evidence": "https://github.com/thisyearnofear/fourcast/blob/main/docs/CASCADE_ASSURANCE.md",
+  "missions": ["business-commerce", "autonomous-systems"],
+  "details": {
+    "pairs": "Miner 6309 serves EVENT_OUTCOME_RESOLUTION_GENERAL (active, validation approved, routable since Season II Part 1) plus SPORTS_SCORE_GENERAL and GAME_RESULT_GENERAL. Availability: pm2-supervised production deployment, continuous since Part 1; occurrence-proposition resolution added 2026-12-23 with 119/119 tests and adversarial-control verification. Serving conditions: exact-proposition resolution, Wikipedia-evidenced, fail-closed by construction — unresolved is never fabricated into a guess.",
+    "consumption": "Cross-builder consumption receipted on-chain: vulnrank-triage miner 6161 CVE triage consumed and independently verified (epoch 258). 11 receipted resolutions across three cyber incidents (MOVEit/CL0P, CrowdStrike outage, Optus breach) at epochs 258-259, including arithmetic-verified numeric claims and fabricated-premise controls correctly unresolved. Integrated into the community Cascade application as the 'Verify a claim' tab — merged PR: https://github.com/Ritapossible/AdversarialEval/pull/6 — live in production at https://adversarialeval.vercel.app/cascade serving the enterprise demo.",
+    "mcp": "PENDING — operator creates the API key, then one mission-related MCP ask is captured here"
+  },
+  "demoUrl": "https://youtu.be/PcVv2br6hxE",
+  "liveUrl": "https://adversarialeval.vercel.app/cascade#tab=vf",
+  "contentLinks": [
+    "https://github.com/thisyearnofear/fourcast/blob/main/docs/CASCADE_ASSURANCE.md",
+    "https://github.com/Ritapossible/AdversarialEval/pull/6"
+  ]
+}
+```
+
+## MINER 6898 — Cognivern execution-quality scoring
+
+```json
+{
+  "projectName": "cognivern-execution-quality",
+  "githubUrl": "https://github.com/thisyearnofear/cognivern",
+  "accessUrl": "https://miner.sportwarren.com",
+  "publicSummary": "Execution-quality assurance for intelligence outputs: scores whether an answer actually executed the task it was given — with evidence — rather than deflecting, fabricating or answering a different question. The QA layer for every other intelligence feed in the Cascade product.",
+  "howToRun": "Consume as miner 6898 on TASK_EXECUTION_QUALITY_GENERAL through the Telegraph engine once validation clears (validation queued at submission time — stated honestly).",
+  "evidence": "https://github.com/thisyearnofear/fourcast/blob/main/docs/CASCADE_ASSURANCE.md",
+  "missions": ["business-commerce", "autonomous-systems"],
+  "details": {
+    "pairs": "Miner 6898 serves TASK_EXECUTION_QUALITY_GENERAL. Validation status at filing: queued on the network — stated plainly rather than claimed otherwise. The scoring pipeline itself is production-hardened from the Cognivern vendor-assurance product.",
+    "consumption": "",
+    "mcp": "PENDING"
+  }
+}
+```
+
+## WASM 1981 — exact-evidence outcome-resolution evaluator adapter
+
+```json
+{
+  "projectName": "fourcast-exact-evidence-adapter",
+  "githubUrl": "https://github.com/thisyearnofear/fourcast",
+  "accessUrl": "https://github.com/thisyearnofear/fourcast/blob/main/docs/TELEGRAPH_ADAPTER.md",
+  "publicSummary": "Fine-tuned evaluator adapter for EVENT_OUTCOME_RESOLUTION: scores whether a resolution answer is exact-evidence correct, trained on contrastive pairs targeting the observed failure taxonomy of weak miners — winner/loser inversion, event substitution, non-event fabrication, lazy deflection, quality/correctness confounds.",
+  "howToRun": "Evidence document: docs/TELEGRAPH_ADAPTER.md in the repo — training gates, export validation, benchmark methodology and the live endpoint probe results.",
+  "evidence": "https://github.com/thisyearnofear/fourcast/blob/main/docs/TELEGRAPH_ADAPTER.md",
+  "missions": ["autonomous-systems"],
+  "details": {
+    "intent": "EVENT_OUTCOME_RESOLUTION",
+    "version": "real3 (registration 1981, superseding v1 registration 1971 before evaluation began): 282 contrastive training pairs across 40+ verified real-world events, quality/correctness decoupling rows, format-diverse rendering. LoRA on the shared MiniCheck foundation, deterministic export validation, keccak-pinned artifact serving.",
+    "baseline": "Foundation baseline comparison on never-trained natural-format rows: 12/12 pairwise with wide margins (chosen +4.2..+5.9 vs rejected -2.3..-6.8). Adversarial hard benchmark extended to 18 cases: 15/18 (83.3%) vs v1's 14/18 — the remaining failure modes (true-but-deflecting answers) are documented precisely with root-cause analysis in the evidence doc.",
+    "mcp": "PENDING"
+  }
+}
+```
+
+## EVAL — evaluation pool material
+
+One submission per admitted row hash. Inventory drafted at filing time from the
+validator (the authoritative source — local upload scripts were ephemeral).
+Content template per row batch:
+
+```json
+{
+  "projectName": "fourcast-evalpool-contributions",
+  "details": {
+    "inventory": "PENDING row hashes — EVENT_OUTCOME_RESOLUTION rows: 13 admitted in batch 1 (sports/elections/culture outcome resolution with explicit references), 5/6 admitted in batch 2 after checker feedback (self-contained rows, unambiguous events). TASK_EXECUTION_QUALITY rows: 5/6 admitted in batch 2. Provenance: programmatically generated from verified public-record outcomes, disjoint from adapter training data.",
+    "mcp": "PENDING"
+  }
+}
+```
+
+## Open questions for the operator
+
+1. Mission mapping — the cyber-assurance work fits no mission exactly. Best
+   candidates: `business-commerce` (enterprise product), `autonomous-systems`
+   (agent-consumable verification), possibly `conflict-intelligence` if its
+   definition covers cyber conflict. Confirm before filing.
+2. Cognivern repo visibility for githubUrl — currently assumes public.
+3. Whether to file 6898 while validation is still queued, or wait.
