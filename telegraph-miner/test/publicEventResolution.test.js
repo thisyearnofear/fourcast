@@ -144,6 +144,20 @@ describe('occurrence-proposition resolution', () => {
     assert.ok(got.evidence.coverage >= 0.85);
   });
 
+  it('does not require calendar scaffolding (months) in the confirming evidence', async () => {
+    const page = {
+      title: '2024 CrowdStrike-related IT outages',
+      extract:
+        'The 2024 CrowdStrike outages were caused by a faulty software update. Many industries were affected—airlines, airports, banks, hotels, hospitals, manufacturing and stock markets. Flights were grounded across the world.',
+    };
+    const got = await resolveFromWikipedia(
+      'Did the July 2024 CrowdStrike outage affect airlines?',
+      wikiMock(page),
+    );
+    assert.equal(got.outcome, 'yes');
+    assert.equal(got.evidence.quote_verified, true);
+  });
+
   it('verifies comparative numeric claims arithmetically', async () => {
     const got = await resolveFromWikipedia(
       'Did the 2023 MOVEit data breach compromise more than 2,000 organizations?',

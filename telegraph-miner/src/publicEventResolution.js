@@ -281,7 +281,18 @@ function occurrenceConfirmation(proposition, extract) {
   const contentText = String(proposition)
     .replace(/(?:more than|over|at least|exceeding|approximately|nearly|about|around)\s+[\d,]+(?:\.\d+)?\s*(?:million|billion|thousand)?/gi, ' ')
     .replace(/\b(?:more than|over|at least|exceeding)\b/gi, ' ');
-  const propTokens = tokens(contentText).filter((token) => !/^\d+$/.test(token));
+  // Calendar scaffolding (months, weekdays) is excluded from required coverage
+  // for the same reason comparative quantities are: a sentence confirming the
+  // event rarely restates the month, while the exact-year check above already
+  // anchors the proposition in time. "Did the July 2024 outage affect airlines?"
+  // is confirmed by evidence about airlines in the 2024 outage, not by the word
+  // "july" reappearing.
+  const CALENDAR = new Set([
+    'january', 'february', 'march', 'april', 'may', 'june', 'july',
+    'august', 'september', 'october', 'november', 'december',
+    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+  ]);
+  const propTokens = tokens(contentText).filter((token) => !/^\d+$/.test(token) && !CALENDAR.has(token));
   if (propTokens.length < 3) return null;
 
   const years = proposition.match(/\b(?:19|20)\d{2}\b/g) || [];
@@ -301,21 +312,32 @@ function occurrenceConfirmation(proposition, extract) {
   for (const token of propTokens) {
     df.set(token, sentenceTokenSets.filter((set) => stemMatch(token, set)).length || 1);
   }
+  // Confirming evidence is often distributed across two adjacent sentences
+  // ("X was caused by Y. Many industries were affected — airlines …"), so the
+  // quote window is one or two consecutive sentences, still verbatim and
+  // contiguous, with token hits counted once per window.
   let quote = null;
   let quoteScore = 0;
   let quoteHits = 0;
-  for (const set of sentenceTokenSets) {
-    let score = 0;
-    let hits = 0;
-    for (const token of propTokens) {
-      if (!stemMatch(token, set)) continue;
-      hits += 1;
-      score += 1 / df.get(token);
-    }
-    if (hits >= Math.min(3, propTokens.length) && score > quoteScore) {
-      quoteScore = score;
-      quoteHits = hits;
-      quote = sentences[sentenceTokenSets.indexOf(set)];
+  for (let i = 0; i < sentenceTokenSets.length; i += 1) {
+    for (const width of [1, 2]) {
+      if (i + width > sentenceTokenSets.length) continue;
+      const windowSet = new Set();
+      for (let k = i; k < i + width; k += 1) {
+        for (const token of sentenceTokenSets[k]) windowSet.add(token);
+      }
+      let score = 0;
+      let hits = 0;
+      for (const token of propTokens) {
+        if (!stemMatch(token, windowSet)) continue;
+        hits += 1;
+        score += 1 / df.get(token);
+      }
+      if (hits >= Math.min(3, propTokens.length) && score > quoteScore) {
+        quoteScore = score;
+        quoteHits = hits;
+        quote = sentences.slice(i, i + width).join(' ');
+      }
     }
   }
   if (!quote || quoteHits < Math.min(3, propTokens.length)) return null;

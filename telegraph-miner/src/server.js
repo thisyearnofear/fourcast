@@ -42,6 +42,17 @@ import {
 const app = express();
 app.use(express.json({ limit: '64kb' }));
 
+// The miner is a public read-only intelligence service — browsers integrating
+// it (the Cascade app and similar) call it cross-origin, so answer preflights
+// and expose every response. Payment enforcement happens at the engine, not here.
+app.use((req, res, next) => {
+  res.set('access-control-allow-origin', '*');
+  res.set('access-control-allow-methods', 'GET, POST, OPTIONS');
+  res.set('access-control-allow-headers', 'content-type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  return next();
+});
+
 // A malformed JSON body is the caller's fault, not a server fault — answer 400
 // with the same shape as every other refusal instead of Express's HTML page.
 app.use((err, req, res, next) => {
