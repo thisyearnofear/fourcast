@@ -1,0 +1,63 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-23T16:03:09.301Z",
+  "miner_id": "6309",
+  "label": null,
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did the CL0P ransomware group exploit the MOVEit Transfer vulnerability in 2023?"
+      }
+    },
+    "nonce": "cascade-moveit-step2a-verify-cl0p-v2"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 1146,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0x8fec0e9bf8ac5d0da5d78b091dad2f1f93eb89f3c4286f14b018719005b747f5",
+    "payment_receipt": {
+      "receipt_hash": "0x7fdf803155325e0919eb60fb592e70d5a81b6aba9f513273f5a6fd6c5496add5",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 258,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798041789
+    }
+  },
+  "result": {
+    "as_of": "2026-12-23T16:03:09.062Z",
+    "event": "Did the CL0P ransomware group exploit the MOVEit Transfer vulnerability in 2023?",
+    "evidence": {
+      "quote": "Exploited by the ransomware group CL0P, the flaw enabled unauthorized access to sensitive databases, leading to the compromise of over 2,700 organizations and exposing the personal data of approximately 93.3 million individuals.",
+      "quote_verified": true,
+      "relevance": 1.12,
+      "source": "wikipedia",
+      "title": "2023 MOVEit data breach",
+      "trust_boundary": "The quote proves that the cited article contains this outcome sentence; it does not independently prove the underlying real-world claim.",
+      "type": "public_record_explicit_outcome"
+    },
+    "market": null,
+    "outcome": "yes",
+    "proof": null,
+    "resolved": true,
+    "resolved_at": null,
+    "resolved_yes": true,
+    "settlement_status": "resolved",
+    "sources": [
+      "https://en.wikipedia.org/wiki/2023_MOVEit_data_breach"
+    ],
+    "summary": "Exploited by the ransomware group CL0P, the flaw enabled unauthorized access to sensitive databases, leading to the compromise of over 2,700 organizations and exposing the personal data of approximately 93.3 million individuals. Source: English Wikipedia article \"2023 MOVEit data breach\".",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}
