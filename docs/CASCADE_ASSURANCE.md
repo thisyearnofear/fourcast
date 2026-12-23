@@ -75,3 +75,29 @@ ground truth; `quote_verified` proves the article contains the sentence, not tha
 sentence is true. Occurrence resolution confirms yes-only — absence of confirmation is
 unresolved, never evidence of absence. Numeric verification is exact arithmetic on
 explicitly stated numbers, not estimation.
+
+## Scenario 2 — the 2024 CrowdStrike outage (operations impact across industries)
+
+*Epoch 259 · evidence in [`evidence/cascade-incidents/`](evidence/cascade-incidents/)*
+
+The largest outage in IT history is the canonical Cascade case: one faulty update, and
+airlines, banks, hospitals and emergency services stop operating across the world — the
+exact business-operations consequences the enterprise customer asks about.
+
+| proposition | outcome | receipt |
+|---|---|---|
+| a faulty CrowdStrike update caused the July 2024 outages | **yes** | `0x39d352f1…` |
+| the outage affected airlines and hospitals | **yes** | `0xbdaae163…` |
+| the outage crashed more than 8 million systems | **yes** — arithmetic-checked against the 8.5 million on record | `0xc4070d8b…` |
+| the outage resulted from a ransomware attack *(fabricated premise)* | **unresolved** — fail-closed | `0x8db4c6e4…` |
+
+## Scenario 3 — the 2022 Optus breach (Australian enterprise impact)
+
+| proposition | outcome | receipt |
+|---|---|---|
+| the breach exposed passport and driving licence numbers | **yes** | `0xc892fa22…` |
+
+The ransomware-attack control is the demonstration that matters most: the outage article
+discusses ransomware-adjacent topics in depth, yet the resolver declines to confirm a
+premise the record does not state. Coverage of topical words is not confirmation —
+confirmation requires the proposition itself to be evidenced.

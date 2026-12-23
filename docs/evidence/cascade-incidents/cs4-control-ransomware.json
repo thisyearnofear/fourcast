@@ -1,0 +1,52 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-23T17:04:01.826Z",
+  "miner_id": "6309",
+  "label": null,
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did the July 2024 CrowdStrike outage result from a ransomware attack?"
+      }
+    },
+    "nonce": "cascade-s2-cs4-control-ransomware"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 975,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0x580c4792348727a783450752a3cc92995ac7fe9c350b0c9930d2e495e0cb8c6d",
+    "payment_receipt": {
+      "receipt_hash": "0x8db4c6e45b3af362b87b7b804dc277a2a18f377891b1fd50a4b5afb4cd1f0505",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 259,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798045441
+    }
+  },
+  "result": {
+    "as_of": "2026-12-23T17:04:01.557Z",
+    "event": "Did the July 2024 CrowdStrike outage result from a ransomware attack?",
+    "evidence": null,
+    "market": null,
+    "outcome": "unresolved",
+    "proof": null,
+    "resolved": false,
+    "resolved_at": null,
+    "settlement_status": "absent",
+    "sources": [],
+    "summary": "No explicit public-record outcome evidence matched \"Did the July 2024 CrowdStrike outage result from a ransomware attack?\".",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}
