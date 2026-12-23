@@ -1,0 +1,52 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-23T17:19:56.798Z",
+  "miner_id": "6309",
+  "label": null,
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Was the 2022 Optus breach caused by a state-sponsored hacking group?"
+      }
+    },
+    "nonce": "cascade-f5d8607e-2189-454c-b956-305ccde6e708"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 1498,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0x8ce6176d885177a3f926fb248e972dcd9fdb75db59a518840376e4553e25c931",
+    "payment_receipt": {
+      "receipt_hash": "0xd27f27584f5a7e0ab573ed462c4dd7a16ac26f038e280e0a98809ce4ad347972",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 259,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798046396
+    }
+  },
+  "result": {
+    "as_of": "2026-12-23T17:19:56.570Z",
+    "event": "Was the 2022 Optus breach caused by a state-sponsored hacking group?",
+    "evidence": null,
+    "market": null,
+    "outcome": "unresolved",
+    "proof": null,
+    "resolved": false,
+    "resolved_at": null,
+    "settlement_status": "absent",
+    "sources": [],
+    "summary": "No explicit public-record outcome evidence matched \"Was the 2022 Optus breach caused by a state-sponsored hacking group?\".",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}

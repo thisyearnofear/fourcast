@@ -96,6 +96,7 @@ exact business-operations consequences the enterprise customer asks about.
 | proposition | outcome | receipt |
 |---|---|---|
 | the breach exposed passport and driving licence numbers | **yes** | `0xc892fa22…` |
+| the breach was caused by a state-sponsored hacking group *(fabricated premise)* | **unresolved** — fail-closed | `0xd27f2758…` |
 
 The ransomware-attack control is the demonstration that matters most: the outage article
 discusses ransomware-adjacent topics in depth, yet the resolver declines to confirm a
