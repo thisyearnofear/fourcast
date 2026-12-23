@@ -31,9 +31,10 @@ only plan; the others here describe how the system works, not what to do next.
 | [`WALRUS_MEMORY.md`](./WALRUS_MEMORY.md) | The memory layer: namespaces, the ladder, precedence, cost |
 | [`SUI.md`](./SUI.md) | Sui as a chain: Tatum JSON-RPC reads + x402 self-settled payments |
 | [`TXLINE_INTEGRATION.md`](./TXLINE_INTEGRATION.md) | Bookmaker consensus odds, Merkle proofs, cross-venue edge |
-| [`CENTAUR_EDGE.md`](./CENTAUR_EDGE.md) | Social Edge (`/edge`): Centaur verified trader positioning, consensus views, Edge Verdicts, first-vs-late call order, shareable verdict links |
+| [`CENTAUR_EDGE.md`](./CENTAUR_EDGE.md) | Social Edge (`/edge`): provider-agnostic verified trader positioning — Edge Verdicts, first-vs-late call order, thesis layer, Trader Pods (`/edge/pod`), Basket Equity (`/edge/curve`), shareable verdict links |
 | [`CENTAUR_POSTMORTEM.md`](./CENTAUR_POSTMORTEM.md) | Internal post-mortem: why Social Edge didn't place in the Centaur Builder Challenge + lessons |
 | [`CENTAUR_V3_SPEC.md`](./CENTAUR_V3_SPEC.md) | Winner-inspired v3 specs: trader pods, basket equity curve, thesis layer, preview mode, MCP surface |
+| [`SOCIAL_DATA_PROVIDERS.md`](./SOCIAL_DATA_PROVIDERS.md) | Social-data provider landscape (Centaur, Socialscan, FOMO, CabalSpy…) and the provider-agnostic fallback design |
 | [`STRIKE_INTEGRATION.md`](./STRIKE_INTEGRATION.md) | Strike V2 perps as a venue: Ed25519 API-wallet adapter, mandate-mapped gates, receipts reconciled against Strike's own fills record (hackathon closed without entry 2026-11-13 — retained as a venue plugin) |
 | [`CANTON.md`](./CANTON.md) | Canton: v2 atomic settlement, the BitSafe gate, the runbook, the wallet roadmap |
 | [`FEATURES.md`](./FEATURES.md) | What the product can do, surface by surface |

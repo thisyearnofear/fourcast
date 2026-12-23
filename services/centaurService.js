@@ -56,6 +56,32 @@ async function centaurGet(path, params = {}) {
   }
 }
 
+/**
+ * POST a JSON body to a Centaur v2 endpoint (query-style reads that need
+ * structured filters). Returns inner `data`, or null on any failure.
+ */
+async function centaurPost(path, body = {}) {
+  if (!isCentaurConfigured()) return null;
+  try {
+    const { data } = await fetchWithBudget(`${BASE_URL}${path}`, {
+      provider: 'centaur',
+      method: 'POST',
+      timeoutMs: 12000,
+      retries: 1,
+      cacheTtlMs: CACHE_TTL_MS,
+      headers: {
+        'x-api-key': process.env.CENTAUR_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    if (!data || data.success === false) return null;
+    return data.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const csv = (ids) => (Array.isArray(ids) ? ids.filter(Boolean).join(',') : ids);
 
 // ── Position Intelligence views ─────────────────────────────────────────────
@@ -126,6 +152,86 @@ export function getEvents(params = {}) {
   return centaurGet('/events', { limit: 50, ...params });
 }
 
+// ── Trader cohort / pod primitives ──────────────────────────────────────────
+
+/** Trader directory — search/list trader identities. */
+export function getTraders(params = {}) {
+  return centaurGet('/traders', { limit: 50, ...params });
+}
+
+/** Rank traders by activity or performance metrics. */
+export function getTraderRankings(params = {}) {
+  return centaurGet('/traders/rankings', { limit: 20, ...params });
+}
+
+/**
+ * Rank a complete trader cohort (POST /traders/rankings/query).
+ * cohort: { traderIds?, sourcePlatforms?, signalVisibility? }
+ * positions: { assetIds?, direction?, state?, openedAt? }
+ */
+export function queryTraderRankings(body = {}) {
+  return centaurPost('/traders/rankings/query', body);
+}
+
+/**
+ * Compare up to 200 traders on fixed-horizon performance metrics.
+ * body: { traderIds, sample?, horizons, metrics, minimumScoredPositions? }
+ */
+export function queryTraderPerformance(body = {}) {
+  return centaurPost('/trader-performance/query', body);
+}
+
+/**
+ * Count, page or rank a complete position selection (POST /positions/query).
+ * Supports fixed_window_return_pct (1D/7D/30D) and current_return_pct.
+ */
+export function queryPositions(body = {}) {
+  return centaurPost('/positions/query', body);
+}
+
+/** Paged position list (GET /positions). */
+export function getPositions(params = {}) {
+  return centaurGet('/positions', { limit: 100, ...params });
+}
+
+/** Asset stats (GET /assets/stats) — benchmark/market context per asset. */
+export function getAssetStats(assetIds, params = {}) {
+  const ids = csv(assetIds);
+  if (!ids) return Promise.resolve(null);
+  return centaurGet('/assets/stats', { assetIds: ids, ...params });
+}
+
+// ── Theses & specialist signals ─────────────────────────────────────────────
+
+/** Top live theses across assets (GET /theses). */
+export function getTheses(params = {}) {
+  return centaurGet('/theses', { limit: 15, ...params });
+}
+
+/** Live theses on one asset (GET /assets/{assetId}/theses). */
+export function getAssetTheses(assetId, params = {}) {
+  const id = Number(assetId);
+  if (!Number.isFinite(id)) return Promise.resolve(null);
+  return centaurGet(`/assets/${id}/theses`, { limit: 10, ...params });
+}
+
+/** One thesis with its backers (GET /theses/{thesisId}). */
+export function getThesis(thesisId) {
+  const id = Number(thesisId);
+  if (!Number.isFinite(id)) return Promise.resolve(null);
+  return centaurGet(`/theses/${id}`);
+}
+
+/** Leaders' Book signal view (GET /signals/leaders-book — no limit param). */
+export function getLeadersBook(params = {}) {
+  return centaurGet('/signals/leaders-book', params);
+}
+
+/** Specialist Ideas signal view (GET /signals/specialist-ideas). */
+export function getSpecialistIdeas(params = {}) {
+  return centaurGet('/signals/specialist-ideas', { limit: 20, ...params });
+}
+
 export default {
   isCentaurConfigured,
   getSmartMoney,
@@ -137,4 +243,16 @@ export default {
   getTraderStats,
   getFeed,
   getEvents,
+  getTraders,
+  getTraderRankings,
+  queryTraderRankings,
+  queryTraderPerformance,
+  queryPositions,
+  getPositions,
+  getAssetStats,
+  getTheses,
+  getAssetTheses,
+  getThesis,
+  getLeadersBook,
+  getSpecialistIdeas,
 };

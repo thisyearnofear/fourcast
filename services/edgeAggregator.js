@@ -7,7 +7,12 @@ import {
   resolveAssets,
   getTraderStats,
   getFeed,
+  getTheses,
+  getLeadersBook,
+  getSpecialistIdeas,
 } from '@/services/centaurService';
+import { isSocialscanConfigured, buildSocialscanPayload } from '@/services/socialscanService';
+import { getPreviewPayload } from '@/services/socialSignals/preview';
 
 const MAX_FEED_ITEMS_PER_ASSET = 4;
 const MAX_TRADERS_WITH_STATS = 16;
@@ -47,7 +52,7 @@ export function sanitizeSourceText(text) {
 function listOf(data) {
   if (!data) return [];
   if (Array.isArray(data)) return data;
-  return data.results ?? data.items ?? data.assets ?? [];
+  return data.results ?? data.items ?? data.theses ?? data.assets ?? [];
 }
 
 function assetMapFrom(data) {
@@ -193,7 +198,7 @@ function dirLabel(direction) {
  * crowd-fade lean, early-opportunity flow, trending drift, and the audited
  * 30D records of the traders actually calling it.
  */
-function computeEdgeVerdicts({ views, feedByAsset, traderStats }) {
+function computeEdgeVerdicts({ views, feedByAsset, traderStats, thesesByAsset }) {
   const byAsset = new Map();
   const slot = (assetId) => {
     if (assetId == null) return null;
@@ -216,6 +221,10 @@ function computeEdgeVerdicts({ views, feedByAsset, traderStats }) {
   for (const row of views.trending?.results || []) {
     const s = slot(row.assetId);
     if (s) s.trend = row;
+  }
+  for (const [assetId, rows] of Object.entries(thesesByAsset || {})) {
+    const s = slot(Number(assetId));
+    if (s) s.theses = rows;
   }
 
   const verdicts = [];
@@ -283,6 +292,23 @@ function computeEdgeVerdicts({ views, feedByAsset, traderStats }) {
       drivers.push(`${earliestCalls} earliest tracked ${earliestCalls === 1 ? 'call' : 'calls'}`);
     }
 
+    // Thesis layer: live theses are Centaur's slowest, most deliberate signal —
+    // a thesis backing the verdict side is stronger evidence than another call.
+    const theses = sig.theses || [];
+    const thesisDirs = theses
+      .map((t) => dirSign(t.direction || t.side || t.bias))
+      .filter((d) => d !== 0);
+    if (thesisDirs.length) {
+      contributors += 1;
+      const thesisLean = thesisDirs.reduce((a, b) => a + b, 0);
+      const leanSign = Math.sign(thesisLean);
+      const agree = leanSign !== 0 ? thesisDirs.filter((d) => d === leanSign).length : 0;
+      score += leanSign * Math.min(1, Math.abs(thesisLean) * 0.4);
+      drivers.push(
+        `${theses.length} live ${theses.length === 1 ? 'thesis' : 'theses'}${agree ? ` (${agree} backing)` : ''}`
+      );
+    }
+
     const abs = Math.abs(score);
     const label = abs >= 3 ? 'STRONG' : abs >= 1.5 ? 'FOLLOW' : 'NO EDGE';
     const side = label === 'NO EDGE' ? null : score > 0 ? 'long' : 'short';
@@ -339,15 +365,19 @@ export async function buildEdgePayload() {
   const missingSmartIds = smartAssetIds.filter((id) => !(feedByAsset[id]?.length > 0)).slice(0, 8);
   const initialTraderIds = [...seenTraderIds].slice(0, MAX_TRADERS_WITH_STATS);
 
-  // Stage 2: resolve assets, score traders, and backfill missing Smart Money
-  // receipts in parallel — eliminates the previous 3-stage serial waterfall.
-  const [assetsData, statsData, smartFeed] = await Promise.all([
-    assetIds.length ? resolveAssets(assetIds) : Promise.resolve(null),
-    initialTraderIds.length ? getTraderStats(initialTraderIds) : Promise.resolve(null),
-    missingSmartIds.length
-      ? getFeed({ assetIds: missingSmartIds.join(','), limit: 16 })
-      : Promise.resolve(null),
-  ]);
+  // Stage 2: resolve assets, score traders, backfill missing Smart Money
+  // receipts, and pull the thesis/specialist layer — all in parallel.
+  const [assetsData, statsData, smartFeed, thesesData, leadersBookData, specialistData] =
+    await Promise.all([
+      assetIds.length ? resolveAssets(assetIds) : Promise.resolve(null),
+      initialTraderIds.length ? getTraderStats(initialTraderIds) : Promise.resolve(null),
+      missingSmartIds.length
+        ? getFeed({ assetIds: missingSmartIds.join(','), limit: 16 })
+        : Promise.resolve(null),
+      getTheses({ limit: 15 }),
+      getLeadersBook({ limit: 20 }),
+      getSpecialistIdeas({ limit: 20 }),
+    ]);
 
   const assets = assetMapFrom(assetsData);
   const traderStats = compactTraderStats(statsData);
@@ -379,19 +409,58 @@ export async function buildEdgePayload() {
     };
   };
 
+  // Resolve symbols for thesis assets that weren't in the signal views.
+  const thesisAssetIds = [...new Set(listOf(thesesData).map((t) => t?.assetId).filter((id) => id != null && !assets[id]))];
+  if (thesisAssetIds.length) {
+    const extra = await resolveAssets(thesisAssetIds).catch(() => null);
+    for (const [k, v] of Object.entries(assetMapFrom(extra))) assets[k] = v;
+  }
+
   const views = {
     smartMoney: withAssets(smartMoney),
     crowdFade: withAssets(crowdFade),
     earlyOpportunities: withAssets(earlyOpportunities),
     trending: withAssets(trending),
+    theses: withAssets(thesesData),
+    // Leaders' Book: confluence rows are signal-view-shaped; portfolios are
+    // summarized separately (full position lists would bloat the payload).
+    leadersBook: leadersBookData
+      ? {
+          calculationAt: leadersBookData.calculationAt ?? null,
+          parameters: leadersBookData.parameters ?? null,
+          coverage: leadersBookData.coverage ?? null,
+          results: listOf(leadersBookData.confluence).map((row) => ({
+            ...row,
+            asset: assets[row.assetId] ?? null,
+          })),
+          portfolios: listOf(leadersBookData.portfolios)
+            .slice(0, 10)
+            .map((p) => ({
+              traderId: p.traderId ?? null,
+              rank: p.rank ?? null,
+              medianReturnPercent: p.medianReturnPercent ?? null,
+              evaluatedCount: p.evaluatedCount ?? null,
+            })),
+        }
+      : null,
+    specialistIdeas: withAssets(specialistData),
   };
+
+  // Bucket live theses by asset so verdicts can cite them as evidence.
+  const thesesByAsset = {};
+  for (const t of listOf(thesesData)) {
+    const aid = t?.assetId ?? t?.asset?.id ?? null;
+    if (aid == null) continue;
+    (thesesByAsset[aid] ||= []).push(t);
+  }
 
   return {
     configured: true,
+    provider: 'centaur',
     generatedAt: new Date().toISOString(),
     assets,
     views,
-    verdicts: computeEdgeVerdicts({ views, feedByAsset, traderStats }),
+    verdicts: computeEdgeVerdicts({ views, feedByAsset, traderStats, thesesByAsset }),
     feedByAsset,
     traderStats,
     meta: {
@@ -402,15 +471,50 @@ export async function buildEdgePayload() {
   };
 }
 
+// ── Provider chain ───────────────────────────────────────────────────────────
+// Social Edge is provider-agnostic: Centaur is primary (richest signal views),
+// Socialscan is the live fallback (raw call stream → synthesized views), and
+// the committed preview fixture guarantees the board always renders.
+// SOCIAL_SIGNALS_PROVIDER=centaur|socialscan|preview forces one provider.
+
+const PROVIDER_ORDER = ['centaur', 'socialscan', 'preview'];
+
+function resolveProviderOrder() {
+  const forced = (process.env.SOCIAL_SIGNALS_PROVIDER || '').toLowerCase();
+  if (PROVIDER_ORDER.includes(forced)) return [forced];
+  const order = [];
+  if (isCentaurConfigured()) order.push('centaur');
+  if (isSocialscanConfigured()) order.push('socialscan');
+  order.push('preview');
+  return order;
+}
+
+async function buildWithProviders() {
+  for (const provider of resolveProviderOrder()) {
+    try {
+      if (provider === 'centaur') {
+        const payload = await buildEdgePayload();
+        if (payload) return payload;
+      } else if (provider === 'socialscan') {
+        const payload = await buildSocialscanPayload();
+        if (payload) return payload;
+      } else if (provider === 'preview') {
+        const payload = getPreviewPayload();
+        if (payload) return payload;
+      }
+    } catch {
+      // Fall through to the next provider — never let one outage blank the board.
+    }
+  }
+  return null;
+}
+
 /**
  * Cached edge board payload shared by GET /api/edge and SSR /edge page.
- * Returns { configured: false } when CENTAUR_API_KEY is unset.
+ * Always returns a renderable payload: live Centaur → Socialscan fallback →
+ * committed preview fixture. `provider`/`preview` flags tell the UI which.
  */
 export async function getEdgePayload() {
-  if (!isCentaurConfigured()) {
-    return { configured: false };
-  }
-
   const now = Date.now();
   if (edgeCache) {
     const age = now - edgeCache.at;
@@ -419,8 +523,10 @@ export async function getEdgePayload() {
     }
     if (age < EDGE_STALE_MS) {
       if (!edgeRefresh) {
-        edgeRefresh = buildEdgePayload()
-          .then((payload) => { edgeCache = { at: Date.now(), payload }; })
+        edgeRefresh = buildWithProviders()
+          .then((payload) => {
+            if (payload) edgeCache = { at: Date.now(), payload };
+          })
           .catch(() => {})
           .finally(() => { edgeRefresh = null; });
       }
@@ -428,7 +534,8 @@ export async function getEdgePayload() {
     }
   }
 
-  const payload = await buildEdgePayload();
+  const payload = await buildWithProviders();
+  if (!payload) return { configured: false };
   edgeCache = { at: Date.now(), payload };
   return { ...payload, cacheAgeMs: 0 };
 }

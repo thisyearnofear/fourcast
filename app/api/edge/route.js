@@ -1,4 +1,3 @@
-import { isCentaurConfigured } from '@/services/centaurService';
 import { getEdgePayload, getAssetEvidence } from '@/services/edgeAggregator';
 
 export const runtime = 'nodejs';
@@ -11,15 +10,11 @@ const EDGE_CDN_HEADERS = {
 /**
  * GET /api/edge — Social Edge board (or on-demand ?assetId=<id> receipts).
  *
- * Joins Centaur Position Intelligence views (smart money vs crowd, crowd
- * fade, early opportunities, trending) with source-linked feed evidence and
- * per-trader verified 1D/7D/30D track records.
+ * Provider-agnostic: Centaur Position Intelligence views when keyed, with
+ * Socialscan and a committed preview fixture as fallbacks. `payload.provider`
+ * and `payload.preview` tell clients which source produced the board.
  */
 export async function GET(request) {
-  if (!isCentaurConfigured()) {
-    return Response.json({ configured: false }, { status: 503 });
-  }
-
   const { searchParams } = new URL(request.url);
   const assetId = searchParams.get('assetId');
   if (assetId) {
@@ -30,5 +25,8 @@ export async function GET(request) {
   }
 
   const payload = await getEdgePayload();
+  if (!payload.configured) {
+    return Response.json(payload, { status: 503 });
+  }
   return Response.json(payload, { headers: EDGE_CDN_HEADERS });
 }

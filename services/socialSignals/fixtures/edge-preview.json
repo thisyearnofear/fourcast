@@ -1,0 +1,5508 @@
+{
+  "configured": true,
+  "provider": "centaur",
+  "generatedAt": "2026-12-23T01:48:08.105Z",
+  "assets": {
+    "1": {
+      "id": 1,
+      "name": "Bitcoin",
+      "symbol": "BTC",
+      "slug": "crypto-btc",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 1,
+          "assetId": 1,
+          "ticker": "BTC",
+          "name": "Bitcoin",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1598,
+          "assetId": 1,
+          "ticker": "ARKB",
+          "name": "ARK 21Shares Bitcoin ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1887,
+          "assetId": 1,
+          "ticker": "GBTC",
+          "name": "Grayscale Bitcoin Trust ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1980,
+          "assetId": 1,
+          "ticker": "IBIT",
+          "name": "iShares Bitcoin Trust",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "15": {
+      "id": 15,
+      "name": "Zcash",
+      "symbol": "ZEC",
+      "slug": "crypto-zec",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 15,
+          "assetId": 15,
+          "ticker": "ZEC",
+          "name": "Zcash",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "98": {
+      "id": 98,
+      "name": "Solana",
+      "symbol": "SOL",
+      "slug": "crypto-sol",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/5426.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 98,
+          "assetId": 98,
+          "ticker": "SOL",
+          "name": "Solana",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "236": {
+      "id": 236,
+      "name": "Starknet",
+      "symbol": "STRK",
+      "slug": "crypto-strk",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/22691.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 236,
+          "assetId": 236,
+          "ticker": "STRK",
+          "name": "Starknet",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "319": {
+      "id": 319,
+      "name": "Hyperliquid",
+      "symbol": "HYPE",
+      "slug": "crypto-hype",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/32196.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 319,
+          "assetId": 319,
+          "ticker": "HYPE",
+          "name": "Hyperliquid",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1559,
+          "assetId": 319,
+          "ticker": "THYP",
+          "name": "21Shares Hyperliquid ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1580,
+          "assetId": 319,
+          "ticker": "BHYP",
+          "name": "Bitwise Hyperliquid ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "380": {
+      "id": 380,
+      "name": "Venice Token",
+      "symbol": "VVV",
+      "slug": "crypto-vvv",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/35509.png",
+      "assetClass": "crypto",
+      "resolvedAssetClass": "crypto",
+      "instruments": [
+        {
+          "id": 380,
+          "assetId": 380,
+          "ticker": "VVV",
+          "name": "Venice Token",
+          "assetClass": "crypto",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "743": {
+      "id": 743,
+      "name": "Taiwan Semiconductor Manufacturing Company",
+      "symbol": "TSM",
+      "slug": "equities-tsm",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/taiwan-semiconductor.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 743,
+          "assetId": 743,
+          "ticker": "TSM",
+          "name": "TSMC",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "746": {
+      "id": 746,
+      "name": "Microsoft",
+      "symbol": "MSFT",
+      "slug": "equities-msft",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/microsoft.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 746,
+          "assetId": 746,
+          "ticker": "MSFT",
+          "name": "Microsoft",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "748": {
+      "id": 748,
+      "name": "Broadcom",
+      "symbol": "AVGO",
+      "slug": "equities-avgo",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39871.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 748,
+          "assetId": 748,
+          "ticker": "AVGO",
+          "name": "Broadcom",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "749": {
+      "id": 749,
+      "name": "Tesla",
+      "symbol": "TSLA",
+      "slug": "equities-tsla",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/38152.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 749,
+          "assetId": 749,
+          "ticker": "TSLA",
+          "name": "Tesla",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "781": {
+      "id": 781,
+      "name": "Advanced Micro Devices",
+      "symbol": "AMD",
+      "slug": "equities-amd",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39489.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 781,
+          "assetId": 781,
+          "ticker": "AMD",
+          "name": "Advanced Micro Devices",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "782": {
+      "id": 782,
+      "name": "Amazon",
+      "symbol": "AMZN",
+      "slug": "equities-amzn",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/amazon.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 782,
+          "assetId": 782,
+          "ticker": "AMZN",
+          "name": "Amazon",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "800": {
+      "id": 800,
+      "name": "Alphabet (Google)",
+      "symbol": "GOOGL",
+      "slug": "equities-googl",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/alphabet.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 800,
+          "assetId": 800,
+          "ticker": "GOOGL",
+          "name": "Alphabet (Google)",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1847,
+          "assetId": 800,
+          "ticker": "GOOG",
+          "name": "Alphabet (Class C)",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "815": {
+      "id": 815,
+      "name": "Meta Platforms",
+      "symbol": "META",
+      "slug": "equities-meta",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39513.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 815,
+          "assetId": 815,
+          "ticker": "META",
+          "name": "Meta Platforms",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "817": {
+      "id": 817,
+      "name": "MicroStrategy (Strategy)",
+      "symbol": "MSTR",
+      "slug": "equities-mstr",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/strategy.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 817,
+          "assetId": 817,
+          "ticker": "MSTR",
+          "name": "MicroStrategy (Strategy)",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "818": {
+      "id": 818,
+      "name": "Micron Technology",
+      "symbol": "MU",
+      "slug": "equities-mu",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/micron-technology.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 818,
+          "assetId": 818,
+          "ticker": "MU",
+          "name": "Micron Technology",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "822": {
+      "id": 822,
+      "name": "NVIDIA",
+      "symbol": "NVDA",
+      "slug": "equities-nvda",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nvidia.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 822,
+          "assetId": 822,
+          "ticker": "NVDA",
+          "name": "NVIDIA",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "827": {
+      "id": 827,
+      "name": "Oracle",
+      "symbol": "ORCL",
+      "slug": "equities-orcl",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39482.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 827,
+          "assetId": 827,
+          "ticker": "ORCL",
+          "name": "Oracle",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "828": {
+      "id": 828,
+      "name": "Palantir",
+      "symbol": "PLTR",
+      "slug": "equities-pltr",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/palantir.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 828,
+          "assetId": 828,
+          "ticker": "PLTR",
+          "name": "Palantir",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "835": {
+      "id": 835,
+      "name": "SK Hynix",
+      "symbol": "SKHX",
+      "slug": "equities-skhx-ko",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/sk-hynix.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 835,
+          "assetId": 835,
+          "ticker": "SKHX",
+          "name": "SK Hynix",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "839": {
+      "id": 839,
+      "name": "S&P 500",
+      "symbol": "SP500",
+      "slug": "equities-sp500",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/s-and-p-500.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 839,
+          "assetId": 839,
+          "ticker": "SP500",
+          "name": "S&P 500",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "840": {
+      "id": 840,
+      "name": "SpaceX",
+      "symbol": "SPCX",
+      "slug": "equities-spcx",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/spacex.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 840,
+          "assetId": 840,
+          "ticker": "SPCX",
+          "name": "SpaceX",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "848": {
+      "id": 848,
+      "name": "QQQ",
+      "symbol": "QQQ",
+      "slug": "equities-qqq",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/976.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 848,
+          "assetId": 848,
+          "ticker": "QQQ",
+          "name": "QQQ",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 934,
+          "assetId": 848,
+          "ticker": "TQQQ",
+          "name": "ProShares UltraPro QQQ",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "857": {
+      "id": 857,
+      "name": "JPY/USD",
+      "symbol": "JPY",
+      "slug": "fx-jpy",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/JPY.svg",
+      "assetClass": "fx",
+      "resolvedAssetClass": "fx",
+      "instruments": [
+        {
+          "id": 857,
+          "assetId": 857,
+          "ticker": "JPY",
+          "name": "USD/JPY",
+          "assetClass": "fx",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "864": {
+      "id": 864,
+      "name": "Cerebras Systems",
+      "symbol": "CBRS",
+      "slug": "equities-cbrs",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39931.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 864,
+          "assetId": 864,
+          "ticker": "CBRS",
+          "name": "Cerebras Systems",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "878": {
+      "id": 878,
+      "name": "Roundhill Memory ETF",
+      "symbol": "DRAM",
+      "slug": "equities-dram",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39945.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 878,
+          "assetId": 878,
+          "ticker": "DRAM",
+          "name": "Roundhill Memory ETF",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "899": {
+      "id": 899,
+      "name": "Nebius Group N.V.",
+      "symbol": "NBIS",
+      "slug": "equities-nbis",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nebius-group-nv--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 899,
+          "assetId": 899,
+          "ticker": "NBIS",
+          "name": "Nebius Group N.V.",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "901": {
+      "id": 901,
+      "name": "Bloom Energy Corporation",
+      "symbol": "BE",
+      "slug": "equities-be",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40064.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 901,
+          "assetId": 901,
+          "ticker": "BE",
+          "name": "Bloom Energy Corporation",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "919": {
+      "id": 919,
+      "name": "VanEck Semiconductor ETF",
+      "symbol": "SMH",
+      "slug": "equities-smh",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39498.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 919,
+          "assetId": 919,
+          "ticker": "SMH",
+          "name": "VanEck Semiconductor ETF",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 894,
+          "assetId": 919,
+          "ticker": "SOXL",
+          "name": "Direxion Daily Semiconductor ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1842,
+          "assetId": 919,
+          "ticker": "SOXX",
+          "name": "iShares Semiconductor ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "939": {
+      "id": 939,
+      "name": "ProShares Ultra VIX Short Term Futures ETF",
+      "symbol": "UVXY",
+      "slug": "equities-uvxy",
+      "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40561.png",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 939,
+          "assetId": 939,
+          "ticker": "UVXY",
+          "name": "ProShares Ultra VIX Short Term Futures ETF",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1056": {
+      "id": 1056,
+      "name": "iShares 20+ Year Treasury Bond ETF",
+      "symbol": "TLT",
+      "slug": "other-tlt",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/ishares--big.svg",
+      "assetClass": "other",
+      "resolvedAssetClass": "other",
+      "instruments": [
+        {
+          "id": 1056,
+          "assetId": 1056,
+          "ticker": "TLT",
+          "name": "iShares 20+ Year Treasury Bond ETF",
+          "assetClass": "other",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1104": {
+      "id": 1104,
+      "name": "Industrial Select Sector SPDR Fund",
+      "symbol": "XLI",
+      "slug": "equities-xli",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/industrial-SPDR--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 1104,
+          "assetId": 1104,
+          "ticker": "XLI",
+          "name": "Industrial Select Sector SPDR Fund",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1144": {
+      "id": 1144,
+      "name": "Technology Select Sector SPDR Fund",
+      "symbol": "XLK",
+      "slug": "equities-xlk",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/technology-SPDR-big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 1144,
+          "assetId": 1144,
+          "ticker": "XLK",
+          "name": "Technology Select Sector SPDR Fund",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 953,
+          "assetId": 1144,
+          "ticker": "VGT",
+          "name": "Vanguard Information Technology Index Fund ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1468": {
+      "id": 1468,
+      "name": "First Trust NASDAQ Cybersecurity ETF",
+      "symbol": "CIBR",
+      "slug": "equities-cibr",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/first-trust--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 1468,
+          "assetId": 1468,
+          "ticker": "CIBR",
+          "name": "First Trust NASDAQ Cybersecurity ETF",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1439,
+          "assetId": 1468,
+          "ticker": "CYBR",
+          "name": "Evolve Cyber Security Index Fund",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1516,
+          "assetId": 1468,
+          "ticker": "HACK",
+          "name": "Amplify Cybersecurity ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1873": {
+      "id": 1873,
+      "name": "SPDR S&P Homebuilders ETF",
+      "symbol": "XHB",
+      "slug": "equities-xhb",
+      "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/spdr-sandp500-etf-tr--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 1873,
+          "assetId": 1873,
+          "ticker": "XHB",
+          "name": "SPDR S&P Homebuilders ETF",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1894": {
+      "id": 1894,
+      "name": "Caterpillar",
+      "symbol": "CAT",
+      "slug": "equities-cat",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/caterpillar--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 1894,
+          "assetId": 1894,
+          "ticker": "CAT",
+          "name": "Caterpillar",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "1977": {
+      "id": 1977,
+      "name": "Teucrium Soybean",
+      "symbol": "SOYB",
+      "slug": "equities-soyb",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/teucrium-agricultural--big.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 1977,
+          "assetId": 1977,
+          "ticker": "SOYB",
+          "name": "Teucrium Soybean",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "2041": {
+      "id": 2041,
+      "name": "Anthropic",
+      "symbol": "ANT",
+      "slug": "equities-ant",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/anthropic.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "stocks",
+      "instruments": [
+        {
+          "id": 2041,
+          "assetId": 2041,
+          "ticker": "ANT",
+          "name": "Anthropic",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "2042": {
+      "id": 2042,
+      "name": "iShares Future AI & Tech ETF",
+      "symbol": "ARTY",
+      "slug": "equities-arty",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/ishares%20EWJ.svg",
+      "assetClass": "equities",
+      "resolvedAssetClass": "indices",
+      "instruments": [
+        {
+          "id": 2042,
+          "assetId": 2042,
+          "ticker": "ARTY",
+          "name": "iShares Future AI & Tech ETF",
+          "assetClass": "equities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 1685,
+          "assetId": 2042,
+          "ticker": "FAI",
+          "name": "First Trust Bloomberg Artificial Intelligence ETF",
+          "assetClass": "equities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    },
+    "2047": {
+      "id": 2047,
+      "name": "Gold",
+      "symbol": "XAU",
+      "slug": "fx-xau",
+      "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/gold.svg",
+      "assetClass": "commodities",
+      "resolvedAssetClass": "commodities",
+      "instruments": [
+        {
+          "id": 2047,
+          "assetId": 2047,
+          "ticker": "XAU",
+          "name": "Gold",
+          "assetClass": "commodities",
+          "isMain": true,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 86,
+          "assetId": 2047,
+          "ticker": "PAXG",
+          "name": "Gold",
+          "assetClass": "commodities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        },
+        {
+          "id": 955,
+          "assetId": 2047,
+          "ticker": "GLD",
+          "name": "SPDR Gold Shares",
+          "assetClass": "commodities",
+          "isMain": false,
+          "compositeFigi": null,
+          "shareClassFigi": null
+        }
+      ],
+      "matchedInstrumentId": null
+    }
+  },
+  "views": {
+    "smartMoney": {
+      "calculationAt": "2026-12-23T01:47:48.888Z",
+      "parameters": {
+        "limit": 20,
+        "minEvaluations": 5,
+        "minWinRatePercent": 60,
+        "sampleWindow": "12M",
+        "evaluationWindow": "30D",
+        "minLeaderEvaluations": 10,
+        "leaderPercent": 20
+      },
+      "coverage": {
+        "requestedAssets": 10,
+        "availableAssets": 10,
+        "insufficientHistoryAssets": 0,
+        "missingAssets": 0,
+        "failedAssets": 0
+      },
+      "results": [
+        {
+          "assetId": 2041,
+          "gap": 4.74,
+          "smart": {
+            "direction": "long",
+            "longs": 5,
+            "shorts": 3,
+            "net": 2,
+            "eligibleCount": 55,
+            "netPercent": 3.64,
+            "averageEntry": 121.35435,
+            "currentPrice": 139.7342,
+            "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": 15.15
+          },
+          "crowd": {
+            "direction": "short",
+            "longs": 14,
+            "shorts": 18,
+            "net": -4,
+            "eligibleCount": 363,
+            "netPercent": -1.1,
+            "averageEntry": 125.97964166666667,
+            "currentPrice": 139.7342,
+            "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": -10.92
+          },
+          "asset": {
+            "id": 2041,
+            "name": "Anthropic",
+            "symbol": "ANT",
+            "slug": "equities-ant",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/anthropic.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 2041,
+                "assetId": 2041,
+                "ticker": "ANT",
+                "name": "Anthropic",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 380,
+          "gap": 4.27,
+          "smart": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 1,
+            "net": -1,
+            "eligibleCount": 56,
+            "netPercent": -1.79,
+            "averageEntry": 30.88730531538805,
+            "currentPrice": 28.898,
+            "currentQuoteAt": "2026-12-23T01:34:28.068Z",
+            "priceStatus": "available",
+            "openReturnPercent": 6.44
+          },
+          "crowd": {
+            "direction": "long",
+            "longs": 9,
+            "shorts": 0,
+            "net": 9,
+            "eligibleCount": 362,
+            "netPercent": 2.49,
+            "averageEntry": 26.92173121772926,
+            "currentPrice": 28.898,
+            "currentQuoteAt": "2026-12-23T01:34:28.068Z",
+            "priceStatus": "available",
+            "openReturnPercent": 7.34
+          },
+          "asset": {
+            "id": 380,
+            "name": "Venice Token",
+            "symbol": "VVV",
+            "slug": "crypto-vvv",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/35509.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 380,
+                "assetId": 380,
+                "ticker": "VVV",
+                "name": "Venice Token",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 98,
+          "gap": 4.2,
+          "smart": {
+            "direction": "short",
+            "longs": 1,
+            "shorts": 2,
+            "net": -1,
+            "eligibleCount": 59,
+            "netPercent": -1.69,
+            "averageEntry": 64.4938241442576,
+            "currentPrice": 59.05,
+            "currentQuoteAt": "2026-12-23T01:34:29.749Z",
+            "priceStatus": "available",
+            "openReturnPercent": 8.44
+          },
+          "crowd": {
+            "direction": "long",
+            "longs": 11,
+            "shorts": 2,
+            "net": 9,
+            "eligibleCount": 359,
+            "netPercent": 2.51,
+            "averageEntry": 86.9996030351806,
+            "currentPrice": 59.05,
+            "currentQuoteAt": "2026-12-23T01:34:29.749Z",
+            "priceStatus": "available",
+            "openReturnPercent": -32.13
+          },
+          "asset": {
+            "id": 98,
+            "name": "Solana",
+            "symbol": "SOL",
+            "slug": "crypto-sol",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/5426.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 98,
+                "assetId": 98,
+                "ticker": "SOL",
+                "name": "Solana",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 817,
+          "gap": 3.91,
+          "smart": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 2,
+            "net": -2,
+            "eligibleCount": 55,
+            "netPercent": -3.64,
+            "averageEntry": 57.755,
+            "currentPrice": 62.66,
+            "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": -8.49
+          },
+          "crowd": {
+            "direction": "long",
+            "longs": 3,
+            "shorts": 2,
+            "net": 1,
+            "eligibleCount": 363,
+            "netPercent": 0.28,
+            "averageEntry": 98.61333333333333,
+            "currentPrice": 62.66,
+            "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": -36.46
+          },
+          "asset": {
+            "id": 817,
+            "name": "MicroStrategy (Strategy)",
+            "symbol": "MSTR",
+            "slug": "equities-mstr",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/strategy.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 817,
+                "assetId": 817,
+                "ticker": "MSTR",
+                "name": "MicroStrategy (Strategy)",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 939,
+          "gap": 2.64,
+          "smart": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 1,
+            "net": -1,
+            "eligibleCount": 55,
+            "netPercent": -1.82,
+            "averageEntry": 19.755,
+            "currentPrice": 17.51,
+            "currentQuoteAt": "2026-12-23T00:58:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": 11.36
+          },
+          "crowd": {
+            "direction": "long",
+            "longs": 3,
+            "shorts": 0,
+            "net": 3,
+            "eligibleCount": 363,
+            "netPercent": 0.83,
+            "averageEntry": 18.41225,
+            "currentPrice": 17.51,
+            "currentQuoteAt": "2026-12-23T00:58:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": -4.9
+          },
+          "asset": {
+            "id": 939,
+            "name": "ProShares Ultra VIX Short Term Futures ETF",
+            "symbol": "UVXY",
+            "slug": "equities-uvxy",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40561.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 939,
+                "assetId": 939,
+                "ticker": "UVXY",
+                "name": "ProShares Ultra VIX Short Term Futures ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 857,
+          "gap": 2.09,
+          "smart": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 1,
+            "net": -1,
+            "eligibleCount": 55,
+            "netPercent": -1.82,
+            "averageEntry": 161.63,
+            "currentPrice": 161.585,
+            "currentQuoteAt": "2026-12-23T01:36:10.524Z",
+            "priceStatus": "available",
+            "openReturnPercent": 0.03
+          },
+          "crowd": {
+            "direction": "long",
+            "longs": 1,
+            "shorts": 0,
+            "net": 1,
+            "eligibleCount": 363,
+            "netPercent": 0.28,
+            "averageEntry": 156.86,
+            "currentPrice": 161.585,
+            "currentQuoteAt": "2026-12-23T01:36:10.524Z",
+            "priceStatus": "available",
+            "openReturnPercent": 3.01
+          },
+          "asset": {
+            "id": 857,
+            "name": "JPY/USD",
+            "symbol": "JPY",
+            "slug": "fx-jpy",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/JPY.svg",
+            "assetClass": "fx",
+            "resolvedAssetClass": "fx",
+            "instruments": [
+              {
+                "id": 857,
+                "assetId": 857,
+                "ticker": "JPY",
+                "name": "USD/JPY",
+                "assetClass": "fx",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1873,
+          "gap": 2.09,
+          "smart": {
+            "direction": "long",
+            "longs": 1,
+            "shorts": 0,
+            "net": 1,
+            "eligibleCount": 55,
+            "netPercent": 1.82,
+            "averageEntry": 98.32,
+            "currentPrice": 94.6,
+            "currentQuoteAt": "2026-12-22T23:34:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": -3.78
+          },
+          "crowd": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 1,
+            "net": -1,
+            "eligibleCount": 363,
+            "netPercent": -0.28,
+            "averageEntry": 97.38,
+            "currentPrice": 94.6,
+            "currentQuoteAt": "2026-12-22T23:34:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": 2.85
+          },
+          "asset": {
+            "id": 1873,
+            "name": "SPDR S&P Homebuilders ETF",
+            "symbol": "XHB",
+            "slug": "equities-xhb",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/spdr-sandp500-etf-tr--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 1873,
+                "assetId": 1873,
+                "ticker": "XHB",
+                "name": "SPDR S&P Homebuilders ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1894,
+          "gap": 2.09,
+          "smart": {
+            "direction": "long",
+            "longs": 1,
+            "shorts": 0,
+            "net": 1,
+            "eligibleCount": 55,
+            "netPercent": 1.82,
+            "averageEntry": 851.26815,
+            "currentPrice": 574.7768,
+            "currentQuoteAt": "2026-12-23T00:55:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": -32.48
+          },
+          "crowd": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 1,
+            "net": -1,
+            "eligibleCount": 363,
+            "netPercent": -0.28,
+            "averageEntry": 725.79,
+            "currentPrice": 574.7768,
+            "currentQuoteAt": "2026-12-23T00:55:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": 20.81
+          },
+          "asset": {
+            "id": 1894,
+            "name": "Caterpillar",
+            "symbol": "CAT",
+            "slug": "equities-cat",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/caterpillar--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 1894,
+                "assetId": 1894,
+                "ticker": "CAT",
+                "name": "Caterpillar",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1104,
+          "gap": 2.06,
+          "smart": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 1,
+            "net": -1,
+            "eligibleCount": 56,
+            "netPercent": -1.79,
+            "averageEntry": 168.2278,
+            "currentPrice": 166.5,
+            "currentQuoteAt": "2026-12-23T00:32:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": 1.03
+          },
+          "crowd": {
+            "direction": "long",
+            "longs": 1,
+            "shorts": 0,
+            "net": 1,
+            "eligibleCount": 362,
+            "netPercent": 0.28,
+            "averageEntry": 162.67,
+            "currentPrice": 166.5,
+            "currentQuoteAt": "2026-12-23T00:32:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": 2.35
+          },
+          "asset": {
+            "id": 1104,
+            "name": "Industrial Select Sector SPDR Fund",
+            "symbol": "XLI",
+            "slug": "equities-xli",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/industrial-SPDR--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 1104,
+                "assetId": 1104,
+                "ticker": "XLI",
+                "name": "Industrial Select Sector SPDR Fund",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1977,
+          "gap": 2.06,
+          "smart": {
+            "direction": "long",
+            "longs": 1,
+            "shorts": 0,
+            "net": 1,
+            "eligibleCount": 56,
+            "netPercent": 1.79,
+            "averageEntry": 25.9193,
+            "currentPrice": 26.57,
+            "currentQuoteAt": "2026-12-22T20:59:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": 2.51
+          },
+          "crowd": {
+            "direction": "short",
+            "longs": 0,
+            "shorts": 1,
+            "net": -1,
+            "eligibleCount": 362,
+            "netPercent": -0.28,
+            "averageEntry": 25.57,
+            "currentPrice": 26.57,
+            "currentQuoteAt": "2026-12-22T20:59:00.000Z",
+            "priceStatus": "available",
+            "openReturnPercent": -3.91
+          },
+          "asset": {
+            "id": 1977,
+            "name": "Teucrium Soybean",
+            "symbol": "SOYB",
+            "slug": "equities-soyb",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/teucrium-agricultural--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 1977,
+                "assetId": 1977,
+                "ticker": "SOYB",
+                "name": "Teucrium Soybean",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        }
+      ]
+    },
+    "crowdFade": {
+      "calculationAt": "2026-12-23T01:47:48.970Z",
+      "parameters": {
+        "minAbsNet": 7,
+        "limit": 20
+      },
+      "coverage": {
+        "requestedAssets": 42,
+        "availableAssets": 42,
+        "insufficientHistoryAssets": 0,
+        "missingAssets": 0,
+        "failedAssets": 0
+      },
+      "results": [
+        {
+          "assetId": 828,
+          "direction": "long",
+          "traderCount": 9,
+          "positionCount": 9,
+          "pricedEntries": 9,
+          "averageEntry": 160.6984388888889,
+          "currentPrice": 205.9,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 28.13,
+          "net": 9,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 828,
+            "name": "Palantir",
+            "symbol": "PLTR",
+            "slug": "equities-pltr",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/palantir.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 828,
+                "assetId": 828,
+                "ticker": "PLTR",
+                "name": "Palantir",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 815,
+          "direction": "long",
+          "traderCount": 20,
+          "positionCount": 20,
+          "pricedEntries": 20,
+          "averageEntry": 634.72068,
+          "currentPrice": 732.819,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 15.46,
+          "net": 20,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 815,
+            "name": "Meta Platforms",
+            "symbol": "META",
+            "slug": "equities-meta",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39513.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 815,
+                "assetId": 815,
+                "ticker": "META",
+                "name": "Meta Platforms",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 781,
+          "direction": "long",
+          "traderCount": 16,
+          "positionCount": 16,
+          "pricedEntries": 16,
+          "averageEntry": 418.54660625,
+          "currentPrice": 479.8,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 14.63,
+          "net": 14,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 781,
+            "name": "Advanced Micro Devices",
+            "symbol": "AMD",
+            "slug": "equities-amd",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39489.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 781,
+                "assetId": 781,
+                "ticker": "AMD",
+                "name": "Advanced Micro Devices",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 748,
+          "direction": "long",
+          "traderCount": 10,
+          "positionCount": 10,
+          "pricedEntries": 10,
+          "averageEntry": 351.647575,
+          "currentPrice": 390.38355,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 11.02,
+          "net": 9,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 748,
+            "name": "Broadcom",
+            "symbol": "AVGO",
+            "slug": "equities-avgo",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39871.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 748,
+                "assetId": 748,
+                "ticker": "AVGO",
+                "name": "Broadcom",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 782,
+          "direction": "long",
+          "traderCount": 17,
+          "positionCount": 17,
+          "pricedEntries": 17,
+          "averageEntry": 254.14203529411765,
+          "currentPrice": 273.3,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 7.54,
+          "net": 17,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 782,
+            "name": "Amazon",
+            "symbol": "AMZN",
+            "slug": "equities-amzn",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/amazon.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 782,
+                "assetId": 782,
+                "ticker": "AMZN",
+                "name": "Amazon",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 380,
+          "direction": "long",
+          "traderCount": 9,
+          "positionCount": 9,
+          "pricedEntries": 9,
+          "averageEntry": 26.92173121772926,
+          "currentPrice": 28.898,
+          "currentQuoteAt": "2026-12-23T01:34:28.068Z",
+          "priceStatus": "available",
+          "openReturnPercent": 7.34,
+          "net": 8,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 380,
+            "name": "Venice Token",
+            "symbol": "VVV",
+            "slug": "crypto-vvv",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/35509.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 380,
+                "assetId": 380,
+                "ticker": "VVV",
+                "name": "Venice Token",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 319,
+          "direction": "long",
+          "traderCount": 23,
+          "positionCount": 23,
+          "pricedEntries": 23,
+          "averageEntry": 62.84787396691518,
+          "currentPrice": 67.137,
+          "currentQuoteAt": "2026-12-23T01:34:28.380Z",
+          "priceStatus": "available",
+          "openReturnPercent": 6.82,
+          "net": 20,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 319,
+            "name": "Hyperliquid",
+            "symbol": "HYPE",
+            "slug": "crypto-hype",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/32196.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 319,
+                "assetId": 319,
+                "ticker": "HYPE",
+                "name": "Hyperliquid",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1559,
+                "assetId": 319,
+                "ticker": "THYP",
+                "name": "21Shares Hyperliquid ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1580,
+                "assetId": 319,
+                "ticker": "BHYP",
+                "name": "Bitwise Hyperliquid ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 840,
+          "direction": "long",
+          "traderCount": 23,
+          "positionCount": 23,
+          "pricedEntries": 23,
+          "averageEntry": 142.6456695652174,
+          "currentPrice": 151.95,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 6.52,
+          "net": 21,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 840,
+            "name": "SpaceX",
+            "symbol": "SPCX",
+            "slug": "equities-spcx",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/spacex.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 840,
+                "assetId": 840,
+                "ticker": "SPCX",
+                "name": "SpaceX",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 749,
+          "direction": "long",
+          "traderCount": 15,
+          "positionCount": 15,
+          "pricedEntries": 15,
+          "averageEntry": 371.50333033333334,
+          "currentPrice": 392.761,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 5.72,
+          "net": 15,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 749,
+            "name": "Tesla",
+            "symbol": "TSLA",
+            "slug": "equities-tsla",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/38152.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 749,
+                "assetId": 749,
+                "ticker": "TSLA",
+                "name": "Tesla",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 864,
+          "direction": "long",
+          "traderCount": 8,
+          "positionCount": 8,
+          "pricedEntries": 8,
+          "averageEntry": 122.02656875,
+          "currentPrice": 128.16,
+          "currentQuoteAt": "2026-12-23T00:58:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 5.03,
+          "net": 8,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 864,
+            "name": "Cerebras Systems",
+            "symbol": "CBRS",
+            "slug": "equities-cbrs",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39931.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 864,
+                "assetId": 864,
+                "ticker": "CBRS",
+                "name": "Cerebras Systems",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 848,
+          "direction": "long",
+          "traderCount": 16,
+          "positionCount": 16,
+          "pricedEntries": 16,
+          "averageEntry": 666.516009375,
+          "currentPrice": 670.27595,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 0.56,
+          "net": 8,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 848,
+            "name": "QQQ",
+            "symbol": "QQQ",
+            "slug": "equities-qqq",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/976.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 848,
+                "assetId": 848,
+                "ticker": "QQQ",
+                "name": "QQQ",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 934,
+                "assetId": 848,
+                "ticker": "TQQQ",
+                "name": "ProShares UltraPro QQQ",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1056,
+          "direction": "long",
+          "traderCount": 11,
+          "positionCount": 11,
+          "pricedEntries": 11,
+          "averageEntry": 79.59426363636364,
+          "currentPrice": 79.77,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 0.22,
+          "net": 10,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 1056,
+            "name": "iShares 20+ Year Treasury Bond ETF",
+            "symbol": "TLT",
+            "slug": "other-tlt",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/ishares--big.svg",
+            "assetClass": "other",
+            "resolvedAssetClass": "other",
+            "instruments": [
+              {
+                "id": 1056,
+                "assetId": 1056,
+                "ticker": "TLT",
+                "name": "iShares 20+ Year Treasury Bond ETF",
+                "assetClass": "other",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 839,
+          "direction": "long",
+          "traderCount": 35,
+          "positionCount": 35,
+          "pricedEntries": 35,
+          "averageEntry": 729.2374385714286,
+          "currentPrice": 729.0499,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -0.03,
+          "net": 11,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 839,
+            "name": "S&P 500",
+            "symbol": "SP500",
+            "slug": "equities-sp500",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/s-and-p-500.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 839,
+                "assetId": 839,
+                "ticker": "SP500",
+                "name": "S&P 500",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 818,
+          "direction": "long",
+          "traderCount": 26,
+          "positionCount": 26,
+          "pricedEntries": 26,
+          "averageEntry": 792.8573807692308,
+          "currentPrice": 781.33,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -1.45,
+          "net": 24,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 818,
+            "name": "Micron Technology",
+            "symbol": "MU",
+            "slug": "equities-mu",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/micron-technology.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 818,
+                "assetId": 818,
+                "ticker": "MU",
+                "name": "Micron Technology",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 800,
+          "direction": "long",
+          "traderCount": 24,
+          "positionCount": 24,
+          "pricedEntries": 24,
+          "averageEntry": 296.51245416666666,
+          "currentPrice": 292.12,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -1.48,
+          "net": 24,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 800,
+            "name": "Alphabet (Google)",
+            "symbol": "GOOGL",
+            "slug": "equities-googl",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/alphabet.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 800,
+                "assetId": 800,
+                "ticker": "GOOGL",
+                "name": "Alphabet (Google)",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1847,
+                "assetId": 800,
+                "ticker": "GOOG",
+                "name": "Alphabet (Class C)",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 827,
+          "direction": "long",
+          "traderCount": 11,
+          "positionCount": 11,
+          "pricedEntries": 11,
+          "averageEntry": 121.18573636363637,
+          "currentPrice": 118.6109,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -2.12,
+          "net": 10,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 827,
+            "name": "Oracle",
+            "symbol": "ORCL",
+            "slug": "equities-orcl",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39482.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 827,
+                "assetId": 827,
+                "ticker": "ORCL",
+                "name": "Oracle",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1144,
+          "direction": "long",
+          "traderCount": 9,
+          "positionCount": 9,
+          "pricedEntries": 9,
+          "averageEntry": 169.40277777777777,
+          "currentPrice": 165.3,
+          "currentQuoteAt": "2026-12-23T00:55:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -2.42,
+          "net": 8,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 1144,
+            "name": "Technology Select Sector SPDR Fund",
+            "symbol": "XLK",
+            "slug": "equities-xlk",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/technology-SPDR-big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 1144,
+                "assetId": 1144,
+                "ticker": "XLK",
+                "name": "Technology Select Sector SPDR Fund",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 953,
+                "assetId": 1144,
+                "ticker": "VGT",
+                "name": "Vanguard Information Technology Index Fund ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 743,
+          "direction": "long",
+          "traderCount": 9,
+          "positionCount": 9,
+          "pricedEntries": 9,
+          "averageEntry": 358.74111111111114,
+          "currentPrice": 347.5711,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -3.11,
+          "net": 9,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 743,
+            "name": "Taiwan Semiconductor Manufacturing Company",
+            "symbol": "TSM",
+            "slug": "equities-tsm",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/taiwan-semiconductor.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 743,
+                "assetId": 743,
+                "ticker": "TSM",
+                "name": "TSMC",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 746,
+          "direction": "long",
+          "traderCount": 8,
+          "positionCount": 8,
+          "pricedEntries": 8,
+          "averageEntry": 485.38856875,
+          "currentPrice": 458.35,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -5.57,
+          "net": 8,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 746,
+            "name": "Microsoft",
+            "symbol": "MSFT",
+            "slug": "equities-msft",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/microsoft.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 746,
+                "assetId": 746,
+                "ticker": "MSFT",
+                "name": "Microsoft",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 2047,
+          "direction": "long",
+          "traderCount": 26,
+          "positionCount": 26,
+          "pricedEntries": 26,
+          "averageEntry": 3869.2235512759985,
+          "currentPrice": 3604.67,
+          "currentQuoteAt": "2026-12-23T01:34:27.524Z",
+          "priceStatus": "available",
+          "openReturnPercent": -6.84,
+          "net": 25,
+          "fadeDirection": "short",
+          "asset": {
+            "id": 2047,
+            "name": "Gold",
+            "symbol": "XAU",
+            "slug": "fx-xau",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/gold.svg",
+            "assetClass": "commodities",
+            "resolvedAssetClass": "commodities",
+            "instruments": [
+              {
+                "id": 2047,
+                "assetId": 2047,
+                "ticker": "XAU",
+                "name": "Gold",
+                "assetClass": "commodities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 86,
+                "assetId": 2047,
+                "ticker": "PAXG",
+                "name": "Gold",
+                "assetClass": "commodities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 955,
+                "assetId": 2047,
+                "ticker": "GLD",
+                "name": "SPDR Gold Shares",
+                "assetClass": "commodities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        }
+      ]
+    },
+    "earlyOpportunities": null,
+    "trending": {
+      "calculationAt": "2026-12-23T01:47:48.943Z",
+      "parameters": {
+        "windowDays": 7,
+        "limit": 10
+      },
+      "coverage": {
+        "requestedAssets": 10,
+        "availableAssets": 10,
+        "insufficientHistoryAssets": 0,
+        "missingAssets": 0,
+        "failedAssets": 0
+      },
+      "results": [
+        {
+          "assetId": 848,
+          "direction": "long",
+          "traderCount": 16,
+          "positionCount": 16,
+          "pricedEntries": 16,
+          "averageEntry": 666.516009375,
+          "currentPrice": 670.27595,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 0.56,
+          "countBefore": 13,
+          "netNow": 8,
+          "netBefore": 0,
+          "delta": 8,
+          "asset": {
+            "id": 848,
+            "name": "QQQ",
+            "symbol": "QQQ",
+            "slug": "equities-qqq",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/976.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 848,
+                "assetId": 848,
+                "ticker": "QQQ",
+                "name": "QQQ",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 934,
+                "assetId": 848,
+                "ticker": "TQQQ",
+                "name": "ProShares UltraPro QQQ",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 319,
+          "direction": "short",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 63.158245242673075,
+          "currentPrice": 67.137,
+          "currentQuoteAt": "2026-12-23T01:34:28.380Z",
+          "priceStatus": "available",
+          "openReturnPercent": -6.3,
+          "countBefore": 5,
+          "netNow": -20,
+          "netBefore": -27,
+          "delta": 7,
+          "asset": {
+            "id": 319,
+            "name": "Hyperliquid",
+            "symbol": "HYPE",
+            "slug": "crypto-hype",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/32196.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 319,
+                "assetId": 319,
+                "ticker": "HYPE",
+                "name": "Hyperliquid",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1559,
+                "assetId": 319,
+                "ticker": "THYP",
+                "name": "21Shares Hyperliquid ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1580,
+                "assetId": 319,
+                "ticker": "BHYP",
+                "name": "Bitwise Hyperliquid ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 800,
+          "direction": "long",
+          "traderCount": 24,
+          "positionCount": 24,
+          "pricedEntries": 24,
+          "averageEntry": 296.51245416666666,
+          "currentPrice": 292.12,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -1.48,
+          "countBefore": 19,
+          "netNow": 24,
+          "netBefore": 17,
+          "delta": 7,
+          "asset": {
+            "id": 800,
+            "name": "Alphabet (Google)",
+            "symbol": "GOOGL",
+            "slug": "equities-googl",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/alphabet.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 800,
+                "assetId": 800,
+                "ticker": "GOOGL",
+                "name": "Alphabet (Google)",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1847,
+                "assetId": 800,
+                "ticker": "GOOG",
+                "name": "Alphabet (Class C)",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 15,
+          "direction": "long",
+          "traderCount": 30,
+          "positionCount": 30,
+          "pricedEntries": 30,
+          "averageEntry": 852.1788973259081,
+          "currentPrice": 757.23,
+          "currentQuoteAt": "2026-12-23T01:34:28.736Z",
+          "priceStatus": "available",
+          "openReturnPercent": -11.14,
+          "countBefore": 26,
+          "netNow": 25,
+          "netBefore": 20,
+          "delta": 5,
+          "asset": {
+            "id": 15,
+            "name": "Zcash",
+            "symbol": "ZEC",
+            "slug": "crypto-zec",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 15,
+                "assetId": 15,
+                "ticker": "ZEC",
+                "name": "Zcash",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 822,
+          "direction": "short",
+          "traderCount": 7,
+          "positionCount": 7,
+          "pricedEntries": 7,
+          "averageEntry": 152.92914285714286,
+          "currentPrice": 135.89675,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 11.14,
+          "countBefore": 7,
+          "netNow": -49,
+          "netBefore": -53,
+          "delta": 4,
+          "asset": {
+            "id": 822,
+            "name": "NVIDIA",
+            "symbol": "NVDA",
+            "slug": "equities-nvda",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nvidia.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 822,
+                "assetId": 822,
+                "ticker": "NVDA",
+                "name": "NVIDIA",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 839,
+          "direction": "short",
+          "traderCount": 24,
+          "positionCount": 24,
+          "pricedEntries": 24,
+          "averageEntry": 725.8201770833333,
+          "currentPrice": 729.0499,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -0.44,
+          "countBefore": 23,
+          "netNow": -11,
+          "netBefore": -15,
+          "delta": 4,
+          "asset": {
+            "id": 839,
+            "name": "S&P 500",
+            "symbol": "SP500",
+            "slug": "equities-sp500",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/s-and-p-500.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 839,
+                "assetId": 839,
+                "ticker": "SP500",
+                "name": "S&P 500",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 919,
+          "direction": "long",
+          "traderCount": 22,
+          "positionCount": 22,
+          "pricedEntries": 22,
+          "averageEntry": 500.67897727272725,
+          "currentPrice": 446.81,
+          "currentQuoteAt": "2026-12-23T00:58:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -10.76,
+          "countBefore": 19,
+          "netNow": 22,
+          "netBefore": 18,
+          "delta": 4,
+          "asset": {
+            "id": 919,
+            "name": "VanEck Semiconductor ETF",
+            "symbol": "SMH",
+            "slug": "equities-smh",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39498.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 919,
+                "assetId": 919,
+                "ticker": "SMH",
+                "name": "VanEck Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 894,
+                "assetId": 919,
+                "ticker": "SOXL",
+                "name": "Direxion Daily Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1842,
+                "assetId": 919,
+                "ticker": "SOXX",
+                "name": "iShares Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 1468,
+          "direction": "long",
+          "traderCount": 6,
+          "positionCount": 6,
+          "pricedEntries": 6,
+          "averageEntry": 106.15,
+          "currentPrice": 117.385,
+          "currentQuoteAt": "2026-12-23T00:49:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 10.58,
+          "countBefore": 2,
+          "netNow": 5,
+          "netBefore": 1,
+          "delta": 4,
+          "asset": {
+            "id": 1468,
+            "name": "First Trust NASDAQ Cybersecurity ETF",
+            "symbol": "CIBR",
+            "slug": "equities-cibr",
+            "logoUrl": "https://centaur-asset-images-prod.s3.amazonaws.com/first-trust--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 1468,
+                "assetId": 1468,
+                "ticker": "CIBR",
+                "name": "First Trust NASDAQ Cybersecurity ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1439,
+                "assetId": 1468,
+                "ticker": "CYBR",
+                "name": "Evolve Cyber Security Index Fund",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1516,
+                "assetId": 1468,
+                "ticker": "HACK",
+                "name": "Amplify Cybersecurity ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 2041,
+          "direction": "long",
+          "traderCount": 19,
+          "positionCount": 19,
+          "pricedEntries": 19,
+          "averageEntry": 120.44854473684211,
+          "currentPrice": 139.7342,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": 16.01,
+          "countBefore": 15,
+          "netNow": -2,
+          "netBefore": -6,
+          "delta": 4,
+          "asset": {
+            "id": 2041,
+            "name": "Anthropic",
+            "symbol": "ANT",
+            "slug": "equities-ant",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/anthropic.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 2041,
+                "assetId": 2041,
+                "ticker": "ANT",
+                "name": "Anthropic",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 236,
+          "direction": "short",
+          "traderCount": 1,
+          "positionCount": 1,
+          "pricedEntries": 1,
+          "averageEntry": 0.04260113176729135,
+          "currentPrice": 0.05525,
+          "currentQuoteAt": "2026-12-23T01:34:29.200Z",
+          "priceStatus": "available",
+          "openReturnPercent": -29.69,
+          "countBefore": 1,
+          "netNow": -1,
+          "netBefore": -4,
+          "delta": 3,
+          "asset": {
+            "id": 236,
+            "name": "Starknet",
+            "symbol": "STRK",
+            "slug": "crypto-strk",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/22691.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 236,
+                "assetId": 236,
+                "ticker": "STRK",
+                "name": "Starknet",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        }
+      ]
+    },
+    "theses": {
+      "calculationAt": null,
+      "parameters": null,
+      "coverage": null,
+      "results": [
+        {
+          "id": 7251,
+          "assetId": 822,
+          "kind": "standard",
+          "side": "long",
+          "title": "Hyperscaler AI spending keeps demand for NVIDIA's data-centre compute strong",
+          "statement": "Heavy AI capital spending by the large cloud providers shows that demand for NVIDIA's data-centre compute remains intact, countering fears that the AI infrastructure cycle is peaking.",
+          "category": "Fundamental",
+          "horizon": "structural",
+          "mustBeTrue": "Hyperscalers keep AI capital spending high and NVIDIA's data-centre demand and guidance stay strong.",
+          "wrongIf": "Hyperscalers cut AI capex plans or NVIDIA reports or guides to decelerating data-centre demand.",
+          "status": "active",
+          "importance": 370.26821216724386,
+          "backerCount": 45,
+          "firstVoicedAt": "2026-08-26T19:18:42.000Z",
+          "lastSupportAt": "2026-12-21T22:06:36.000Z",
+          "end": null,
+          "debate": {
+            "id": 492,
+            "crux": "Is NVIDIA's data-centre demand driven by independent customer spending, or propped up by capacity NVIDIA itself finances?",
+            "counterpartIds": [
+              7279
+            ]
+          },
+          "supportCounts": {
+            "voices": 183,
+            "tradeEvents": 51,
+            "tradeViews": 484
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125939,
+              "traderId": 682,
+              "at": "2026-12-21T22:06:36.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125913,
+              "traderId": 3018,
+              "at": "2026-12-21T20:29:49.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125888,
+              "traderId": 2281,
+              "at": "2026-12-21T19:22:20.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 25000,
+              "traderId": 2281,
+              "at": "2026-12-21T18:34:39.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125863,
+              "traderId": 2281,
+              "at": "2026-12-21T18:34:39.000Z"
+            }
+          ],
+          "asset": {
+            "id": 822,
+            "name": "NVIDIA",
+            "symbol": "NVDA",
+            "slug": "equities-nvda",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nvidia.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 822,
+                "assetId": 822,
+                "ticker": "NVDA",
+                "name": "NVIDIA",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 7237,
+          "assetId": 822,
+          "kind": "standard",
+          "side": "long",
+          "title": "NVIDIA is cheap because the market wrongly expects earnings growth to plateau",
+          "statement": "NVIDIA trades at a low multiple because the market keeps assuming its earnings growth will soon plateau, while continued strong results should force the multiple to re-rate upward.",
+          "category": "Valuation",
+          "horizon": "structural",
+          "mustBeTrue": "NVIDIA keeps delivering strong earnings growth that exceeds the plateau the market is pricing in.",
+          "wrongIf": "NVIDIA's quarterly reports show earnings growth stalling or guidance flattening, confirming the plateau the market priced.",
+          "status": "active",
+          "importance": 362.6374639779024,
+          "backerCount": 40,
+          "firstVoicedAt": "2026-08-26T08:18:26.000Z",
+          "lastSupportAt": "2026-12-21T19:22:20.000Z",
+          "end": null,
+          "debate": {
+            "id": 498,
+            "crux": "Does NVIDIA's current price already reflect its foreseeable earnings growth, or is the multiple too low for the growth ahead?",
+            "counterpartIds": [
+              7628
+            ]
+          },
+          "supportCounts": {
+            "voices": 136,
+            "tradeEvents": 33,
+            "tradeViews": 447
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125888,
+              "traderId": 2281,
+              "at": "2026-12-21T19:22:20.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125863,
+              "traderId": 2281,
+              "at": "2026-12-21T18:34:39.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125858,
+              "traderId": 2822,
+              "at": "2026-12-21T18:32:20.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125857,
+              "traderId": 2385,
+              "at": "2026-12-21T18:26:53.000Z"
+            },
+            {
+              "kind": "trade_event",
+              "id": 1791892,
+              "traderId": 2385,
+              "at": "2026-12-21T11:22:57.000Z"
+            }
+          ],
+          "asset": {
+            "id": 822,
+            "name": "NVIDIA",
+            "symbol": "NVDA",
+            "slug": "equities-nvda",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nvidia.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 822,
+                "assetId": 822,
+                "ticker": "NVDA",
+                "name": "NVIDIA",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 573,
+          "assetId": 818,
+          "kind": "standard",
+          "side": "long",
+          "title": "AI inference demand for Micron's memory outruns supply",
+          "statement": "Growing AI inference workloads, especially long-context use, consume ever more memory, keeping DRAM and HBM demand above supply and the shortage in place, which should lift Micron's earnings and multiple.",
+          "category": "Sector/Theme",
+          "horizon": "structural",
+          "mustBeTrue": "AI inference usage, including long-context workloads, keeps scaling so data-centre memory demand stays above industry supply.",
+          "wrongIf": "AI inference memory usage plateaus or declines, or DRAM/HBM contract prices fall as the shortage eases.",
+          "status": "active",
+          "importance": 296.7992966553349,
+          "backerCount": 32,
+          "firstVoicedAt": "2026-09-04T04:11:20.000Z",
+          "lastSupportAt": "2026-12-21T00:21:55.000Z",
+          "end": null,
+          "debate": {
+            "id": 74,
+            "crux": "Does AI data-centre spending on memory keep outrunning supply, or does weak AI payback slow it?",
+            "counterpartIds": [
+              1353
+            ]
+          },
+          "supportCounts": {
+            "voices": 249,
+            "tradeEvents": 22,
+            "tradeViews": 547
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 124202,
+              "traderId": 2540,
+              "at": "2026-12-21T00:21:55.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124165,
+              "traderId": 2748,
+              "at": "2026-12-20T19:15:16.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124120,
+              "traderId": 2169,
+              "at": "2026-12-20T14:02:48.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123991,
+              "traderId": 2543,
+              "at": "2026-12-19T20:53:33.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123975,
+              "traderId": 2170,
+              "at": "2026-12-19T19:27:50.000Z"
+            }
+          ],
+          "asset": {
+            "id": 818,
+            "name": "Micron Technology",
+            "symbol": "MU",
+            "slug": "equities-mu",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/micron-technology.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 818,
+                "assetId": 818,
+                "ticker": "MU",
+                "name": "Micron Technology",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 1344,
+          "assetId": 1,
+          "kind": "standard",
+          "side": "long",
+          "title": "Leverage washout is over, so Bitcoin rebounds",
+          "statement": "Bitcoin's recent drop was a forced flush of leveraged positions and news-driven volatility rather than a trend change, and with that selling done the price should recover higher.",
+          "category": "Sentiment",
+          "horizon": "swing",
+          "mustBeTrue": "The decline was driven by liquidations of leveraged positions rather than a change in fundamentals, and that selling has run its course.",
+          "wrongIf": "Bitcoin breaks below the low of the washout in the following sessions instead of recovering.",
+          "status": "active",
+          "importance": 292.8675659254948,
+          "backerCount": 43,
+          "firstVoicedAt": "2026-09-12T10:10:59.000Z",
+          "lastSupportAt": "2026-12-21T21:19:58.000Z",
+          "end": null,
+          "debate": {
+            "id": 53,
+            "crux": "Is Bitcoin's bottom in, or does the current rally fail and fall to new lows?",
+            "counterpartIds": [
+              2274,
+              6119,
+              8082
+            ]
+          },
+          "supportCounts": {
+            "voices": 168,
+            "tradeEvents": 102,
+            "tradeViews": 690
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125931,
+              "traderId": 1172,
+              "at": "2026-12-21T21:19:58.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125897,
+              "traderId": 106,
+              "at": "2026-12-21T19:52:43.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125849,
+              "traderId": 1172,
+              "at": "2026-12-21T17:30:01.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125822,
+              "traderId": 1172,
+              "at": "2026-12-21T16:15:00.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125799,
+              "traderId": 106,
+              "at": "2026-12-21T14:54:38.000Z"
+            }
+          ],
+          "asset": {
+            "id": 1,
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "slug": "crypto-btc",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 1,
+                "assetId": 1,
+                "ticker": "BTC",
+                "name": "Bitcoin",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1598,
+                "assetId": 1,
+                "ticker": "ARKB",
+                "name": "ARK 21Shares Bitcoin ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1887,
+                "assetId": 1,
+                "ticker": "GBTC",
+                "name": "Grayscale Bitcoin Trust ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1980,
+                "assetId": 1,
+                "ticker": "IBIT",
+                "name": "iShares Bitcoin Trust",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 661,
+          "assetId": 2042,
+          "kind": "standard",
+          "side": "long",
+          "title": "Growing AI usage keeps demand for AI compute and infrastructure rising",
+          "statement": "AI usage keeps growing at scale, which sustains demand and spending on AI compute and infrastructure from the companies the fund holds.",
+          "category": "Sector/Theme",
+          "horizon": "structural",
+          "mustBeTrue": "AI usage volumes keep growing and translate into rising spending on AI companies' products and infrastructure.",
+          "wrongIf": "Reported AI usage or hyperscaler AI capital spending stalls or declines over several quarters.",
+          "status": "active",
+          "importance": 284.5458451124979,
+          "backerCount": 34,
+          "firstVoicedAt": "2026-09-04T03:23:36.000Z",
+          "lastSupportAt": "2026-12-21T10:49:32.000Z",
+          "end": null,
+          "debate": {
+            "id": 211,
+            "crux": "Does AI data-centre and infrastructure spending keep growing, or is it about to peak?",
+            "counterpartIds": [
+              3575
+            ]
+          },
+          "supportCounts": {
+            "voices": 88,
+            "tradeEvents": 16,
+            "tradeViews": 134
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_event",
+              "id": 1791849,
+              "traderId": 2378,
+              "at": "2026-12-21T10:49:32.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124160,
+              "traderId": 2822,
+              "at": "2026-12-20T18:43:27.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 24566,
+              "traderId": 2775,
+              "at": "2026-12-19T21:43:14.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123999,
+              "traderId": 2775,
+              "at": "2026-12-19T21:43:14.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123984,
+              "traderId": 2543,
+              "at": "2026-12-19T20:26:56.000Z"
+            }
+          ],
+          "asset": {
+            "id": 2042,
+            "name": "iShares Future AI & Tech ETF",
+            "symbol": "ARTY",
+            "slug": "equities-arty",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/ishares%20EWJ.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 2042,
+                "assetId": 2042,
+                "ticker": "ARTY",
+                "name": "iShares Future AI & Tech ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1685,
+                "assetId": 2042,
+                "ticker": "FAI",
+                "name": "First Trust Bloomberg Artificial Intelligence ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 884,
+          "assetId": 839,
+          "kind": "standard",
+          "side": "long",
+          "title": "Recession fear and drawdowns are buying opportunities in the S&P 500",
+          "statement": "Crowd fear and recession calls during drawdowns keep proving wrong, so selloffs driven by that pessimism are windows to buy before the index recovers to new highs.",
+          "category": "Sentiment",
+          "horizon": "swing",
+          "mustBeTrue": "Recession fears stay unfounded and fear-driven drawdowns keep being bought and recovered.",
+          "wrongIf": "A recession materializes and the index fails to recover from a drawdown, making lower lows instead of new highs.",
+          "status": "active",
+          "importance": 272.10119995559063,
+          "backerCount": 44,
+          "firstVoicedAt": "2026-09-07T03:09:10.000Z",
+          "lastSupportAt": "2026-12-21T23:19:01.000Z",
+          "end": null,
+          "debate": {
+            "id": 209,
+            "crux": "Are recession fears unfounded, or is a recession already underway and hidden by overstated GDP and profits?",
+            "counterpartIds": [
+              3541,
+              8233
+            ]
+          },
+          "supportCounts": {
+            "voices": 106,
+            "tradeEvents": 20,
+            "tradeViews": 416
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125942,
+              "traderId": 3345,
+              "at": "2026-12-21T23:19:01.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124441,
+              "traderId": 3345,
+              "at": "2026-12-21T13:25:12.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124438,
+              "traderId": 3345,
+              "at": "2026-12-21T13:15:27.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124301,
+              "traderId": 2314,
+              "at": "2026-12-21T10:51:08.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124194,
+              "traderId": 2095,
+              "at": "2026-12-20T23:06:22.000Z"
+            }
+          ],
+          "asset": {
+            "id": 839,
+            "name": "S&P 500",
+            "symbol": "SP500",
+            "slug": "equities-sp500",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/s-and-p-500.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 839,
+                "assetId": 839,
+                "ticker": "SP500",
+                "name": "S&P 500",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 605,
+          "assetId": 878,
+          "kind": "standard",
+          "side": "long",
+          "title": "Data-centre demand for memory outruns supply for years",
+          "statement": "Hyperscaler spending drives memory demand faster than new capacity can arrive, keeping supply tight and prices supported by long-term agreements for several years.",
+          "category": "Sector/Theme",
+          "horizon": "structural",
+          "mustBeTrue": "Hyperscaler capex keeps rising and memory demand grows faster than capacity additions, so supply stays constrained.",
+          "wrongIf": "Hyperscaler capex guidance falls or memory contract prices decline as supply catches up with demand.",
+          "status": "active",
+          "importance": 254.73404070903217,
+          "backerCount": 31,
+          "firstVoicedAt": "2026-09-04T11:34:15.000Z",
+          "lastSupportAt": "2026-12-22T01:28:49.000Z",
+          "end": null,
+          "debate": null,
+          "supportCounts": {
+            "voices": 171,
+            "tradeEvents": 15,
+            "tradeViews": 292
+          },
+          "latestSupport": [
+            {
+              "kind": "voice",
+              "id": 25045,
+              "traderId": 682,
+              "at": "2026-12-22T01:28:49.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 125954,
+              "traderId": 682,
+              "at": "2026-12-22T01:28:49.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 24688,
+              "traderId": 2543,
+              "at": "2026-12-20T16:59:05.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124148,
+              "traderId": 2543,
+              "at": "2026-12-20T16:59:05.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123950,
+              "traderId": 2543,
+              "at": "2026-12-19T18:21:45.000Z"
+            }
+          ],
+          "asset": {
+            "id": 878,
+            "name": "Roundhill Memory ETF",
+            "symbol": "DRAM",
+            "slug": "equities-dram",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39945.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 878,
+                "assetId": 878,
+                "ticker": "DRAM",
+                "name": "Roundhill Memory ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 575,
+          "assetId": 818,
+          "kind": "standard",
+          "side": "long",
+          "title": "Micron is cheap against its expected earnings growth",
+          "statement": "Micron trades at a very low multiple of forward earnings despite strong expected earnings growth, and those estimates are likely too low, so the stock should re-rate as estimates rise.",
+          "category": "Valuation",
+          "horizon": "structural",
+          "mustBeTrue": "Forward earnings estimates for Micron hold or rise while its multiple stays low enough to expand.",
+          "wrongIf": "Forward earnings consensus for Micron is cut materially, or the multiple stays compressed as estimates rise.",
+          "status": "active",
+          "importance": 226.34901857923794,
+          "backerCount": 25,
+          "firstVoicedAt": "2026-09-04T11:34:15.000Z",
+          "lastSupportAt": "2026-12-21T16:43:48.000Z",
+          "end": null,
+          "debate": {
+            "id": 69,
+            "crux": "Is Micron's multiple still low enough to expand, or does the price already reflect the memory upcycle?",
+            "counterpartIds": [
+              1278
+            ]
+          },
+          "supportCounts": {
+            "voices": 118,
+            "tradeEvents": 18,
+            "tradeViews": 419
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125838,
+              "traderId": 2281,
+              "at": "2026-12-21T16:43:48.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 24720,
+              "traderId": 2540,
+              "at": "2026-12-21T00:21:55.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124202,
+              "traderId": 2540,
+              "at": "2026-12-21T00:21:55.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124165,
+              "traderId": 2748,
+              "at": "2026-12-20T19:15:16.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 24662,
+              "traderId": 2169,
+              "at": "2026-12-20T14:02:48.000Z"
+            }
+          ],
+          "asset": {
+            "id": 818,
+            "name": "Micron Technology",
+            "symbol": "MU",
+            "slug": "equities-mu",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/micron-technology.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 818,
+                "assetId": 818,
+                "ticker": "MU",
+                "name": "Micron Technology",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 1712,
+          "assetId": 2047,
+          "kind": "standard",
+          "side": "long",
+          "title": "Fiscal excess and war spending debase fiat, driving money into gold",
+          "statement": "Reckless fiscal policy and costly war spending erode confidence in fiat money and richly valued financial assets, so investors need more hard assets like gold even as rates rise.",
+          "category": "Macro",
+          "horizon": "structural",
+          "mustBeTrue": "Fiscal deficits and war costs keep eroding confidence in fiat and financial assets, sustaining demand for gold despite higher rates.",
+          "wrongIf": "Gold falls over the coming months as rate hikes lift real yields and fiscal deficits narrow.",
+          "status": "active",
+          "importance": 204.22013950437378,
+          "backerCount": 19,
+          "firstVoicedAt": "2026-09-06T11:34:42.000Z",
+          "lastSupportAt": "2026-12-19T16:41:05.000Z",
+          "end": null,
+          "debate": {
+            "id": 457,
+            "crux": "Does fiat lose value through fiscal excess, lifting gold, or does a strengthening dollar push gold lower?",
+            "counterpartIds": [
+              6734
+            ]
+          },
+          "supportCounts": {
+            "voices": 36,
+            "tradeEvents": 20,
+            "tradeViews": 85
+          },
+          "latestSupport": [
+            {
+              "kind": "voice",
+              "id": 24521,
+              "traderId": 3128,
+              "at": "2026-12-19T16:41:05.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123920,
+              "traderId": 3128,
+              "at": "2026-12-19T16:41:05.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 24263,
+              "traderId": 2137,
+              "at": "2026-12-18T09:59:20.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123462,
+              "traderId": 2137,
+              "at": "2026-12-18T09:59:20.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 119936,
+              "traderId": 2746,
+              "at": "2026-12-17T18:45:56.000Z"
+            }
+          ],
+          "asset": {
+            "id": 2047,
+            "name": "Gold",
+            "symbol": "XAU",
+            "slug": "fx-xau",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/gold.svg",
+            "assetClass": "commodities",
+            "resolvedAssetClass": "commodities",
+            "instruments": [
+              {
+                "id": 2047,
+                "assetId": 2047,
+                "ticker": "XAU",
+                "name": "Gold",
+                "assetClass": "commodities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 86,
+                "assetId": 2047,
+                "ticker": "PAXG",
+                "name": "Gold",
+                "assetClass": "commodities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 955,
+                "assetId": 2047,
+                "ticker": "GLD",
+                "name": "SPDR Gold Shares",
+                "assetClass": "commodities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 578,
+          "assetId": 835,
+          "kind": "standard",
+          "side": "long",
+          "title": "AI data centre demand for SK Hynix memory outruns supply",
+          "statement": "Growing AI workloads in data centres consume ever more DRAM and HBM, keeping demand for SK Hynix's memory ahead of supply and sustaining the shortage.",
+          "category": "Sector/Theme",
+          "horizon": "structural",
+          "mustBeTrue": "AI data centre memory consumption keeps growing faster than DRAM and HBM supply can be added.",
+          "wrongIf": "DRAM or HBM contract prices fall or inventories build, showing supply has caught up with AI data centre demand.",
+          "status": "active",
+          "importance": 200.51760146418823,
+          "backerCount": 24,
+          "firstVoicedAt": "2026-09-04T04:11:20.000Z",
+          "lastSupportAt": "2026-12-21T13:34:14.000Z",
+          "end": null,
+          "debate": null,
+          "supportCounts": {
+            "voices": 159,
+            "tradeEvents": 19,
+            "tradeViews": 298
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125096,
+              "traderId": 2586,
+              "at": "2026-12-21T13:34:14.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124091,
+              "traderId": 2586,
+              "at": "2026-12-20T11:31:50.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124083,
+              "traderId": 2586,
+              "at": "2026-12-20T11:14:33.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123990,
+              "traderId": 2543,
+              "at": "2026-12-19T20:53:33.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123939,
+              "traderId": 2540,
+              "at": "2026-12-19T17:43:58.000Z"
+            }
+          ],
+          "asset": {
+            "id": 835,
+            "name": "SK Hynix",
+            "symbol": "SKHX",
+            "slug": "equities-skhx-ko",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/sk-hynix.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 835,
+                "assetId": 835,
+                "ticker": "SKHX",
+                "name": "SK Hynix",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 583,
+          "assetId": 835,
+          "kind": "standard",
+          "side": "long",
+          "title": "SK Hynix is cheap against its expected earnings growth",
+          "statement": "SK Hynix trades at a very low earnings multiple relative to its expected earnings growth, which is likely underestimated, so the multiple should re-rate higher.",
+          "category": "Valuation",
+          "horizon": "structural",
+          "mustBeTrue": "Forward earnings estimates for SK Hynix hold or rise and the market assigns a higher multiple to them.",
+          "wrongIf": "Forward consensus EPS for SK Hynix is revised down or the multiple stays compressed while estimates hold.",
+          "status": "active",
+          "importance": 191.6690841131698,
+          "backerCount": 22,
+          "firstVoicedAt": "2026-09-04T11:34:15.000Z",
+          "lastSupportAt": "2026-12-21T13:34:14.000Z",
+          "end": null,
+          "debate": {
+            "id": 70,
+            "crux": "Does SK Hynix's current price already discount the memory upcycle earnings, or is it still cheap against expected growth?",
+            "counterpartIds": [
+              1281
+            ]
+          },
+          "supportCounts": {
+            "voices": 109,
+            "tradeEvents": 18,
+            "tradeViews": 256
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125096,
+              "traderId": 2586,
+              "at": "2026-12-21T13:34:14.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 24644,
+              "traderId": 2586,
+              "at": "2026-12-20T11:31:50.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124091,
+              "traderId": 2586,
+              "at": "2026-12-20T11:31:50.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124083,
+              "traderId": 2586,
+              "at": "2026-12-20T11:14:33.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123990,
+              "traderId": 2543,
+              "at": "2026-12-19T20:53:33.000Z"
+            }
+          ],
+          "asset": {
+            "id": 835,
+            "name": "SK Hynix",
+            "symbol": "SKHX",
+            "slug": "equities-skhx-ko",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/sk-hynix.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 835,
+                "assetId": 835,
+                "ticker": "SKHX",
+                "name": "SK Hynix",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 732,
+          "assetId": 919,
+          "kind": "standard",
+          "side": "long",
+          "title": "AI workloads drive rising demand for data-centre chips",
+          "statement": "New AI uses such as autonomous agents multiply the compute they consume, raising demand for GPUs and CPUs and lifting semiconductor makers' sales.",
+          "category": "Sector/Theme",
+          "horizon": "structural",
+          "mustBeTrue": "AI applications get adopted widely enough to materially raise the compute demand for data-centre chips.",
+          "wrongIf": "Chipmakers' data-centre revenue guidance or hyperscaler capex is cut over the next few quarters despite new AI launches.",
+          "status": "active",
+          "importance": 190.76932652410366,
+          "backerCount": 25,
+          "firstVoicedAt": "2026-09-05T03:22:24.000Z",
+          "lastSupportAt": "2026-12-19T12:24:02.000Z",
+          "end": null,
+          "debate": {
+            "id": 294,
+            "crux": "Can hyperscalers keep growing data-centre chip spending, or is their debt-funded capex cycle near a top?",
+            "counterpartIds": [
+              4568
+            ]
+          },
+          "supportCounts": {
+            "voices": 57,
+            "tradeEvents": 5,
+            "tradeViews": 110
+          },
+          "latestSupport": [
+            {
+              "kind": "voice",
+              "id": 24491,
+              "traderId": 2378,
+              "at": "2026-12-19T12:24:02.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123862,
+              "traderId": 2378,
+              "at": "2026-12-19T12:24:02.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 121789,
+              "traderId": 2822,
+              "at": "2026-12-16T14:52:46.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 22371,
+              "traderId": 2775,
+              "at": "2026-12-13T18:48:01.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 117782,
+              "traderId": 2775,
+              "at": "2026-12-13T18:48:01.000Z"
+            }
+          ],
+          "asset": {
+            "id": 919,
+            "name": "VanEck Semiconductor ETF",
+            "symbol": "SMH",
+            "slug": "equities-smh",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/39498.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "indices",
+            "instruments": [
+              {
+                "id": 919,
+                "assetId": 919,
+                "ticker": "SMH",
+                "name": "VanEck Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 894,
+                "assetId": 919,
+                "ticker": "SOXL",
+                "name": "Direxion Daily Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1842,
+                "assetId": 919,
+                "ticker": "SOXX",
+                "name": "iShares Semiconductor ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 1673,
+          "assetId": 899,
+          "kind": "standard",
+          "side": "long",
+          "title": "Nebius funds its buildout internally, so shareholder dilution falls",
+          "statement": "Nebius's operating cash flow and customer prepayments increasingly fund its capital spending, so it needs far less equity issuance and dilution for shareholders drops sharply.",
+          "category": "Fundamental",
+          "horizon": "structural",
+          "mustBeTrue": "Operating cash flow and customer prepayments grow enough to cover a large share of capex, reducing the need for new equity or convertible issuance.",
+          "wrongIf": "Nebius keeps issuing large amounts of equity or convertibles to fund capex, and its share count keeps rising at a similar or faster pace.",
+          "status": "active",
+          "importance": 188.436591823082,
+          "backerCount": 20,
+          "firstVoicedAt": "2026-09-16T21:40:21.000Z",
+          "lastSupportAt": "2026-12-22T02:54:00.000Z",
+          "end": null,
+          "debate": {
+            "id": 286,
+            "crux": "Can Nebius fund its GPU build-out from cash flow and prepayments without unsustainable debt or heavy dilution?",
+            "counterpartIds": [
+              4482
+            ]
+          },
+          "supportCounts": {
+            "voices": 47,
+            "tradeEvents": 57,
+            "tradeViews": 312
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125966,
+              "traderId": 2540,
+              "at": "2026-12-22T02:54:00.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124155,
+              "traderId": 2540,
+              "at": "2026-12-20T17:59:33.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124046,
+              "traderId": 2540,
+              "at": "2026-12-20T05:47:10.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123992,
+              "traderId": 2540,
+              "at": "2026-12-19T21:12:09.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 119890,
+              "traderId": 2378,
+              "at": "2026-12-17T17:27:44.000Z"
+            }
+          ],
+          "asset": {
+            "id": 899,
+            "name": "Nebius Group N.V.",
+            "symbol": "NBIS",
+            "slug": "equities-nbis",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nebius-group-nv--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 899,
+                "assetId": 899,
+                "ticker": "NBIS",
+                "name": "Nebius Group N.V.",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 7271,
+          "assetId": 901,
+          "kind": "standard",
+          "side": "long",
+          "title": "AI data centre buildout drives demand for Bloom's on-site power",
+          "statement": "Accelerating spending on AI data centres raises demand for every layer of the buildout, including power, which lifts demand for Bloom's on-site power systems.",
+          "category": "Sector/Theme",
+          "horizon": "structural",
+          "mustBeTrue": "AI data centre construction keeps accelerating and data centres need on-site power that Bloom supplies.",
+          "wrongIf": "Hyperscalers cut their data centre capex plans or AI chip demand falls short of guidance, slowing the buildout.",
+          "status": "active",
+          "importance": 184.03328293797634,
+          "backerCount": 20,
+          "firstVoicedAt": "2026-08-27T04:18:54.000Z",
+          "lastSupportAt": "2026-12-21T13:34:14.000Z",
+          "end": null,
+          "debate": null,
+          "supportCounts": {
+            "voices": 57,
+            "tradeEvents": 27,
+            "tradeViews": 72
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125094,
+              "traderId": 2586,
+              "at": "2026-12-21T13:34:14.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124081,
+              "traderId": 2586,
+              "at": "2026-12-20T11:14:33.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 123561,
+              "traderId": 2182,
+              "at": "2026-12-18T15:23:00.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 119821,
+              "traderId": 2586,
+              "at": "2026-12-17T14:55:41.000Z"
+            },
+            {
+              "kind": "trade_event",
+              "id": 1737804,
+              "traderId": 2586,
+              "at": "2026-12-16T22:13:43.000Z"
+            }
+          ],
+          "asset": {
+            "id": 901,
+            "name": "Bloom Energy Corporation",
+            "symbol": "BE",
+            "slug": "equities-be",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/40064.png",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 901,
+                "assetId": 901,
+                "ticker": "BE",
+                "name": "Bloom Energy Corporation",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "id": 894,
+          "assetId": 899,
+          "kind": "standard",
+          "side": "long",
+          "title": "Nebius's equity holdings put a floor under its valuation",
+          "statement": "The value of Nebius's stakes in other companies covers a meaningful part of its market value, so these holdings backstop the share price on the downside.",
+          "category": "Valuation",
+          "horizon": "structural",
+          "mustBeTrue": "Nebius's equity holdings keep substantial value relative to its market capitalization, and the market credits that value in the share price.",
+          "wrongIf": "Nebius's holdings are marked down or sold at lower valuations, or the stock trades well below the value of its holdings without recovering.",
+          "status": "active",
+          "importance": 178.21431284652104,
+          "backerCount": 18,
+          "firstVoicedAt": "2026-09-07T01:28:44.000Z",
+          "lastSupportAt": "2026-12-22T02:54:00.000Z",
+          "end": null,
+          "debate": null,
+          "supportCounts": {
+            "voices": 63,
+            "tradeEvents": 57,
+            "tradeViews": 427
+          },
+          "latestSupport": [
+            {
+              "kind": "trade_view",
+              "id": 125966,
+              "traderId": 2540,
+              "at": "2026-12-22T02:54:00.000Z"
+            },
+            {
+              "kind": "trade_event",
+              "id": 1791891,
+              "traderId": 2385,
+              "at": "2026-12-21T11:22:57.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124288,
+              "traderId": 2385,
+              "at": "2026-12-21T09:55:27.000Z"
+            },
+            {
+              "kind": "trade_view",
+              "id": 124192,
+              "traderId": 2281,
+              "at": "2026-12-20T22:56:31.000Z"
+            },
+            {
+              "kind": "voice",
+              "id": 24699,
+              "traderId": 2540,
+              "at": "2026-12-20T17:59:33.000Z"
+            }
+          ],
+          "asset": {
+            "id": 899,
+            "name": "Nebius Group N.V.",
+            "symbol": "NBIS",
+            "slug": "equities-nbis",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nebius-group-nv--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 899,
+                "assetId": 899,
+                "ticker": "NBIS",
+                "name": "Nebius Group N.V.",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        }
+      ]
+    },
+    "leadersBook": null,
+    "specialistIdeas": {
+      "calculationAt": "2026-12-23T01:48:06.431Z",
+      "parameters": {
+        "limit": 20,
+        "minEvaluations": 5,
+        "minWinRatePercent": 60,
+        "minSpecialists": 2,
+        "sampleWindow": "12M",
+        "evaluationWindow": "30D"
+      },
+      "coverage": {
+        "requestedAssets": 4,
+        "availableAssets": 4,
+        "insufficientHistoryAssets": 0,
+        "missingAssets": 0,
+        "failedAssets": 0
+      },
+      "results": [
+        {
+          "assetId": 1,
+          "direction": "long",
+          "traderCount": 7,
+          "positionCount": 7,
+          "pricedEntries": 7,
+          "averageEntry": 63020.523500525785,
+          "currentPrice": 47289.1,
+          "currentQuoteAt": "2026-12-23T01:34:28.317Z",
+          "priceStatus": "available",
+          "openReturnPercent": -24.96,
+          "specialists": [
+            {
+              "traderId": 6,
+              "evaluatedCount": 11,
+              "winRatePercent": 72.73
+            },
+            {
+              "traderId": 14,
+              "evaluatedCount": 5,
+              "winRatePercent": 60
+            },
+            {
+              "traderId": 283,
+              "evaluatedCount": 7,
+              "winRatePercent": 71.43
+            },
+            {
+              "traderId": 323,
+              "evaluatedCount": 6,
+              "winRatePercent": 66.67
+            },
+            {
+              "traderId": 1172,
+              "evaluatedCount": 5,
+              "winRatePercent": 60
+            },
+            {
+              "traderId": 2840,
+              "evaluatedCount": 6,
+              "winRatePercent": 66.67
+            },
+            {
+              "traderId": 2911,
+              "evaluatedCount": 6,
+              "winRatePercent": 66.67
+            }
+          ],
+          "asset": {
+            "id": 1,
+            "name": "Bitcoin",
+            "symbol": "BTC",
+            "slug": "crypto-btc",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 1,
+                "assetId": 1,
+                "ticker": "BTC",
+                "name": "Bitcoin",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1598,
+                "assetId": 1,
+                "ticker": "ARKB",
+                "name": "ARK 21Shares Bitcoin ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1887,
+                "assetId": 1,
+                "ticker": "GBTC",
+                "name": "Grayscale Bitcoin Trust ETF",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              },
+              {
+                "id": 1980,
+                "assetId": 1,
+                "ticker": "IBIT",
+                "name": "iShares Bitcoin Trust",
+                "assetClass": "equities",
+                "isMain": false,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 899,
+          "direction": "long",
+          "traderCount": 3,
+          "positionCount": 3,
+          "pricedEntries": 3,
+          "averageEntry": 124.85833333333333,
+          "currentPrice": 94.337,
+          "currentQuoteAt": "2026-12-23T00:59:00.000Z",
+          "priceStatus": "available",
+          "openReturnPercent": -24.44,
+          "specialists": [
+            {
+              "traderId": 2093,
+              "evaluatedCount": 15,
+              "winRatePercent": 60
+            },
+            {
+              "traderId": 2096,
+              "evaluatedCount": 5,
+              "winRatePercent": 80
+            },
+            {
+              "traderId": 2219,
+              "evaluatedCount": 5,
+              "winRatePercent": 80
+            }
+          ],
+          "asset": {
+            "id": 899,
+            "name": "Nebius Group N.V.",
+            "symbol": "NBIS",
+            "slug": "equities-nbis",
+            "logoUrl": "https://centaur-asset-images-prod.s3.eu-west-1.amazonaws.com/nebius-group-nv--big.svg",
+            "assetClass": "equities",
+            "resolvedAssetClass": "stocks",
+            "instruments": [
+              {
+                "id": 899,
+                "assetId": 899,
+                "ticker": "NBIS",
+                "name": "Nebius Group N.V.",
+                "assetClass": "equities",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        },
+        {
+          "assetId": 10,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 1644.742690448179,
+          "currentPrice": 1522.3,
+          "currentQuoteAt": "2026-12-23T01:34:28.060Z",
+          "priceStatus": "available",
+          "openReturnPercent": -7.44,
+          "specialists": [
+            {
+              "traderId": 47,
+              "evaluatedCount": 9,
+              "winRatePercent": 66.67
+            },
+            {
+              "traderId": 461,
+              "evaluatedCount": 8,
+              "winRatePercent": 62.5
+            }
+          ],
+          "asset": null
+        },
+        {
+          "assetId": 15,
+          "direction": "long",
+          "traderCount": 2,
+          "positionCount": 2,
+          "pricedEntries": 2,
+          "averageEntry": 598.5530636134454,
+          "currentPrice": 757.23,
+          "currentQuoteAt": "2026-12-23T01:34:28.736Z",
+          "priceStatus": "available",
+          "openReturnPercent": 26.51,
+          "specialists": [
+            {
+              "traderId": 2134,
+              "evaluatedCount": 9,
+              "winRatePercent": 66.67
+            },
+            {
+              "traderId": 3014,
+              "evaluatedCount": 5,
+              "winRatePercent": 80
+            }
+          ],
+          "asset": {
+            "id": 15,
+            "name": "Zcash",
+            "symbol": "ZEC",
+            "slug": "crypto-zec",
+            "logoUrl": "https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png",
+            "assetClass": "crypto",
+            "resolvedAssetClass": "crypto",
+            "instruments": [
+              {
+                "id": 15,
+                "assetId": 15,
+                "ticker": "ZEC",
+                "name": "Zcash",
+                "assetClass": "crypto",
+                "isMain": true,
+                "compositeFigi": null,
+                "shareClassFigi": null
+              }
+            ],
+            "matchedInstrumentId": null
+          }
+        }
+      ]
+    }
+  },
+  "verdicts": [
+    {
+      "assetId": 848,
+      "side": "long",
+      "score": 2.3,
+      "label": "FOLLOW",
+      "confidence": "medium",
+      "drivers": [
+        "Crowd crowded short (16 traders) — smart leans long",
+        "Trending positioning shifting long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 818,
+      "side": "long",
+      "score": 2.3,
+      "label": "FOLLOW",
+      "confidence": "medium",
+      "drivers": [
+        "Crowd crowded short (26 traders) — smart leans long",
+        "2 live theses (2 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 800,
+      "side": "long",
+      "score": 2.3,
+      "label": "FOLLOW",
+      "confidence": "medium",
+      "drivers": [
+        "Crowd crowded short (24 traders) — smart leans long",
+        "Trending positioning shifting long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 2041,
+      "side": "long",
+      "score": 2,
+      "label": "FOLLOW",
+      "confidence": "medium",
+      "drivers": [
+        "Smart money net long (gap 4.7pp)",
+        "Trending positioning shifting long",
+        "Backing traders avg 47% 30D win rate"
+      ],
+      "stats": {
+        "evidenceItems": 4,
+        "earliestCalls": 0,
+        "avgWinRate30d": 46.6,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 2047,
+      "side": "long",
+      "score": 1.9,
+      "label": "FOLLOW",
+      "confidence": "medium",
+      "drivers": [
+        "Crowd crowded short (26 traders) — smart leans long",
+        "1 live thesis (1 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 828,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (9 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 815,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (20 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 781,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (16 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 748,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (10 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 782,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (17 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 840,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (23 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 749,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (15 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 864,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (8 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1056,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (11 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 827,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (11 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1144,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (9 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 743,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (9 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 746,
+      "side": "long",
+      "score": 1.5,
+      "label": "FOLLOW",
+      "confidence": "low",
+      "drivers": [
+        "Crowd crowded short (8 traders) — smart leans long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 98,
+      "side": null,
+      "score": -1.3,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net short (gap 4.2pp)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 839,
+      "side": null,
+      "score": 1.2,
+      "label": "NO EDGE",
+      "confidence": "medium",
+      "drivers": [
+        "Crowd crowded short (35 traders) — smart leans long",
+        "Trending positioning shifting short",
+        "1 live thesis (1 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 3
+      }
+    },
+    {
+      "assetId": 919,
+      "side": null,
+      "score": 1.2,
+      "label": "NO EDGE",
+      "confidence": "medium",
+      "drivers": [
+        "Trending positioning shifting long",
+        "1 live thesis (1 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 857,
+      "side": null,
+      "score": -1.1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net short (gap 2.1pp)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1873,
+      "side": null,
+      "score": 1.1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net long (gap 2.1pp)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1894,
+      "side": null,
+      "score": 1.1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net long (gap 2.1pp)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1104,
+      "side": null,
+      "score": -1.1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net short (gap 2.1pp)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1977,
+      "side": null,
+      "score": 1.1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net long (gap 2.1pp)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 817,
+      "side": null,
+      "score": -1,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net short (gap 3.9pp)",
+        "Backing traders avg 48% 30D win rate",
+        "1 earliest tracked call"
+      ],
+      "stats": {
+        "evidenceItems": 1,
+        "earliestCalls": 1,
+        "avgWinRate30d": 48.4,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 939,
+      "side": null,
+      "score": -0.9,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Smart money net short (gap 2.6pp)",
+        "Backing traders avg 56% 30D win rate",
+        "1 earliest tracked call"
+      ],
+      "stats": {
+        "evidenceItems": 1,
+        "earliestCalls": 1,
+        "avgWinRate30d": 56.4,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 319,
+      "side": null,
+      "score": 0.8,
+      "label": "NO EDGE",
+      "confidence": "medium",
+      "drivers": [
+        "Crowd crowded short (23 traders) — smart leans long",
+        "Trending positioning shifting short"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 15,
+      "side": null,
+      "score": 0.8,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Trending positioning shifting long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 1468,
+      "side": null,
+      "score": 0.8,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Trending positioning shifting long"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 835,
+      "side": null,
+      "score": 0.8,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "2 live theses (2 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 899,
+      "side": null,
+      "score": 0.8,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "2 live theses (2 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 236,
+      "side": null,
+      "score": -0.7,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "Trending positioning shifting short"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 380,
+      "side": null,
+      "score": 0.6,
+      "label": "NO EDGE",
+      "confidence": "medium",
+      "drivers": [
+        "Smart money net short (gap 4.3pp)",
+        "Crowd crowded short (9 traders) — smart leans long",
+        "Backing traders avg 41% 30D win rate",
+        "2 earliest tracked calls"
+      ],
+      "stats": {
+        "evidenceItems": 4,
+        "earliestCalls": 2,
+        "avgWinRate30d": 40.8,
+        "contributors": 2
+      }
+    },
+    {
+      "assetId": 1,
+      "side": null,
+      "score": 0.4,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "1 live thesis (1 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 878,
+      "side": null,
+      "score": 0.4,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "1 live thesis (1 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 901,
+      "side": null,
+      "score": 0.4,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "1 live thesis (1 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 2042,
+      "side": null,
+      "score": 0.4,
+      "label": "NO EDGE",
+      "confidence": "low",
+      "drivers": [
+        "1 live thesis (1 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 1
+      }
+    },
+    {
+      "assetId": 822,
+      "side": null,
+      "score": 0.1,
+      "label": "NO EDGE",
+      "confidence": "medium",
+      "drivers": [
+        "Trending positioning shifting short",
+        "2 live theses (2 backing)"
+      ],
+      "stats": {
+        "evidenceItems": 0,
+        "earliestCalls": 0,
+        "avgWinRate30d": null,
+        "contributors": 2
+      }
+    }
+  ],
+  "feedByAsset": {
+    "380": [
+      {
+        "trader": {
+          "id": 2914,
+          "name": "DFarmer",
+          "slug": "dfarmer",
+          "avatarUrl": "https://pbs.twimg.com/profile_images/1886253088354308096/JctNkINM_400x400.jpg"
+        },
+        "eventType": "close",
+        "direction": "long",
+        "price": 29.018031234162862,
+        "quoteSymbol": "USDT",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-23T01:05:48.000Z",
+        "writtenAt": "2026-12-23T01:05:48.000Z",
+        "sourcePlatform": "X",
+        "sourceUrl": "https://x.com/OGDfarmer/status/2135542355692298732",
+        "text": "Mmmm, I’m so not convinced. Gonna just go flat on perps and wait.",
+        "earlierCalls": 2,
+        "firstCall": false
+      },
+      {
+        "trader": {
+          "id": 57,
+          "name": "reuben",
+          "slug": "reuben",
+          "avatarUrl": "https://centaur-telegram-assets-prod.s3.eu-west-1.amazonaws.com/channels/2534879914.jpg"
+        },
+        "eventType": "close",
+        "direction": "long",
+        "price": 29.039900076026875,
+        "quoteSymbol": "USDT",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-23T00:55:53.000Z",
+        "writtenAt": "2026-12-23T00:55:53.000Z",
+        "sourcePlatform": "TELEGRAM",
+        "sourceUrl": "https://t.me/reubensjournal/484",
+        "text": "Cut this, too much clicking. Good day still, w.e",
+        "earlierCalls": 1,
+        "firstCall": false
+      },
+      {
+        "trader": {
+          "id": 57,
+          "name": "reuben",
+          "slug": "reuben",
+          "avatarUrl": "https://centaur-telegram-assets-prod.s3.eu-west-1.amazonaws.com/channels/2534879914.jpg"
+        },
+        "eventType": "open",
+        "direction": "long",
+        "price": 30.2909623216545,
+        "quoteSymbol": "USDT",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-22T21:44:10.000Z",
+        "writtenAt": "2026-12-22T21:44:10.000Z",
+        "sourcePlatform": "TELEGRAM",
+        "sourceUrl": "https://t.me/reubensjournal/481",
+        "text": "Long $VVV too. While I don&#x27;t think this news is insanely bullish for all of crypto like some people are saying, price precedes narrative.",
+        "earlierCalls": 0,
+        "firstCall": true
+      },
+      {
+        "trader": {
+          "id": 1641,
+          "name": "masked thoughts",
+          "slug": "masked-thoughts",
+          "avatarUrl": "https://centaur-telegram-assets-prod.s3.eu-west-1.amazonaws.com/channels/3146325868.jpg"
+        },
+        "eventType": "close",
+        "direction": "short",
+        "price": 29.018065171925407,
+        "quoteSymbol": "USDT",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-21T15:55:35.000Z",
+        "writtenAt": "2026-12-21T15:55:35.000Z",
+        "sourcePlatform": "TELEGRAM",
+        "sourceUrl": "https://t.me/maskedthoughts/725",
+        "text": "closed out vvv here at 28.99, avg was around 31",
+        "earlierCalls": 0,
+        "firstCall": true
+      }
+    ],
+    "817": [
+      {
+        "trader": {
+          "id": 214,
+          "name": "Evanss6",
+          "slug": "evanss6",
+          "avatarUrl": "https://pbs.twimg.com/profile_images/2134009326138204160/X0XTArBS_400x400.jpg"
+        },
+        "eventType": "open",
+        "direction": "short",
+        "price": 63.21,
+        "quoteSymbol": "USD",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-22T23:39:10.000Z",
+        "writtenAt": "2026-12-22T23:39:10.000Z",
+        "sourcePlatform": "X",
+        "sourceUrl": "https://x.com/Evan_ss6/status/2135520553733869668",
+        "text": "@DeFiyst have been doing this one :",
+        "earlierCalls": 0,
+        "firstCall": true
+      }
+    ],
+    "939": [
+      {
+        "trader": {
+          "id": 2956,
+          "name": "Kacper Piotr Kaminski",
+          "slug": "kacper-piotr-kaminski",
+          "avatarUrl": "https://pbs.twimg.com/profile_images/1680597579208220672/n197WP6e.jpg"
+        },
+        "eventType": "open",
+        "direction": "long",
+        "price": 17.63395,
+        "quoteSymbol": "USD",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-22T19:23:02.000Z",
+        "writtenAt": "2026-12-22T19:23:02.000Z",
+        "sourcePlatform": "X",
+        "sourceUrl": "https://x.com/CerlogicMarkets/status/2135456093992271932",
+        "text": "Got some April $VIX spreads, as insurance.",
+        "earlierCalls": 0,
+        "firstCall": true
+      }
+    ],
+    "2041": [
+      {
+        "trader": {
+          "id": 2914,
+          "name": "DFarmer",
+          "slug": "dfarmer",
+          "avatarUrl": "https://pbs.twimg.com/profile_images/1886253088354308096/JctNkINM_400x400.jpg"
+        },
+        "eventType": "close",
+        "direction": "short",
+        "price": 139.71,
+        "quoteSymbol": "USD",
+        "priceStatus": "provisional",
+        "timeOfEvent": "2026-12-23T01:05:48.000Z",
+        "writtenAt": "2026-12-23T01:05:48.000Z",
+        "sourcePlatform": "X",
+        "sourceUrl": "https://x.com/OGDfarmer/status/2135542355692298732",
+        "text": "Mmmm, I’m so not convinced. Gonna just go flat on perps and wait.",
+        "earlierCalls": 6,
+        "firstCall": false
+      },
+      {
+        "trader": {
+          "id": 2135,
+          "name": "Washed Trades (new)",
+          "slug": "washed-trader",
+          "avatarUrl": "https://centaur-telegram-assets-prod.s3.eu-west-1.amazonaws.com/channels/3914844293.jpg"
+        },
+        "eventType": "open",
+        "direction": "long",
+        "price": 139.76925,
+        "quoteSymbol": "USD",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-23T00:06:29.000Z",
+        "writtenAt": "2026-12-23T00:06:29.000Z",
+        "sourcePlatform": "TELEGRAM",
+        "sourceUrl": "https://t.me/washedtrades/776",
+        "text": "for ant i have stops at 135",
+        "earlierCalls": 3,
+        "firstCall": false
+      },
+      {
+        "trader": {
+          "id": 77,
+          "name": "Qwerty",
+          "slug": "qwerty",
+          "avatarUrl": "https://centaur-telegram-assets-prod.s3.eu-west-1.amazonaws.com/channels/2158735564.jpg"
+        },
+        "eventType": "open",
+        "direction": "long",
+        "price": 137.49,
+        "quoteSymbol": "USD",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-22T20:41:06.000Z",
+        "writtenAt": "2026-12-22T20:41:06.000Z",
+        "sourcePlatform": "TELEGRAM",
+        "sourceUrl": "https://t.me/QwertysQuants/2812",
+        "text": "This has been my BIGGEST callout to date If you ain&#x27;t on the team you lost...",
+        "earlierCalls": 2,
+        "firstCall": false
+      },
+      {
+        "trader": {
+          "id": 2914,
+          "name": "DFarmer",
+          "slug": "dfarmer",
+          "avatarUrl": "https://pbs.twimg.com/profile_images/1886253088354308096/JctNkINM_400x400.jpg"
+        },
+        "eventType": "open",
+        "direction": "short",
+        "price": 140.275,
+        "quoteSymbol": "USD",
+        "priceStatus": "final",
+        "timeOfEvent": "2026-12-22T15:43:11.000Z",
+        "writtenAt": "2026-12-22T15:43:11.000Z",
+        "sourcePlatform": "X",
+        "sourceUrl": "https://x.com/OGDfarmer/status/2135400766042951747",
+        "text": "I’ve been reeeeally patient waiting for a decent setup to short anthropic as you know, and I found my spot today at ~146. I won’t get stubborm about it, one and done, stops are 15% above so can’t do much damage. Chart looks toppish short term, end of year and more unlocks approac",
+        "earlierCalls": 5,
+        "firstCall": false
+      }
+    ]
+  },
+  "traderStats": {
+    "57": {
+      "traderId": 57,
+      "displayName": "virtue and volatility",
+      "handle": "reubensjournal",
+      "profileUrl": "https://t.me/reubensjournal",
+      "platform": "TELEGRAM",
+      "d1": {
+        "averageReturnPercentage": -1.8,
+        "medianReturnPercentage": -2.17,
+        "winRatePercentage": 42.86,
+        "positionsCount": 21
+      },
+      "d7": {
+        "averageReturnPercentage": 4.5,
+        "medianReturnPercentage": -0.16,
+        "winRatePercentage": 50,
+        "positionsCount": 20
+      },
+      "d30": {
+        "averageReturnPercentage": -4.53,
+        "medianReturnPercentage": -13.3,
+        "winRatePercentage": 41.18,
+        "positionsCount": 17
+      },
+      "directionBias": {
+        "label": "long",
+        "longCount": 23,
+        "shortCount": 2,
+        "longPercentage": 92,
+        "shortPercentage": 8
+      },
+      "tags": []
+    },
+    "77": {
+      "traderId": 77,
+      "displayName": "Qwerty's Quants",
+      "handle": "QwertysQuants",
+      "profileUrl": "https://t.me/QwertysQuants",
+      "platform": "TELEGRAM",
+      "d1": {
+        "averageReturnPercentage": 2.5,
+        "medianReturnPercentage": 2.33,
+        "winRatePercentage": 62.07,
+        "positionsCount": 58
+      },
+      "d7": {
+        "averageReturnPercentage": 2.87,
+        "medianReturnPercentage": 1.19,
+        "winRatePercentage": 53.7,
+        "positionsCount": 54
+      },
+      "d30": {
+        "averageReturnPercentage": 2.45,
+        "medianReturnPercentage": -4.01,
+        "winRatePercentage": 42.59,
+        "positionsCount": 54
+      },
+      "directionBias": {
+        "label": "long",
+        "longCount": 58,
+        "shortCount": 3,
+        "longPercentage": 95.08,
+        "shortPercentage": 4.92
+      },
+      "tags": []
+    },
+    "214": {
+      "traderId": 214,
+      "displayName": "Evanss6",
+      "handle": "Evan_ss6",
+      "profileUrl": "https://x.com/Evan_ss6",
+      "platform": "X",
+      "d1": {
+        "averageReturnPercentage": 1.04,
+        "medianReturnPercentage": 0,
+        "winRatePercentage": 47.73,
+        "positionsCount": 132
+      },
+      "d7": {
+        "averageReturnPercentage": 0.22,
+        "medianReturnPercentage": -0.65,
+        "winRatePercentage": 45.8,
+        "positionsCount": 131
+      },
+      "d30": {
+        "averageReturnPercentage": -0.46,
+        "medianReturnPercentage": -0.22,
+        "winRatePercentage": 48.36,
+        "positionsCount": 122
+      },
+      "directionBias": {
+        "label": "long",
+        "longCount": 105,
+        "shortCount": 29,
+        "longPercentage": 78.36,
+        "shortPercentage": 21.64
+      },
+      "tags": []
+    },
+    "2135": {
+      "traderId": 2135,
+      "displayName": "washed trades",
+      "handle": "washedtrades",
+      "profileUrl": "https://t.me/washedtrades",
+      "platform": "TELEGRAM",
+      "d1": {
+        "averageReturnPercentage": 3.18,
+        "medianReturnPercentage": -0.16,
+        "winRatePercentage": 38.89,
+        "positionsCount": 18
+      },
+      "d7": {
+        "averageReturnPercentage": 2.13,
+        "medianReturnPercentage": 1.6,
+        "winRatePercentage": 50,
+        "positionsCount": 16
+      },
+      "d30": {
+        "averageReturnPercentage": 17.04,
+        "medianReturnPercentage": 3.88,
+        "winRatePercentage": 63.64,
+        "positionsCount": 11
+      },
+      "directionBias": {
+        "label": "long",
+        "longCount": 13,
+        "shortCount": 6,
+        "longPercentage": 68.42,
+        "shortPercentage": 31.58
+      },
+      "tags": []
+    },
+    "2914": {
+      "traderId": 2914,
+      "displayName": "DFarmer",
+      "handle": "OGDfarmer",
+      "profileUrl": "https://x.com/OGDfarmer",
+      "platform": "X",
+      "d1": {
+        "averageReturnPercentage": 0.77,
+        "medianReturnPercentage": -0.08,
+        "winRatePercentage": 48,
+        "positionsCount": 150
+      },
+      "d7": {
+        "averageReturnPercentage": -1.21,
+        "medianReturnPercentage": -0.67,
+        "winRatePercentage": 46.98,
+        "positionsCount": 149
+      },
+      "d30": {
+        "averageReturnPercentage": 0.15,
+        "medianReturnPercentage": -6.02,
+        "winRatePercentage": 40,
+        "positionsCount": 140
+      },
+      "directionBias": {
+        "label": "long",
+        "longCount": 142,
+        "shortCount": 12,
+        "longPercentage": 92.21,
+        "shortPercentage": 7.79
+      },
+      "tags": []
+    },
+    "2956": {
+      "traderId": 2956,
+      "displayName": "Kacper Piotr Kaminski",
+      "handle": "CerlogicMarkets",
+      "profileUrl": "https://x.com/CerlogicMarkets",
+      "platform": "X",
+      "d1": {
+        "averageReturnPercentage": 0.37,
+        "medianReturnPercentage": 0,
+        "winRatePercentage": 48.68,
+        "positionsCount": 608
+      },
+      "d7": {
+        "averageReturnPercentage": 0.65,
+        "medianReturnPercentage": 0.37,
+        "winRatePercentage": 55.26,
+        "positionsCount": 608
+      },
+      "d30": {
+        "averageReturnPercentage": 1.33,
+        "medianReturnPercentage": 1.35,
+        "winRatePercentage": 56.4,
+        "positionsCount": 594
+      },
+      "directionBias": {
+        "label": "long",
+        "longCount": 547,
+        "shortCount": 66,
+        "longPercentage": 89.23,
+        "shortPercentage": 10.77
+      },
+      "tags": []
+    }
+  },
+  "meta": {
+    "feedItems": 0,
+    "assetsResolved": 40,
+    "assetIdsRequested": 34
+  }
+}

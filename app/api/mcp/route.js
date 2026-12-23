@@ -62,6 +62,40 @@ const TOOLS = [
       required: ['query'],
     },
   },
+  {
+    name: 'edge_verdict',
+    description: 'Get the Social Edge verdict for an asset: STRONG/FOLLOW/NO EDGE call with signed score, confidence, and plain-language drivers computed from verified-trader positioning (smart money vs crowd, crowd fade, early opportunities, trending, theses, and audited trader records).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        asset: { type: 'string', description: 'Asset symbol or name, e.g. "BTC" or "Bitcoin"' },
+      },
+      required: ['asset'],
+    },
+  },
+  {
+    name: 'edge_receipts',
+    description: 'Get source-linked trade receipts for an asset from the Social Edge board: each call traced to its original post with trader identity, direction, timing, first-vs-late call order, and audited 1D/7D/30D track record.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        asset: { type: 'string', description: 'Asset symbol or name, e.g. "ETH"' },
+        limit: { type: 'number', description: 'Max receipts (default 5, max 12)', default: 5 },
+      },
+      required: ['asset'],
+    },
+  },
+  {
+    name: 'edge_pod',
+    description: 'Build a Trader Pod: pick 3-5 verified traders by Centaur id and get pod consensus (where members independently agree), position-overlap independence score, merged call tape, and audited per-trader performance.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        trader_ids: { type: 'array', items: { type: 'number' }, description: 'Centaur trader ids (3-5)' },
+      },
+      required: ['trader_ids'],
+    },
+  },
 ];
 
 async function handleInitialize() {
@@ -235,6 +269,105 @@ async function handleToolCall(name, args) {
             query: args.query,
             ...results,
             total_markets: results.polymarket.length + results.kalshi.length,
+          }, null, 2),
+        }],
+      };
+    }
+
+    case 'edge_verdict': {
+      const { getEdgePayload } = await import('@/services/edgeAggregator');
+      const payload = await getEdgePayload();
+      if (!payload?.configured) {
+        return { content: [{ type: 'text', text: 'Social Edge data unavailable.' }], isError: true };
+      }
+      const q = String(args.asset || '').trim().toLowerCase();
+      const assets = Object.values(payload.assets || {});
+      const asset = assets.find((a) => {
+        const sym = String(a?.symbol || '').toLowerCase();
+        const name = String(a?.name || '').toLowerCase();
+        return sym === q || name === q || sym.startsWith(q) || name.startsWith(q);
+      });
+      if (!asset) {
+        return { content: [{ type: 'text', text: `No tracked asset matching "${args.asset}".` }], isError: true };
+      }
+      const verdict = (payload.verdicts || []).find((v) => v.assetId === asset.id) || null;
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify({
+            asset: { id: asset.id, symbol: asset.symbol, name: asset.name },
+            verdict,
+            provider: payload.provider || 'centaur',
+            generatedAt: payload.generatedAt,
+            share_url: `https://fourcastapp.vercel.app/edge?a=${encodeURIComponent(asset.symbol || asset.name)}`,
+          }, null, 2),
+        }],
+      };
+    }
+
+    case 'edge_receipts': {
+      const { getEdgePayload } = await import('@/services/edgeAggregator');
+      const payload = await getEdgePayload();
+      if (!payload?.configured) {
+        return { content: [{ type: 'text', text: 'Social Edge data unavailable.' }], isError: true };
+      }
+      const q = String(args.asset || '').trim().toLowerCase();
+      const assets = Object.values(payload.assets || {});
+      const asset = assets.find((a) => {
+        const sym = String(a?.symbol || '').toLowerCase();
+        const name = String(a?.name || '').toLowerCase();
+        return sym === q || name === q || sym.startsWith(q) || name.startsWith(q);
+      });
+      if (!asset) {
+        return { content: [{ type: 'text', text: `No tracked asset matching "${args.asset}".` }], isError: true };
+      }
+      const limit = Math.min(12, Math.max(1, Number(args.limit) || 5));
+      const items = (payload.feedByAsset?.[asset.id] || []).slice(0, limit).map((item) => ({
+        trader: item.trader?.name || item.trader?.handle || null,
+        direction: item.direction || null,
+        firstCall: item.firstCall || false,
+        earlierCalls: item.earlierCalls ?? 0,
+        text: item.text || null,
+        sourceUrl: item.sourceUrl || null,
+        postedAt: item.postedAt || item.time || null,
+        winRate30d: item.trader?.id != null ? payload.traderStats?.[item.trader.id]?.d30?.winRatePercentage ?? null : null,
+      }));
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify({
+            asset: { id: asset.id, symbol: asset.symbol, name: asset.name },
+            receipts: items,
+            provider: payload.provider || 'centaur',
+          }, null, 2),
+        }],
+      };
+    }
+
+    case 'edge_pod': {
+      const { buildPod } = await import('@/services/edgePods');
+      const ids = (args.trader_ids || []).map(Number).filter(Number.isFinite);
+      const result = await buildPod(ids);
+      if (!result.configured) {
+        return { content: [{ type: 'text', text: 'Trader pod data unavailable (provider not configured).' }], isError: true };
+      }
+      if (result.error) {
+        return { content: [{ type: 'text', text: result.error }], isError: true };
+      }
+      const p = result.pod;
+      return {
+        content: [{
+          type: 'text',
+          text: JSON.stringify({
+            pod: {
+              traderIds: p.traderIds,
+              traders: p.traders,
+              independence: p.independence,
+              consensus: p.consensus,
+              podStats: p.podStats,
+              tape: (p.tape || []).slice(0, 15),
+            },
+            share_url: `https://fourcastapp.vercel.app/edge/pod?ids=${p.traderIds.join(',')}`,
           }, null, 2),
         }],
       };

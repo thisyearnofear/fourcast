@@ -1505,6 +1505,18 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
         title: 'Trending positioning',
         hint: 'Assets where net open trader count is shifting fastest.',
       },
+      {
+        key: 'leadersBook',
+        kicker: 'Leadership',
+        title: "Leaders' book",
+        hint: 'Assets where the top audited leader portfolios concentrate.',
+      },
+      {
+        key: 'specialistIdeas',
+        kicker: 'Specialists',
+        title: 'Specialist ideas',
+        hint: 'Assets where proven specialists are calling the same side.',
+      },
     ],
     []
   );
@@ -1879,6 +1891,36 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
           </div>
         )}
 
+        {/* Provider + surface nav strip */}
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {data?.provider && data.provider !== 'centaur' && (
+            <span
+              className="fc-kicker inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px]"
+              style={{
+                color: 'var(--color-warn, #fbbf24)',
+                background: 'color-mix(in oklab, var(--color-warn, #fbbf24) 12%, transparent)',
+              }}
+              title={data.preview ? 'Static snapshot — no live provider key configured' : 'Live fallback provider'}
+            >
+              {data.preview ? 'preview data' : `${data.provider} provider`}
+            </span>
+          )}
+          <Link
+            href="/edge/pod"
+            className="fc-kicker inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] opacity-80 transition hover:opacity-100"
+            style={{ borderColor: 'color-mix(in oklab, var(--color-ink) 15%, transparent)' }}
+          >
+            <Users size={11} /> Trader Pods
+          </Link>
+          <Link
+            href="/edge/curve"
+            className="fc-kicker inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] opacity-80 transition hover:opacity-100"
+            style={{ borderColor: 'color-mix(in oklab, var(--color-ink) 15%, transparent)' }}
+          >
+            <TrendingUp size={11} /> Basket Equity
+          </Link>
+        </div>
+
         {/* Lead divergence hero stage */}
         <LeadDivergenceStage
           row={activeSpotlightRow}
@@ -1907,6 +1949,52 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
 
         {/* Audience-ordered core workbench sections */}
         {orderedSections}
+
+        {/* Live theses — Centaur's deliberative layer */}
+        {(data?.views?.theses?.results || []).length > 0 && (
+          <Reveal>
+            <GlassPanel className="mb-6 p-5">
+              <p className="fc-kicker mb-1.5">Thesis layer</p>
+              <h3 className="font-display text-base font-semibold text-[var(--color-ink)]">
+                Live theses backing the tape
+              </h3>
+              <p className="mb-4 mt-1 text-xs leading-5 text-[var(--color-ink-faint)]">
+                Slow-moving, multi-backer arguments — heavier evidence than any single call.
+              </p>
+              <div className="grid gap-2 md:grid-cols-2">
+                {(data.views.theses.results || [])
+                  .slice()
+                  .sort((a, b) => (b.importance ?? 0) - (a.importance ?? 0))
+                  .slice(0, 6)
+                  .map((t) => (
+                    <div
+                      key={t.id}
+                      className="rounded-lg border p-3"
+                      style={{ borderColor: 'color-mix(in oklab, var(--color-ink) 10%, transparent)' }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[var(--color-ink)]">
+                          {t.asset?.symbol || t.asset?.name || `Asset ${t.assetId}`}
+                        </span>
+                        <DirectionMark direction={t.side} className="shrink-0 text-[11px]" />
+                      </div>
+                      <div className="mt-1 text-xs font-medium text-[var(--color-ink)]">{t.title}</div>
+                      {t.statement && (
+                        <div className="mt-1 line-clamp-2 text-[11px] leading-4 text-[var(--color-ink-faint)]">
+                          {t.statement}
+                        </div>
+                      )}
+                      <div className="fc-kicker mt-2 opacity-60">
+                        {t.backerCount != null ? `${t.backerCount} backers` : ''}
+                        {t.horizon ? ` · ${t.horizon}` : ''}
+                        {t.category ? ` · ${t.category}` : ''}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </GlassPanel>
+          </Reveal>
+        )}
 
         {/* Secondary Centaur signal views */}
         <div className="mt-2 grid gap-6 lg:grid-cols-3">
