@@ -236,6 +236,35 @@ function stemMatch(token, haySet) {
   return false;
 }
 
+
+/**
+ * Small curated verb families for occurrence coverage. Stemming already
+ * approximates morphology; these families approximate the one remaining
+ * lexical gap that decides real cases: the record says "paralysed" where the
+ * question says "disrupt", "exfiltrated" where it says "expose". Membership is
+ * deliberately narrow and symmetric within a family — severity-distinct verbs
+ * (destroy, publish) stay out so fabrication cannot ride the expansion.
+ */
+const VERB_FAMILIES = [
+  ['disrupt', 'paralyse', 'paralyze', 'halt', 'suspend', 'shutdown', 'shut', 'block', 'interrupt', 'cripple', 'disable'],
+  ['expose', 'exfiltrate', 'steal', 'stole', 'compromise'],
+];
+
+function familyTokens(token) {
+  for (const family of VERB_FAMILIES) {
+    if (family.some((member) => token.startsWith(member) || member.startsWith(token))) return family;
+  }
+  return [token];
+}
+
+function stemMatchAny(token, haySet) {
+  if (stemMatch(token, haySet)) return true;
+  for (const member of familyTokens(token)) {
+    if (member !== token && stemMatch(member, haySet)) return true;
+  }
+  return false;
+}
+
 function parseScaledNumber(raw, scale) {
   const value = Number(String(raw || '').replace(/,/g, ''));
   if (!Number.isFinite(value)) return null;
@@ -310,7 +339,7 @@ function occurrenceConfirmation(proposition, extract) {
   if (years.some((year) => !head.includes(year))) return null;
 
   const hayTokens = new Set(tokens(head));
-  const hits = propTokens.filter((token) => stemMatch(token, hayTokens));
+  const hits = propTokens.filter((token) => stemMatchAny(token, hayTokens));
   const coverage = hits.length / propTokens.length;
   if (coverage < 0.85) return null;
   if (!numericClaimsConfirmed(proposition, head)) return null;
@@ -328,7 +357,7 @@ function occurrenceConfirmation(proposition, extract) {
   const df = new Map();
   const sentenceTokenSets = sentences.map((sentence) => new Set(tokens(sentence)));
   for (const token of propTokens) {
-    df.set(token, sentenceTokenSets.filter((set) => stemMatch(token, set)).length || 1);
+    df.set(token, sentenceTokenSets.filter((set) => stemMatchAny(token, set)).length || 1);
   }
   // Confirming evidence is often distributed across two adjacent sentences
   // ("X was caused by Y. Many industries were affected — airlines …"), so the
@@ -347,7 +376,7 @@ function occurrenceConfirmation(proposition, extract) {
       let score = 0;
       let hits = 0;
       for (const token of propTokens) {
-        if (!stemMatch(token, windowSet)) continue;
+        if (!stemMatchAny(token, windowSet)) continue;
         hits += 1;
         score += 1 / df.get(token);
       }
@@ -715,4 +744,5 @@ export const __testing = {
   numericClaimsConfirmed,
   propositionEntities,
   entityProminentIn,
+  stemMatchAny,
 };
