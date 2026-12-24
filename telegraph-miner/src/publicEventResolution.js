@@ -375,6 +375,12 @@ function occurrenceConfirmation(proposition, extract) {
   // ("X was caused by Y. Many industries were affected — airlines …"), so the
   // quote window is one or two consecutive sentences, still verbatim and
   // contiguous, with token hits counted once per window.
+  // Geographic qualifiers are claim semantics, not scenery: "disrupt port
+  // operations in New Zealand" cannot be confirmed by evidence about Australia.
+  // Geo tokens in the proposition must be restated inside the confirming
+  // window itself — generic token hits anywhere in the article prove nothing
+  // about the place the claim is scoped to.
+  const geoTokens = propTokens.filter((token) => GEOGRAPHIC_ENTITY_TOKENS.has(token));
   let quote = null;
   let quoteScore = 0;
   let quoteHits = 0;
@@ -385,6 +391,7 @@ function occurrenceConfirmation(proposition, extract) {
       for (let k = i; k < i + width; k += 1) {
         for (const token of sentenceTokenSets[k]) windowSet.add(token);
       }
+      if (geoTokens.some((token) => !stemMatchAny(token, windowSet))) continue;
       let score = 0;
       let hits = 0;
       for (const token of propTokens) {
