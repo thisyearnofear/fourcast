@@ -236,3 +236,40 @@ describe('occurrence-proposition resolution', () => {
     );
   });
 });
+
+describe('entity anchoring', () => {
+  it('extracts proper-noun anchors and drops geography and scaffolding', () => {
+    assert.deepEqual(
+      __testing.propositionEntities('the 2022 Medibank data breach expose the personal data of millions of customers'),
+      ['medibank'],
+    );
+    assert.deepEqual(
+      __testing.propositionEntities('the November 2023 DP World cyberattack disrupt Australian port operations'),
+      ['dp world'],
+    );
+  });
+
+  it('rejects articles where the anchor entity is not prominent', () => {
+    // the collision case: the Optus breach article shares every content token
+    // with Medibank propositions but never mentions Medibank at all
+    assert.equal(__testing.entityProminentIn('2022 Optus data breach', 'the breach exposed personal data of millions of customers in 2022'.repeat(3), ['medibank']), false);
+    assert.equal(__testing.entityProminentIn('Medibank', 'medibank medibank medibank breach', ['medibank']), true);
+    assert.equal(__testing.entityProminentIn('2023 MOVEit data breach', 'any text', ['moveit']), true);
+    // no anchors extracted: gate is open (unchanged behaviour)
+    assert.equal(__testing.entityProminentIn('anything', 'any text', []), true);
+  });
+
+  it('does not confirm a Medibank proposition from Optus-article evidence', () => {
+    const optusLikeExtract = [
+      'The 2022 Optus data breach was a major incident in Australia.',
+      'The breach exposed the personal data of millions of customers.',
+      'Attackers accessed names, dates of birth, phone numbers and identity documents.',
+    ].join(' ');
+    const proposition = 'the 2022 Medibank data breach expose the personal data of millions of customers';
+    // entity gate: Optus article is not prominent in medibank — page skipped before confirmation
+    assert.equal(__testing.entityProminentIn('2022 Optus data breach', optusLikeExtract, __testing.propositionEntities(proposition)), false);
+    // and the correct parent article is prominent
+    const medibankLike = 'Medibank is an Australian health insurer. In 2022 Medibank suffered a data breach. Medibank confirmed the personal data of millions of customers was exposed.';
+    assert.equal(__testing.entityProminentIn('Medibank', medibankLike, __testing.propositionEntities(proposition)), true);
+  });
+});

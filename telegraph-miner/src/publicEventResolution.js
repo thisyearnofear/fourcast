@@ -363,6 +363,68 @@ function occurrenceConfirmation(proposition, extract) {
 }
 
 
+
+const GEOGRAPHIC_ENTITY_TOKENS = new Set([
+  'australia', 'australian', 'russia', 'russian', 'united', 'states', 'america', 'american',
+  'china', 'chinese', 'britain', 'british', 'england', 'english', 'uk', 'europe', 'european',
+  'india', 'indian', 'japan', 'japanese', 'germany', 'german', 'france', 'french',
+  'canada', 'canadian', 'ukraine', 'ukrainian', 'israel', 'israeli', 'zealand',
+  'south', 'north', 'korea', 'korean', 'iran', 'iranian', 'us', 'usa',
+]);
+
+/**
+ * Proper-noun anchor phrases in a proposition ("Medibank", "DP World", "MOVEit").
+ * These are the subject entities the evidence must actually be about. Pure
+ * geographic/nationality phrases are excluded: they appear in evidence about
+ * almost anything and anchor nothing ("Australia imposed sanctions" — the
+ * discriminative entity is the incident, not the country).
+ */
+function propositionEntities(proposition) {
+  const CALENDAR_PROPER = new Set([
+    'January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December',
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+  ]);
+  const matches = String(proposition || '').matchAll(/(?:^|\s)([A-Z][A-Za-z0-9'.&-]*(?:\s+(?:of\s+|the\s+)?[A-Z][A-Za-z0-9'.&-]*)*)/g);
+  const entities = [];
+  for (const match of matches) {
+    const phrase = match[1].trim();
+    if (!phrase || CALENDAR_PROPER.has(phrase)) continue;
+    if (/^(?:Did|Does|Do|Was|Were|Is|Are|Has|Have|Had|The|A|An|In|On|At)$/.test(phrase)) continue;
+    const normalized = normalizeText(phrase);
+    if (normalized.length < 3) continue;
+    const phraseTokens = normalized.split(' ');
+    if (phraseTokens.every((token) => GEOGRAPHIC_ENTITY_TOKENS.has(token))) continue;
+    entities.push(normalized);
+  }
+  return unique(entities);
+}
+
+/**
+ * Entity prominence: the evidence article must be substantially about at least
+ * one anchor entity — named in the title, or recurring in the scanned text.
+ * Token coverage alone cannot carry this: at the 0.85 threshold the subject
+ * entity itself can be the missing token, which is exactly how the 2022 Optus
+ * breach article "confirmed" propositions about the 2022 Medibank breach —
+ * same country, same year, same event type, zero mentions of the actual entity.
+ */
+function entityProminentIn(title, head, anchors) {
+  if (!anchors.length) return true;
+  const titleNorm = normalizeText(title);
+  const headNorm = normalizeText(head);
+  for (const anchor of anchors) {
+    if (titleNorm.includes(anchor)) return true;
+    let count = 0;
+    let index = 0;
+    while ((index = headNorm.indexOf(anchor, index)) !== -1) {
+      count += 1;
+      index += anchor.length;
+      if (count >= 3) return true;
+    }
+  }
+  return false;
+}
+
 function compactWhitespace(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();
 }
@@ -492,12 +554,14 @@ export async function resolveFromWikipedia(event, fetchImpl = fetch) {
 
   const proposition = occurrenceProposition(question);
   if (proposition && !claimedSubject(question)) {
+    const anchors = propositionEntities(proposition);
     const relevant = pages
       .map((page) => ({ ...page, relevance: pageRelevance(question, page.title, page.extract) }))
       .filter((page) => page.relevance >= 0.34)
       .sort((a, b) => b.relevance - a.relevance);
 
     for (const page of relevant) {
+      if (!entityProminentIn(page.title, compactWhitespace(String(page.extract || '')).slice(0, 12000), anchors)) continue;
       const confirmation = occurrenceConfirmation(proposition, page.extract);
       if (!confirmation) continue;
       return {
@@ -649,4 +713,6 @@ export const __testing = {
   occurrenceProposition,
   occurrenceConfirmation,
   numericClaimsConfirmed,
+  propositionEntities,
+  entityProminentIn,
 };
