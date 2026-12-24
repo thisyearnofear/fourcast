@@ -1,0 +1,68 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-24T01:45:45.310Z",
+  "miner_id": "6898",
+  "label": "teq-faithful-fixed",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6898",
+    "body": {
+      "method": "GET",
+      "endpoint": "/api/telegraph-miner/task-execution-quality",
+      "payload": {
+        "task": "Summarize the documented impact of the 2022 Optus outage on exactly 3 affected customer groups, in under 100 words.",
+        "result": "The 2022 Optus outage affected exactly 3 customer groups: (1) mobile customers unable to make calls, including emergency-service access failures; (2) fixed-line internet customers who lost connectivity entirely; (3) enterprise and government clients whose services depended on Optus network access."
+      }
+    },
+    "nonce": "cascade-55d869ba-d421-4263-b0f2-2a2ea3ceef09"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 1264,
+    "miner_name": "Cognivern Task Execution Quality",
+    "signal_hash": "0xe7ab9dfd026c81bf3380fd6dfb5ab0d4e130be5b6ab41000297819ab39640a24",
+    "payment_receipt": {
+      "receipt_hash": "0x94987ae52dcfc23eb103387505aa56c152a76c1d4c1b329e8213b686d361f4de",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6898",
+      "intent": "TASK_EXECUTION_QUALITY_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 261,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798076745
+    }
+  },
+  "result": {
+    "as_of": "2026-12-24T01:45:45.003Z",
+    "evaluation": {
+      "constraints": [
+        {
+          "detail": "observed 3; expected exactly 3 groups",
+          "passed": true,
+          "requirement": "exactly 3 affected customer groups",
+          "type": "count",
+          "weight": 1.5
+        }
+      ],
+      "hardFailures": [],
+      "mode": "explicit_constraints",
+      "passedWeight": 1.5,
+      "relevance": 0.5,
+      "totalWeight": 1.5
+    },
+    "latency_ms": 7,
+    "limitations": [
+      "deterministic verification covers explicit, testable requirements and disclosed structured evidence; apart from the disclosed capital-fact table and machine-checkable transforms, it does not independently verify external factual truth",
+      "unverifiable or missing evidence is held down rather than treated as proof of task completion",
+      "a satisfies verdict means the supplied result satisfies the visible contract, not that re-execution or upstream source truth was verified"
+    ],
+    "reason": "all explicit constraints passed; topical relevance 50%",
+    "result": "The 2022 Optus outage affected exactly 3 customer groups: (1) mobile customers unable to make calls, including emergency-service access failures; (2) fixed-line internet customers who lost connectivity entirely; (3) enterprise and government clients whose services depended on Optus network access.",
+    "score": 9.8,
+    "task": "Summarize the documented impact of the 2022 Optus outage on exactly 3 affected customer groups, in under 100 words.",
+    "verdict": "satisfies"
+  },
+  "http_error": null
+}
