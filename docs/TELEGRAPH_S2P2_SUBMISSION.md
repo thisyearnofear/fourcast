@@ -69,6 +69,10 @@ redacted record at `docs/evidence/mcp-ask-medibank-epoch261.json`.
 
 ## MINER 6309 — Fourcast event-outcome resolution
 
+*Original filing payload (2026-12-23), preserved for provenance. The live entry was
+strengthened 2026-12-24 — see "Entry edits after filing" above; the current
+payload is archived at `~/.telegraph/miner-6309-edit-payload.json`.*
+
 ```json
 {
   "projectName": "fourcast-event-resolution",
