@@ -58,7 +58,19 @@ function searchVariants(event) {
   // expose customer health information" matches nothing, while its head tokens
   // identify the event exactly. Truncated prefixes recover the right page.
   const prefixes = [8, 5].map((n) => contentTokensList.slice(0, n).join(' ')).filter((v) => v.length >= 12);
-  return unique([tokens(clean).join(' '), ...prefixes, stripped, contentOnly, clean]).slice(0, 5);
+  // Entity-directed retrieval: for incidents documented as sections inside a
+  // parent article, token-soup searches surface sibling-event articles (the
+  // Optus breach outranks everything for Medibank phrasings) while the parent
+  // article is the top hit for its own name. The anchor entity is the highest-
+  // precision query available — but cap total variants since the wiki API
+  // rate-limits bursts.
+  const entityVariants = propositionEntities(stripped)
+    .flatMap((entity) => {
+      const year = (stripped.match(/\b(?:19|20)\d{2}\b/) || [])[0];
+      return [year ? `${entity} ${year}` : null, entity];
+    })
+    .filter(Boolean);
+  return unique([...entityVariants, ...prefixes, stripped, contentOnly]).slice(0, 5);
 }
 
 async function wikiApi(params, fetchImpl = fetch) {
