@@ -14,7 +14,7 @@ relying on them.
 |---|---:|---|---|---|
 | Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 final day | transformers v5.28.0+ release race (pre-authorized watcher, cutoff 12-11 16:00 UTC); sync final ledger after close | podium out of reach (leader $71.85 confirmed, 2,439 entrants); bounty-quality evidence still unproven |
 | Telegraph Season II (H2) | Form submitted 2026-12-06; provisional notices from 2026-12-09, each with its own 72 h appeal | ✅ submitted, awaiting provisional notice | check Anjoman dashboard + submission email + Discord for the individual provisional-result notice; appeal any factual/scoring error within 72 h of it | results are sent per participant, not posted publicly; miner 6309 verified `active` + `EVENT_OUTCOME_RESOLUTION_GENERAL` approved 3/5 (routable) on 2026-12-11 |
-| Telegraph Season II Part 2 + Cascade | Part 2: 2027-01-01 23:59 UTC; Cascade initial target: 2026-12-25 | 🔴 active | repin obtain the official Cascade spec; collect independent mission consumption evidence | v1.2 live AND pinned on-chain 2026-12-22 via updateMinerFor meta-tx relay tx 0xc0d5c09b…364a (node re-index pending); no public canonical Cascade spec found; Fourcast has only 4 verified served requests |
+| Telegraph Season II Part 2 + Cascade | Part 2: 2027-01-01 23:59 UTC; Cascade initial target: 2026-12-25 | 🔴 active | all 26 entries filed 2026-12-23; watches: network review of 11 quarantined eval rows, miner-6898 validation, post-demo entry fold-in | entries filed and verified server-side; verify tab merged into production Cascade app (PR Ritapossible/AdversarialEval#6) for the 2026-12-25 demo; 16 receipted resolutions across four incidents epochs 258-261; miner adversarially hardened, 122/122 tests |
 | NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | judging closed 2026-11-18; results not publicly listed (checked 2026-12-11) — watch @NEARProtocol + submission email | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
@@ -146,7 +146,38 @@ relying on them.
   the miner + calibration + credibility surface, per the miner-first
   repositioning recorded below. Not entering more than one track.
 
-### Telegraph Season II Part 2 + Telegraph Cascade — 🔴 active, assessed 2026-12-22
+### Telegraph Season II Part 2 + Telegraph Cascade — 🔴 active, updated 2026-12-24
+
+- **All 26 entries FILED 2026-12-23** (deadline 2027-01-01 23:59 UTC), verified
+  server-side: MINER 6309 (operator-signed, strengthened 2026-12-24), MINER 6898
+  (Cognivern, edited 2026-12-23 with receipted consumption evidence), WASM
+  adapter 1981, and all 23 eligible eval rows individually. 11 further eval
+  rows sit in network quarantine (`needs_review`/`material_check_pending`) —
+  not filable unless review clears before the deadline. Every entry carries the
+  required `details.mcp` (epoch-261 Medibank ask through telegraph-protocol-mcp
+  2.4.4, two receipted miner consumptions). Full record:
+  `docs/TELEGRAPH_S2P2_SUBMISSION.md`.
+- **Cascade product integration merged:** the verify tab (PR
+  `Ritapossible/AdversarialEval#6`) is live in the production Cascade
+  application serving the 2026-12-25 enterprise demo. Demo paths certified on
+  production: 9/9 positive paths resolve yes, 2/2 fabricated controls fail
+  closed; the demo-path guide is posted in the Cascade Discord thread.
+- **Adversarial hardening 2026-12-23/24:** incident-collision robustness —
+  entity-anchoring (same-country same-year substitution fixed), geo-scoping
+  enforced inside evidence windows, entity-directed retrieval, curated verb
+  families, list-articles excluded as evidence sources. 122/122 tests.
+  Medibank/DP World scenario receipted at epoch 261: five consumptions, correct
+  discrimination in both directions (`docs/evidence/cascade-incidents/`).
+- **Sports pairs live:** TxLINE subscription renewed through 2027-01-20 (same
+  wallet, third renewal), warm path verified pulling full fixture sets.
+- **Network position improved:** independent receipted consumption now spans
+  16 resolutions across four cyber incidents at epochs 258-261 plus the MCP
+  verification pair — the "4 requests served" weakness noted on 2026-12-22 is
+  substantially answered.
+- Assessed-2026-12-22 detail preserved below for provenance.
+
+
+#### Assessment detail as of 2026-12-22
 
 - **What changed:** after the main H2 submission, the organizer opened Part 2
   (`$3,000`, 13 awards, deadline **2027-01-01 23:59 UTC**) and a separate

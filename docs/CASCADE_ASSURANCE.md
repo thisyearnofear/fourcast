@@ -102,3 +102,49 @@ The ransomware-attack control is the demonstration that matters most: the outage
 discusses ransomware-adjacent topics in depth, yet the resolver declines to confirm a
 premise the record does not state. Coverage of topical words is not confirmation —
 confirmation requires the proposition itself to be evidenced.
+
+## Scenario 4 — the 2022 Medibank breach and the 2023 DP World port disruption (Australian enterprise, incident-collision robustness)
+
+*Epoch 261 · evidence in [`evidence/cascade-incidents/`](evidence/cascade-incidents/) — five receipted consumptions*
+
+The Australian-incident scenario is the customer-relevant case — and the hardest one
+for a naive resolver, because Australia suffered two large breaches in the same year
+(Medibank and Optus, 2022). Token overlap alone cannot tell them apart: a question
+about Medibank scores almost perfectly against Optus articles.
+
+| proposition | outcome | receipt |
+|---|---|---|
+| the 2022 Medibank breach exposed the personal data of millions of customers | **yes** — verbatim evidence from the Medibank article | `0x98e52583…` |
+| the 2022 Medibank attackers published stolen data on the dark web | **yes** | `0xe7cf4e4a…` |
+| the November 2023 DP World cyberattack disrupted Australian port operations | **yes** — record-matched phrasing (imports/exports paralysed) | `0x7ea7ce95…` |
+| the DP World attack disrupted port operations in New Zealand *(geo-substituted control)* | **unresolved** — fail-closed | `0x4291521c…` |
+| the Medibank breach encrypted hospital patient records across Europe *(fabricated premise)* | **unresolved** — fail-closed | `0x5b837ec7…` |
+
+### What this scenario exposed — and fixed
+
+Building it honestly surfaced two real failure classes, both fixed before receipting:
+
+1. **Entity substitution.** Medibank questions initially confirmed against *Optus*
+   articles — Medibank appears zero times in them, yet lexical coverage passed because
+   the missing entity was only one token of seven. Fix: **entity-anchoring** — the
+   prominent entity of the proposition must appear in the confirming article, and
+   *list-of-incidents* articles are excluded as evidence sources (they are indexes,
+   not evidence about the proposition asked). Regression-tested against the collision
+   pair itself.
+2. **Geographic substitution.** The New-Zealand control initially confirmed against
+   the Australian-port evidence because geographic qualifiers were not enforced inside
+   the quote window. Fix: geographic terms of the proposition must appear in the
+   evidence window itself.
+
+Retrieval was also made entity-directed (the search now targets the entity's own
+article rather than diluting across the verbose proposition phrasing), and verb
+families close the phrasing gap where the record says *paralysed* and the question
+says *disrupt* — deliberately tight, noun-ambiguous words excluded so recall never
+trades against precision. 122/122 tests, all controls verified fail-closed on
+production before receipting.
+
+The trust lesson generalizes: **the dangerous failures in incident intelligence are
+collisions, not voids.** A resolver that cannot tell two same-country same-year
+breaches apart is worse than one that says nothing, because it confirms falsehoods
+with evidence-shaped output. Every confirmation here names its article, quotes it
+verbatim, and survives substitution controls in both directions.
