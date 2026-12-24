@@ -20,16 +20,21 @@
   was ultimately captured in wallet mode instead (hot wallet escrow), which the
   rules equally satisfy.
 - [x] Contact identity confirmed: `quincybob` / account email / `quincybob`.
-- [ ] Sign or browser-submit the Fourcast miner entry (6309 is registered by
-  `0x55a5…7058`; the hot key cannot sign for it). Everything else — 6898, the
-  adapter, the eval rows — the agent files autonomously once the account exists.
+- [x] Fourcast miner entry filed — operator signed via the one-click kit
+  (`~/.telegraph/file-6309.html` + temporary localhost relay, since the backend
+  allows no browser cross-origin POSTs); confirmed 201 with entry id.
+
+**Package complete: all 26 entries filed 2026-12-23** (2 MINER + 1 WASM + 23 EVAL).
+Note: the dashboard 'My submissions' tab showed empty after filing — either indexing
+lag or the website only listing website-made entries; the signed-API entry list is
+the authoritative record and shows everything.
 - [x] Mission mapping resolved from the dashboard catalog (see table note).
 
 ## Inventory of what we file
 
 | track | item | signing wallet | filing status |
 |---|---|---|---|
-| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | **awaiting operator signature** — one-click kit prepared (`file-6309.html`, handoff below) |
+| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | **FILED** 2026-12-23 — entry `3b8c1131-f62e-4b70-a394-7577fbc14854` |
 | MINER | 6898 (Cognivern) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `d95ec4fd-1445-4667-bdc4-49542f7d3108` |
 | WASM | 1981 (real3 adapter) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `a60396fb-e823-4b8a-a307-433d86cf566c` |
 | EVAL | 23 eligible row hashes | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — all 23 rows (12 EVENT_OUTCOME_RESOLUTION + 11 TASK_EXECUTION_QUALITY), verified against the server-side entry list; 11 quarantined rows (`needs_review`/`material_check_pending`) not filed |
