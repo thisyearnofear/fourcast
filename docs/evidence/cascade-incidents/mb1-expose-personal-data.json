@@ -1,0 +1,63 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-24T02:03:40.534Z",
+  "miner_id": "6309",
+  "label": "mb1-expose-personal-data",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did the 2022 Medibank data breach expose the personal data of millions of customers?"
+      }
+    },
+    "nonce": "cascade-37a16dab-4859-4081-a4a9-287138f35da9"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 1366,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0xbfce9dc9aab14b5f55be665d45a7e25f1c95e4765e96b0c163f6f3f22c26f674",
+    "payment_receipt": {
+      "receipt_hash": "0x98e5258376abfa1d9b3cf66b213355d68f9435c8bd582b1933e5ed689dd452dd",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 262,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798077820
+    }
+  },
+  "result": {
+    "as_of": "2026-12-24T02:03:40.315Z",
+    "event": "Did the 2022 Medibank data breach expose the personal data of millions of customers?",
+    "evidence": {
+      "quote": "In November 2022, the hacker group, allegedly linked with Russian ransomware group REvil, released Medibank customer data on a dark web blog, after the company reportedly refused to pay the US$9.7m ransom, with reports by 1 December suggesting that the hacker group has released all compromised files remaining in their possession. Following an investigation, the Office of the Australian Information Commissioner alleged that Medibank had failed to take reasonable steps to protect the personal information it held, and that the alleged failure constituted a serious and/or repeated interference with privacy affecting approximately 9.7 million individuals.",
+      "quote_verified": true,
+      "relevance": 0.667,
+      "source": "wikipedia",
+      "title": "Medibank",
+      "trust_boundary": "The quote proves that the cited article contains this outcome sentence; it does not independently prove the underlying real-world claim.",
+      "type": "public_record_explicit_outcome"
+    },
+    "market": null,
+    "outcome": "yes",
+    "proof": null,
+    "resolved": true,
+    "resolved_at": null,
+    "resolved_yes": true,
+    "settlement_status": "resolved",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Medibank"
+    ],
+    "summary": "In November 2022, the hacker group, allegedly linked with Russian ransomware group REvil, released Medibank customer data on a dark web blog, after the company reportedly refused to pay the US$9.7m ransom, with reports by 1 December suggesting that the hacker group has released all compromised files remaining in their possession. Following an investigation, the Office of the Australian Information Commissioner alleged that Medibank had failed to take reasonable steps to protect the personal information it held, and that the alleged failure constituted a serious and/or repeated interference with privacy affecting approximately 9.7 million individuals. Source: English Wikipedia article \"Medibank\".",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}

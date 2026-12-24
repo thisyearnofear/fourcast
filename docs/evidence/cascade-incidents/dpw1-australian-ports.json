@@ -1,0 +1,63 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-24T02:03:48.984Z",
+  "miner_id": "6309",
+  "label": "dpw1-australian-ports",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did the November 2023 DP World cyberattack disrupt Australian port operations?"
+      }
+    },
+    "nonce": "cascade-ab8e94cd-e7bb-421d-9ff0-c44d10d2e52a"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 774,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0xec14d531df6971922d7c27dc347a840fd93c0363546d63bf563595e05c0099bf",
+    "payment_receipt": {
+      "receipt_hash": "0x7ea7ce957dad0c193c296565473866c14ab90d86b6700df2a0cb693286033295",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 262,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798077828
+    }
+  },
+  "result": {
+    "as_of": "2026-12-24T02:03:48.758Z",
+    "event": "Did the November 2023 DP World cyberattack disrupt Australian port operations?",
+    "evidence": {
+      "quote": "In March 2023, sold its shares in Le Havre terminals and consolidate its operations in Marseille-Fos Port by maintaining a 50:50 ownership. In November 2023, a cyberattack on DP World paralysed imports and exports in Australia for several days.",
+      "quote_verified": true,
+      "relevance": 0.875,
+      "source": "wikipedia",
+      "title": "DP World",
+      "trust_boundary": "The quote proves that the cited article contains this outcome sentence; it does not independently prove the underlying real-world claim.",
+      "type": "public_record_explicit_outcome"
+    },
+    "market": null,
+    "outcome": "yes",
+    "proof": null,
+    "resolved": true,
+    "resolved_at": null,
+    "resolved_yes": true,
+    "settlement_status": "resolved",
+    "sources": [
+      "https://en.wikipedia.org/wiki/DP_World"
+    ],
+    "summary": "In March 2023, sold its shares in Le Havre terminals and consolidate its operations in Marseille-Fos Port by maintaining a 50:50 ownership. In November 2023, a cyberattack on DP World paralysed imports and exports in Australia for several days. Source: English Wikipedia article \"DP World\".",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-24T02:03:57.203Z",
+  "miner_id": "6309",
+  "label": "mb3-control-europe-encrypt",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did the 2022 Medibank breach encrypt hospital patient records across Europe?"
+      }
+    },
+    "nonce": "cascade-6df8ba4a-2586-45cd-8ccc-e5f6d268682a"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 864,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0x9d3d392c21ff2033fcf9d850f90325dfd5a4d4f7bd2431601fe8f2823f85199f",
+    "payment_receipt": {
+      "receipt_hash": "0x5b837ec7bc38ec2759377bac93e0d890d6e6638a082a4f95a29b09050dceae31",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 262,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798077837
+    }
+  },
+  "result": {
+    "as_of": "2026-12-24T02:03:56.982Z",
+    "event": "Did the 2022 Medibank breach encrypt hospital patient records across Europe?",
+    "evidence": null,
+    "market": null,
+    "outcome": "unresolved",
+    "proof": null,
+    "resolved": false,
+    "resolved_at": null,
+    "settlement_status": "absent",
+    "sources": [],
+    "summary": "No explicit public-record outcome evidence matched \"Did the 2022 Medibank breach encrypt hospital patient records across Europe?\".",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}

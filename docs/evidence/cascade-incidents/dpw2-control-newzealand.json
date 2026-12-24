@@ -1,0 +1,52 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-24T02:03:53.026Z",
+  "miner_id": "6309",
+  "label": "dpw2-control-newzealand",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did the November 2023 DP World cyberattack disrupt port operations in New Zealand?"
+      }
+    },
+    "nonce": "cascade-b29602c3-6f6d-419f-abe2-edae8b27cc4c"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 698,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0x1ed1f92154db4afbac74b2bd4219c3b4891a827ebf2412599301dbc2772fe385",
+    "payment_receipt": {
+      "receipt_hash": "0x4291521c38a9fe9458143a42ada5f6056d05e85c90849cc901b3cd5a65b6c20e",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 262,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798077832
+    }
+  },
+  "result": {
+    "as_of": "2026-12-24T02:03:52.808Z",
+    "event": "Did the November 2023 DP World cyberattack disrupt port operations in New Zealand?",
+    "evidence": null,
+    "market": null,
+    "outcome": "unresolved",
+    "proof": null,
+    "resolved": false,
+    "resolved_at": null,
+    "settlement_status": "absent",
+    "sources": [],
+    "summary": "No explicit public-record outcome evidence matched \"Did the November 2023 DP World cyberattack disrupt port operations in New Zealand?\".",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}
