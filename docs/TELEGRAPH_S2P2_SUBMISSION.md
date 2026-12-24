@@ -34,7 +34,7 @@ the authoritative record and shows everything.
 
 | track | item | signing wallet | filing status |
 |---|---|---|---|
-| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | **FILED** 2026-12-23 — entry `3b8c1131-f62e-4b70-a394-7577fbc14854` |
+| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | **FILED** 2026-12-23, **STRENGTHENED** 2026-12-24 — entry `3b8c1131-f62e-4b70-a394-7577fbc14854` |
 | MINER | 6898 (Cognivern) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `d95ec4fd-1445-4667-bdc4-49542f7d3108` |
 | WASM | 1981 (real3 adapter) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `a60396fb-e823-4b8a-a307-433d86cf566c` |
 | EVAL | 23 eligible row hashes | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — all 23 rows (12 EVENT_OUTCOME_RESOLUTION + 11 TASK_EXECUTION_QUALITY), verified against the server-side entry list; 11 quarantined rows (`needs_review`/`material_check_pending`) not filed |
@@ -44,6 +44,22 @@ Filed contact identity: contactName `quincybob`, contactEmail `papaandthejimjams
 Mission mapping (corrected from the dashboard catalog): `model-economy` (explicitly
 covers cybersecurity) + `conflict-intelligence` (public events / supply-chain risk)
 for the miners; `model-economy` for the adapter and eval rows.
+## Entry edits after filing
+
+- **2026-12-24 — MINER 6309 strengthened (status 200).** `details.consumption`
+  now carries the fourth receipted incident scenario: five epoch-261
+  consumptions (Medibank personal-data exposure, dark-web publication, DP World
+  Australian port disruption — plus NZ-substitution and fabricated
+  European-premise controls correctly unresolved), the entity-collision
+  robustness narrative (same-country same-year substitution fixed with
+  entity-anchoring and geo-scoping), 122/122 tests, and the TxLINE-renewed
+  sports pairs. Evidence: `docs/evidence/cascade-incidents/mb*- dpw*-.json`.
+  New-answer payload archived at `~/.telegraph/miner-6309-edit-payload.json`.
+- **2026-12-24 — Cascade Discord thread update posted** in
+  `# Telegraph Cascade — Build Intelligence for Enterprises` answering
+  onchaindc's receipts call: collision-robustness story, epoch-261 receipts,
+  standing cross-builder verification offer.
+
 `details.mcp` on every entry: the epoch-261 Medibank assurance ask through
 telegraph-protocol-mcp 2.4.4 wallet mode — two receipted miner consumptions
 (FACT_CHECK via miner 6229, RESEARCH_QUERY) with before/after escrow accounting;
