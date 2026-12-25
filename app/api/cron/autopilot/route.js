@@ -1,5 +1,4 @@
 import { getAutopilotSchedule, recordAutopilotRun } from '@/services/db';
-import { getDefaultAutopilotConfig, runAutopilotOnce } from '@/services/scheduler';
 import { sendTelegramMessage } from '@/services/telegramLinkService';
 
 export const runtime = 'nodejs';
@@ -80,6 +79,11 @@ export async function GET(request) {
     } catch (recordErr) {
       console.error('Cron autopilot: failed to record run:', recordErr);
     }
+
+    // Lazy-load the scheduler (and its agent/LLM graph) only when a run
+    // actually executes — skipped invocations (disabled/too-soon/no key)
+    // never load it.
+    const { getDefaultAutopilotConfig, runAutopilotOnce } = await import('@/services/scheduler');
 
     const result = await runAutopilotOnce({
       ...getDefaultAutopilotConfig(),
