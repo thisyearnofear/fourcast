@@ -49,9 +49,9 @@ for the miners; `model-economy` for the adapter and eval rows.
 - **2026-12-26 — 4 additional EVAL rows filed (all 201).** Network review
   completed 2026-12-24 and moved 4 EVENT_OUTCOME_RESOLUTION rows from
   quarantine to eligible; filed as entries `ff892d3b…`, `f1ff9e54…`,
-  `35891217…`, `230368ad…`. Server-side total now **29 entries** (27 EVAL +
-  2 MINER + 1 WASM — miner/wasm counted in the same list). 7 rows remain
-  quarantined; the watch continues.
+  `35891217…`, `230368ad…`. Hot-key list now shows **29 entries** (27 EVAL +
+  MINER 6898 + WASM 1981); the operator-signed MINER 6309 entry makes
+  **30 entries filed overall**. 7 rows remain quarantined; the watch continues.
 
 - **2026-12-24 — MINER 6309 strengthened (status 200).** `details.consumption`
   now carries the fourth receipted incident scenario: five epoch-261
