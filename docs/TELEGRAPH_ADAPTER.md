@@ -22,9 +22,22 @@ keccak256.
 
 ## On-chain registration
 
-Current competitor: **registration 1981** (v3 artifact, superseding the v1 registration 1971 before evaluation began).
+Current competitor: **registration 2196** (v4 artifact, registered 2026-12-27).
 
-- v3 tx: `0x65746906954e672a3aca0ffe7126241dd94373146ee479b988042de2394b0531` (block 12392142, Ethereum Sepolia)
+- v4 tx: `0x9689756abd45fe6885df3d42ef95e1e27e1e77e696cdbcc605dea23f333336fc` (block 12424557, Ethereum Sepolia)
+- v4 artifact: `v4.safetensors` — keccak256 `0x11ce88c5889b872b18c52caaecc966b4d256cf0f39e8ad33e6aa9d954abd2be0`, sha256 `9b18f6dfdd9a5e09caab643dd6883d9d85e21abaca0172f0cd4ca9663744317a`, 3162936 bytes
+- v4 host URL: https://github.com/thisyearnofear/fourcast/releases/download/telegraph-adapter-v4/v4.safetensors (byte-identical verified)
+- v3/1981 history: rejected 2026-12-26 without scoring — the evaluator's reason was
+  `remote executor unreachable (status 504)`, an availability failure in our serving
+  layer, not a merit decision. Root cause: nginx timed out at 120s while realistic
+  corpus batches take minutes on the serialized scorer. Fixed before v4 registration:
+  proxy read timeout raised to 600s (verified), and a second executor instance added
+  behind nginx upstream load balancing; both instances serve the registered bytes
+  exactly. The dead registration was deregistered
+  (`0x91c4110b1f229cd57b128668366542a82f9f7e2ef30a3c5b52101c9a6de620ae`, bond returned);
+  the contract's hash dedup is permanent even after deregistration, so re-entry
+  required the genuinely new v4 artifact.
+- v3 tx (superseded): `0x65746906954e672a3aca0ffe7126241dd94373146ee479b988042de2394b0531` (block 12392142, Ethereum Sepolia)
 - v3 artifact: `EVENT_OUTCOME_RESOLUTION.safetensors` — keccak256 `0x854c4d417967264541efe058fa21c0e1de28d3348e63e0e9dfbd13ef72f2306f`, sha256 `cd36d799cba9fb1ea86db6e5da3aa144f133c62b2a1fc723c4e4e09864c794ea`
 - v3 host URL: https://github.com/thisyearnofear/fourcast/releases/download/telegraph-adapter-v3/EVENT_OUTCOME_RESOLUTION.safetensors (byte-identical verified)
 - v1 tx (superseded): `0xa14f81ccbdfd94a7f7f4e2a0e5259f2a65c41cddd42a4246865dc3390808afd5` (block 12391031, Ethereum Sepolia)
@@ -94,6 +107,29 @@ answers that state only true background facts still tie or beat resolutions by a
 fraction of a logit — the fact-verification foundation prior treats truthful
 non-answers as supported, and overriding that prior is the hardest remaining
 training problem.
+
+## v4 — the deflection-breaking run (registration 2196, 2026-12-27)
+
+v4 attacks exactly that documented weakness with a rebuilt 290-pair dataset:
+inversion-by-truth-mutation negatives (wrong answers in the same register and
+detail-density as correct ones), deflection rows where true background facts
+must lose to actual resolutions, cross-seeded true facts so outcome verbs carry
+no surface signal, and genuinely-unresolvable propositions where "unresolved"
+is the correct chosen answer (so the negative class cannot be lazy-unresolved
+alone). Trained on a cloud GPU against the pinned foundation training base.
+
+- Trainer result: **PASS** — held-out pairwise accuracy **0.9767** (43 pairs),
+  beats the length baseline (0.512); 3 epochs, LoRA rank 8 / alpha 16.
+- Export validation: `adapterbuild lora` — package check pass, keccak-pinned.
+- Deterministic double-score through the production endpoint: bit-identical
+  across runs (and across the two load-balanced executor instances).
+- Held-out adversarial benchmark against the live endpoint (events disjoint from
+  training, valence-flipped where possible): **11/11 correct separations** — with
+  margins improved exactly where v3 was thin: the year-substitution trap margin
+  rose from +0.06 to +0.25 logits and the event-substitution trap from +0.29 to
+  +0.71, while deflection rows that v3 barely separated now clear by +7 to +12.
+  Correct answers cluster tightly around +5.7…+6.1; fabrications and deflections
+  score negative to strongly negative.
 
 ## Operational notes
 
