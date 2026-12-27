@@ -149,13 +149,14 @@ breaches apart is worse than one that says nothing, because it confirms falsehoo
 with evidence-shaped output. Every confirmation here names its article, quotes it
 verbatim, and survives substitution controls in both directions.
 
-## Scenario 5 — recency: incidents days old, before encyclopedic coverage exists
+## Scenario 5 — the long tail: incidents encyclopedias never cover
 
 The first four scenarios prove correctness against events Wikipedia documents
 well. Incident intelligence's commercial value concentrates where encyclopedias
-cannot help: an attack disclosed last week. On 2025-12-27 the miner resolved a
-ransomware attack on Romanian water utilities reported **five days earlier**
-(2025-12-22) — an event with no Wikipedia coverage at all — against the primary
+cannot help — and most incidents never reach one at all. On 2026-12-27 the miner
+resolved a ransomware attack on Romanian water utilities disclosed **more than a
+year earlier** (2025-12-22): twelve months on there is still no Wikipedia
+coverage of it anywhere, yet the miner resolved it against the primary wire
 reporting, consumed through the Telegraph engine and receipted at epoch 285.
 
 | proposition | verdict | receipt |
@@ -173,7 +174,8 @@ are regression-tested against this path exactly as against Wikipedia
 (128/128 tests).
 
 The commercial meaning: the resolution pipeline is not a scrape of one free
-encyclopedia but a layered retrieval architecture — encyclopedic depth for
-established events, primary-source recency for breaking ones — with the same
-evidence contract either way: a verbatim quote a judge can check by following
-the source URL.
+encyclopedia but a layered retrieval architecture — encyclopedic depth where
+coverage exists, objective-driven primary-source retrieval where it does not,
+whether the incident is a week old or simply never encyclopedia-worthy — with
+the same evidence contract either way: a verbatim quote a judge can check by
+following the source URL.

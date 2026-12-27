@@ -170,11 +170,26 @@ relying on them.
   discrimination in both directions (`docs/evidence/cascade-incidents/`).
 - **Sports pairs live:** TxLINE subscription renewed through 2027-01-20 (same
   wallet, third renewal), warm path verified pulling full fixture sets.
-- **Primary-source recency 2026-12-27:** occurrence resolution now falls back
+- **Primary-source fallback 2026-12-27:** occurrence resolution now falls back
   to objective-driven web retrieval (Parallel) where Wikipedia has no coverage —
   same verification guards, verbatim per-excerpt quotes. Receipted live: a
-  ransomware attack disclosed 2026-12-22 resolved 2026-12-27 (epoch 285,
-  `rw1-romania-water-recency.json`). 128/128 tests.
+  ransomware attack disclosed 2025-12-22 that encyclopedias still do not cover a
+  year later, resolved 2026-12-27 (epoch 285, `rw1-romania-water-recency.json`).
+  128/128 tests.
+- **Cascade requirement 4.9 contribution 2026-12-27:** the collective audit
+  (AdversarialEval eval/reports/2026-12-26) rates every Cascade requirement met
+  except "evaluation and historical accuracy" — the exact outcome-resolution
+  lane. PR Ritapossible/AdversarialEval#8 filed: a resolution log
+  (tools/cascade_resolve.py + Accuracy tab + 6-hourly workflow) that tracks
+  propositions about watched incidents to resolution through Telegraph with
+  verbatim-verified evidence required for any confirmation. Bootstrapped live:
+  14 propositions, 8 confirmed (incl. the 3-day-old Praemium incident),
+  negative control correctly permanently open. 15 offline tests.
+- **Romania framing correction 2026-12-27:** the Romanian Waters incident was
+  disclosed 2025-12-22 — a year old, not five days. Docs corrected; the true
+  story is stronger (long-tail coverage: Wikipedia still has nothing a year
+  on). Genuine recency proof instead: Praemium (disclosed 2026-12-24, resolved
+  against next-day reporting).
 - **Network position improved:** independent receipted consumption now spans
   16 resolutions across four cyber incidents at epochs 258-261 plus the MCP
   verification pair — the "4 requests served" weakness noted on 2026-12-22 is

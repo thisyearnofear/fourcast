@@ -59,12 +59,13 @@ for the miners; `model-economy` for the adapter and eval rows.
   "validation inconclusive" caveat replaced with the validated, scored standing.
 
 - **2026-12-27 — MINER 6309 strengthened again (status 200).** Primary-source
-  recency capability: occurrence resolution now falls back to objective-driven
+  capability: occurrence resolution now falls back to objective-driven
   retrieval (Parallel) where Wikipedia has no coverage — same verification
   guards. Entry carries the epoch-285 receipted Romania-water resolution
-  (incident disclosed 2026-12-22, resolved 2026-12-27, verbatim verified quote),
+  (incident disclosed 2025-12-22, encyclopedically uncovered a year on,
+  resolved 2026-12-27, verbatim verified quote),
   the layered retrieval architecture narrative, 128/128 tests, and a
-  judge-testable recency query in `howToRun`. Payload archived at
+  judge-testable long-tail query in `howToRun`. Payload archived at
   `~/.telegraph/miner-6309-edit-payload.json` (now the v2 content).
 - **2026-12-24 — MINER 6309 strengthened (status 200).** `details.consumption`
   now carries the fourth receipted incident scenario: five epoch-261
