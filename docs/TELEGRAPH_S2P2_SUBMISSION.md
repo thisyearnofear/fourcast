@@ -53,6 +53,11 @@ for the miners; `model-economy` for the adapter and eval rows.
   MINER 6898 + WASM 1981); the operator-signed MINER 6309 entry makes
   **30 entries filed overall**. 7 rows remain quarantined; the watch continues.
 
+- **2026-12-27 — MINER 6898 validation cleared; entry updated (status 200, hot-key).**
+  The miner is now network-scored: rank 4 of 19 on TASK_EXECUTION_QUALITY_GENERAL
+  at epoch 285 on 3 served requests (field mostly scores 0). The entry's honest
+  "validation inconclusive" caveat replaced with the validated, scored standing.
+
 - **2026-12-27 — MINER 6309 strengthened again (status 200).** Primary-source
   recency capability: occurrence resolution now falls back to objective-driven
   retrieval (Parallel) where Wikipedia has no coverage — same verification
