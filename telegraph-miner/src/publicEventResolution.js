@@ -733,7 +733,16 @@ export async function resolveFromParallel(event, { key = process.env.PARALLEL_AP
     const title = String(result?.title || '');
     const url = String(result?.url || '');
     const excerpts = (Array.isArray(result?.excerpts) ? result.excerpts : [])
-      .map((excerpt) => compactWhitespace(String(excerpt || '')))
+      .map((excerpt) =>
+        compactWhitespace(
+          String(excerpt || '')
+            // Excerpts arrive as markdown: link syntax is markup noise in a
+            // verbatim quote, so keep the link text and drop the target. The
+            // quote then matches the page's rendered text, which is what a
+            // reader following the source URL actually sees.
+            .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1'),
+        ),
+      )
       .filter((excerpt) => excerpt.length > 80);
     if (!url || !excerpts.length) continue;
     const joined = excerpts.join(' ');

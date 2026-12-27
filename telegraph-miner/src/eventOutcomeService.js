@@ -38,16 +38,23 @@ function compactWhitespace(value) {
 export function outcomeEvidence(answer) {
   if (!answer) return null;
 
-  if (answer.evidence?.type === 'wikipedia_explicit_outcome' || answer.evidence?.type === 'wikipedia_explicit_occurrence') {
+  if (
+    answer.evidence?.type === 'wikipedia_explicit_outcome'
+    || answer.evidence?.type === 'wikipedia_explicit_occurrence'
+    || answer.evidence?.type === 'parallel_primary_source_occurrence'
+  ) {
     return {
       type: 'public_record_explicit_outcome',
       source: answer.source ?? 'wikipedia',
       title: answer.evidence.title ?? null,
+      url: answer.evidence.url ?? null,
+      publish_date: answer.evidence.publish_date ?? null,
       quote: answer.evidence.quote ?? null,
       quote_verified: answer.evidence.quote_verified === true,
       relevance: answer.evidence.relevance ?? null,
+      coverage: answer.evidence.coverage ?? null,
       trust_boundary:
-        'The quote proves that the cited article contains this outcome sentence; it does not independently prove the underlying real-world claim.',
+        'The quote proves that the cited source contains this outcome sentence; it does not independently prove the underlying real-world claim.',
     };
   }
 
