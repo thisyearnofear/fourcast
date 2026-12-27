@@ -53,6 +53,14 @@ for the miners; `model-economy` for the adapter and eval rows.
   MINER 6898 + WASM 1981); the operator-signed MINER 6309 entry makes
   **30 entries filed overall**. 7 rows remain quarantined; the watch continues.
 
+- **2026-12-27 — MINER 6309 strengthened again (status 200).** Primary-source
+  recency capability: occurrence resolution now falls back to objective-driven
+  retrieval (Parallel) where Wikipedia has no coverage — same verification
+  guards. Entry carries the epoch-285 receipted Romania-water resolution
+  (incident disclosed 2026-12-22, resolved 2026-12-27, verbatim verified quote),
+  the layered retrieval architecture narrative, 128/128 tests, and a
+  judge-testable recency query in `howToRun`. Payload archived at
+  `~/.telegraph/miner-6309-edit-payload.json` (now the v2 content).
 - **2026-12-24 — MINER 6309 strengthened (status 200).** `details.consumption`
   now carries the fourth receipted incident scenario: five epoch-261
   consumptions (Medibank personal-data exposure, dark-web publication, DP World
