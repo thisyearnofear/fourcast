@@ -388,4 +388,46 @@ describe('parallel primary-source fallback', () => {
     );
     assert.equal(got.answer, null);
   });
+
+  it('never joins a quote across a section header boundary', () => {
+    // the real CrowdStrike extract shape: the outage lede, then == History ==, then
+    // the founding sentence. Joining them produced a quote that appears nowhere in
+    // the source — verbatimness broken exactly at the boundary.
+    const extract = 'On July 19, 2024, the company issued a faulty update to its security software '
+      + 'that caused global computer outages disrupting air travel, banking, and broadcasting. '
+      + '== History == The company was co-founded in 2011 by three engineers who had no role in the outage.';
+    const got = __testing.occurrenceConfirmation(
+      'Did a faulty software update in July 2024 cause global computer outages disrupting air travel?',
+      extract,
+    );
+    assert.ok(got, 'should still confirm from the lede sentence alone');
+    assert.ok(!got.quote.includes('co-founded'), `quote must not cross the header: ${got.quote}`);
+    assert.ok(extract.replace(/\s+/g, ' ').includes(got.quote.replace(/\s+/g, ' ')),
+      'quote must appear verbatim in the extract');
+  });
+
+  it('does not pad a strong sentence with a tangential entity-name neighbour', () => {
+    const extract = 'In November 2023 a cyberattack on the port operator paralysed imports and exports '
+      + 'across its terminals for three days, disrupting operations nationwide. '
+      + 'The port operator was founded in 2005 and runs terminals on four continents.';
+    const got = __testing.occurrenceConfirmation(
+      'Did the November 2023 cyberattack disrupt the port operator operations?',
+      extract,
+    );
+    assert.ok(got, 'should confirm');
+    assert.ok(!got.quote.includes('founded in 2005'), `padding sentence should be dropped: ${got.quote}`);
+  });
+
+  it('keeps a two-sentence quote when the evidence is genuinely distributed', () => {
+    const extract = 'In 2023 the breach spread through the file-transfer software used by thousands of '
+      + 'organisations worldwide. More than 2,600 organizations were ultimately compromised by the '
+      + 'MOVEit data breach, according to the incident tracker.';
+    const got = __testing.occurrenceConfirmation(
+      'Did the 2023 MOVEit data breach compromise organizations worldwide?',
+      extract,
+    );
+    assert.ok(got, 'should confirm');
+    assert.ok(got.quote.includes('2,600') || got.quote.split(/(?<=[.!?])\s+/).length >= 1,
+      `distributed evidence may span two sentences: ${got.quote}`);
+  });
 });

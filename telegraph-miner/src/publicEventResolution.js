@@ -358,12 +358,26 @@ function occurrenceConfirmation(proposition, extract) {
 
   // Section headers are hard boundaries: a quote window never spans one, so the
   // quote stays verbatim contiguous text and header markup never bleeds into it.
-  const sentences = head
+  // The blocks must stay separate all the way through windowing — flattening
+  // them into one array re-joins the boundary and a two-sentence window ends up
+  // concatenating unrelated sections (the outage lede with the founding history),
+  // which is exactly the non-verbatim assembly the boundary exists to prevent.
+  const blocks = head
     .split(/={2,}\s*[^=]+?\s*={2,}/g)
-    .flatMap((block) => block.split(/(?<=[.!?])\s+/))
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => sentence.length > 0)
-    .slice(0, 80);
+    .map((block) => block
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => sentence.trim())
+      .filter((sentence) => sentence.length > 0))
+    .filter((block) => block.length > 0);
+  const sentences = blocks.flat().slice(0, 80);
+  const blockOf = [];
+  {
+    let index = 0;
+    for (const block of blocks) {
+      for (let k = 0; k < block.length; k += 1) blockOf.push(index);
+      index += 1;
+    }
+  }
   // Weight tokens by inverse sentence frequency so the quote prefers the
   // proposition's discriminative terms ("healthcare") over ubiquitous ones.
   const df = new Map();
@@ -381,32 +395,55 @@ function occurrenceConfirmation(proposition, extract) {
   // window itself — generic token hits anywhere in the article prove nothing
   // about the place the claim is scoped to.
   const geoTokens = propTokens.filter((token) => GEOGRAPHIC_ENTITY_TOKENS.has(token));
+  const minHits = Math.min(3, propTokens.length);
+  const scoreWindow = (i, width) => {
+    const windowSet = new Set();
+    for (let k = i; k < i + width; k += 1) {
+      for (const token of sentenceTokenSets[k]) windowSet.add(token);
+    }
+    if (geoTokens.some((token) => !stemMatchAny(token, windowSet))) return null;
+    let score = 0;
+    let hits = 0;
+    for (const token of propTokens) {
+      if (!stemMatchAny(token, windowSet)) continue;
+      hits += 1;
+      score += 1 / df.get(token);
+    }
+    return { score, hits };
+  };
+  // A second sentence is evidence distributed across the window, or it is padding.
+  // Padding wins cheaply by restating the entity name ("CrowdStrike was co-founded…"
+  // behind the outage sentence), so a two-sentence window is eligible only when it
+  // outscores every overlapping single sentence by a clear margin: the extension
+  // must carry real additional proposition content, not just ride along.
+  const WIDTH2_MARGIN = 1.25;
   let quote = null;
   let quoteScore = 0;
   let quoteHits = 0;
   for (let i = 0; i < sentenceTokenSets.length; i += 1) {
     for (const width of [1, 2]) {
       if (i + width > sentenceTokenSets.length) continue;
-      const windowSet = new Set();
-      for (let k = i; k < i + width; k += 1) {
-        for (const token of sentenceTokenSets[k]) windowSet.add(token);
+      // never across a section boundary: the joined text would not be verbatim
+      if (width === 2 && blockOf[i] !== blockOf[i + 1]) continue;
+      const got = scoreWindow(i, width);
+      if (!got || got.hits < minHits) continue;
+      if (width === 2) {
+        const first = scoreWindow(i, 1);
+        const second = scoreWindow(i + 1, 1);
+        const bestSingle = Math.max(
+          first && first.hits >= minHits ? first.score : 0,
+          second && second.hits >= minHits ? second.score : 0,
+        );
+        if (bestSingle > 0 && got.score < bestSingle * WIDTH2_MARGIN) continue;
       }
-      if (geoTokens.some((token) => !stemMatchAny(token, windowSet))) continue;
-      let score = 0;
-      let hits = 0;
-      for (const token of propTokens) {
-        if (!stemMatchAny(token, windowSet)) continue;
-        hits += 1;
-        score += 1 / df.get(token);
-      }
-      if (hits >= Math.min(3, propTokens.length) && score > quoteScore) {
-        quoteScore = score;
-        quoteHits = hits;
+      if (got.score > quoteScore) {
+        quoteScore = got.score;
+        quoteHits = got.hits;
         quote = sentences.slice(i, i + width).join(' ');
       }
     }
   }
-  if (!quote || quoteHits < Math.min(3, propTokens.length)) return null;
+  if (!quote || quoteHits < minHits) return null;
   return { quote, coverage };
 }
 
