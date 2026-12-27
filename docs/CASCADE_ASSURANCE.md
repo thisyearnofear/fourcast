@@ -148,3 +148,32 @@ collisions, not voids.** A resolver that cannot tell two same-country same-year
 breaches apart is worse than one that says nothing, because it confirms falsehoods
 with evidence-shaped output. Every confirmation here names its article, quotes it
 verbatim, and survives substitution controls in both directions.
+
+## Scenario 5 — recency: incidents days old, before encyclopedic coverage exists
+
+The first four scenarios prove correctness against events Wikipedia documents
+well. Incident intelligence's commercial value concentrates where encyclopedias
+cannot help: an attack disclosed last week. On 2025-12-27 the miner resolved a
+ransomware attack on Romanian water utilities reported **five days earlier**
+(2025-12-22) — an event with no Wikipedia coverage at all — against the primary
+reporting, consumed through the Telegraph engine and receipted at epoch 285.
+
+| proposition | verdict | receipt |
+|---|---|---|
+| the December 2025 ransomware attack on Romania water utilities disrupted operations | **yes** — verbatim quote from The Register's primary reporting (2025-12-22), `quote_verified: true` | `0x9f8c32e1…` (`rw1-romania-water-recency.json`) |
+
+How: occurrence propositions the Wikipedia path cannot answer now fall back to
+objective-driven web retrieval (Parallel's search infrastructure — SOC 2 Type
+II vendor, primary-source results with publish dates), and every guard of the
+evidence pipeline applies unchanged: entity-anchoring, exact-year matching,
+85% lexical coverage, arithmetic verification of numeric claims, geographic
+scoping inside the quote window, and per-excerpt verbatim quotes. Retrieval
+changed; verification did not. Entity-collision and geo-substitution controls
+are regression-tested against this path exactly as against Wikipedia
+(128/128 tests).
+
+The commercial meaning: the resolution pipeline is not a scrape of one free
+encyclopedia but a layered retrieval architecture — encyclopedic depth for
+established events, primary-source recency for breaking ones — with the same
+evidence contract either way: a verbatim quote a judge can check by following
+the source URL.

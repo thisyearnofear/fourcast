@@ -1,0 +1,66 @@
+{
+  "schema": "cascade-assurance-consumption/v1",
+  "generated_at": "2026-12-27T02:16:20.186Z",
+  "miner_id": "6309",
+  "label": "rw1-romania-water-recency",
+  "request": {
+    "url": "https://devnode.telegraphprotocol.com/engine/v1/ask/6309",
+    "body": {
+      "method": "GET",
+      "endpoint": "/event-outcome",
+      "payload": {
+        "event": "Did the December 2025 ransomware attack on Romania water utilities disrupt operations?"
+      }
+    },
+    "nonce": "cascade-a6639cd1-332c-4a37-ba56-5dc9e1428338"
+  },
+  "telegraph": {
+    "status": 200,
+    "cost_usd": 0.01,
+    "duration_ms": 1841,
+    "miner_name": "Fourcast Settlement Reader",
+    "signal_hash": "0x7da7603bae4e49e0fc41bc55a8f121f94de5093c5b7fd5865a230053028a0ee7",
+    "payment_receipt": {
+      "receipt_hash": "0x9f8c32e15dde74b46abfe103727723894b3bef71edd149704e38f56fc455cfa3",
+      "rail": "escrow",
+      "payer": "0x8a1b6f62769318c4303a10b195c6f7073dee4d2e",
+      "miner": "6309",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "amount_uusdc": "10000",
+      "epoch_id": 285,
+      "settlement": "epoch",
+      "chain": "telegraph",
+      "timestamp": 1798337780
+    }
+  },
+  "result": {
+    "as_of": "2026-12-27T02:16:19.961Z",
+    "event": "Did the December 2025 ransomware attack on Romania water utilities disrupt operations?",
+    "evidence": {
+      "coverage": 0.857,
+      "publish_date": "2025-12-22",
+      "quote": "The DNSC confirmed that hydrotechnical operations were continuing as normal and are being operated locally by on-site staff. The attack is being described as ransomware , but authorities did not specify what group was behind it, although they did confirm that files were encrypted, and the attackers left ransom notes demanding that Romanian Waters begins negotiations within seven days.",
+      "quote_verified": true,
+      "relevance": 0.778,
+      "source": "parallel",
+      "title": "1,000 systems pwned in Romanian Waters ransomware attack",
+      "trust_boundary": "The quote proves that the cited source contains this outcome sentence; it does not independently prove the underlying real-world claim.",
+      "type": "public_record_explicit_outcome",
+      "url": "https://www.theregister.com/security/2025/12/22/1000-systems-pwned-in-romanian-waters-ransomware-attack/2479597"
+    },
+    "market": null,
+    "outcome": "yes",
+    "proof": null,
+    "resolved": true,
+    "resolved_at": null,
+    "resolved_yes": true,
+    "settlement_status": "resolved",
+    "sources": [
+      "https://www.theregister.com/security/2025/12/22/1000-systems-pwned-in-romanian-waters-ransomware-attack/2479597"
+    ],
+    "summary": "The DNSC confirmed that hydrotechnical operations were continuing as normal and are being operated locally by on-site staff. The attack is being described as ransomware , but authorities did not specify what group was behind it, although they did confirm that files were encrypted, and the attackers left ransom notes demanding that Romanian Waters begins negotiations within seven days. Source: 1,000 systems pwned in Romanian Waters ransomware attack.",
+    "verified": false,
+    "winner": null
+  },
+  "http_error": null
+}
