@@ -14,7 +14,7 @@ relying on them.
 |---|---:|---|---|---|
 | Gensyn Delphi Evidence-Mining | 2026-12-11 17:00 UTC | 🔴 final day | transformers v5.28.0+ release race (pre-authorized watcher, cutoff 12-11 16:00 UTC); sync final ledger after close | podium out of reach (leader $71.85 confirmed, 2,439 entrants); bounty-quality evidence still unproven |
 | Telegraph Season II (H2) | Form submitted 2026-12-06; provisional notices from 2026-12-09, each with its own 72 h appeal | ✅ submitted, awaiting provisional notice | check Anjoman dashboard + submission email + Discord for the individual provisional-result notice; appeal any factual/scoring error within 72 h of it | results are sent per participant, not posted publicly; miner 6309 verified `active` + `EVENT_OUTCOME_RESOLUTION_GENERAL` approved 3/5 (routable) on 2026-12-11 |
-| Telegraph Season II Part 2 + Cascade | Part 2: 2027-01-01 23:59 UTC; Cascade initial target: 2026-12-25 | 🔴 active | all 26 entries filed 2026-12-23; watches: network review of 11 quarantined eval rows, miner-6898 validation, post-demo entry fold-in | entries filed and verified server-side; verify tab merged into production Cascade app (PR Ritapossible/AdversarialEval#6) for the 2026-12-25 demo; 16 receipted resolutions across four incidents epochs 258-261; miner adversarially hardened, 128/128 tests |
+| Telegraph Season II Part 2 + Cascade | Part 2: 2027-01-01 23:59 UTC; Cascade initial target: 2026-12-25 | 🔴 active | all 26 entries filed 2026-12-23; watches: network review of 11 quarantined eval rows, miner-6898 validation, post-demo entry fold-in | entries filed and verified server-side; verify tab merged into production Cascade app (PR Ritapossible/AdversarialEval#6) for the 2026-12-25 demo; 16 receipted resolutions across four incidents epochs 258-261; miner adversarially hardened + primary-source recency fallback (epoch-285 receipted), 128/128 tests |
 | NEAR HACKATHON | 2026-11-14 23:59 UTC | ✅ submitted | judging closed 2026-11-18; results not publicly listed (checked 2026-12-11) — watch @NEARProtocol + submission email | no blocker |
 | Total Recall / Walrus Memory | 2026-11-10 17:00 UTC | ✅ submitted | archive after results | no blocker |
 | Dev3pack Global | 2026-11-29 07:00 UTC | ⚪ closed without entry | none | deadline passed; no in-window feature/video completed |
@@ -165,11 +165,16 @@ relying on them.
 - **Adversarial hardening 2026-12-23/24:** incident-collision robustness —
   entity-anchoring (same-country same-year substitution fixed), geo-scoping
   enforced inside evidence windows, entity-directed retrieval, curated verb
-  families, list-articles excluded as evidence sources. 122/122 tests.
+  families, list-articles excluded as evidence sources. tests then; 128/128 now.
   Medibank/DP World scenario receipted at epoch 261: five consumptions, correct
   discrimination in both directions (`docs/evidence/cascade-incidents/`).
 - **Sports pairs live:** TxLINE subscription renewed through 2027-01-20 (same
   wallet, third renewal), warm path verified pulling full fixture sets.
+- **Primary-source recency 2026-12-27:** occurrence resolution now falls back
+  to objective-driven web retrieval (Parallel) where Wikipedia has no coverage —
+  same verification guards, verbatim per-excerpt quotes. Receipted live: a
+  ransomware attack disclosed 2026-12-22 resolved 2026-12-27 (epoch 285,
+  `rw1-romania-water-recency.json`). 128/128 tests.
 - **Network position improved:** independent receipted consumption now spans
   16 resolutions across four cyber incidents at epochs 258-261 plus the MCP
   verification pair — the "4 requests served" weakness noted on 2026-12-22 is
