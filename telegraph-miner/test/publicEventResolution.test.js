@@ -273,3 +273,119 @@ describe('entity anchoring', () => {
     assert.equal(__testing.entityProminentIn('Medibank', medibankLike, __testing.propositionEntities(proposition)), true);
   });
 });
+
+function routingMock({ parallelResults = [] }) {
+  return async (url) => {
+    if (String(url).startsWith('https://api.parallel.ai/')) {
+      return jsonResponse({ search_id: 'test', results: parallelResults });
+    }
+    const params = new URL(url).searchParams;
+    if (params.get('list') === 'search') return jsonResponse({ query: { search: [] } });
+    if (params.get('prop') === 'extracts') return jsonResponse({ query: { pages: {} } });
+    throw new Error(`unexpected request: ${url}`);
+  };
+}
+
+const MEDIBANK_PARALLEL = [{
+  url: 'https://www.medibank.com.au/livebetter/newsroom/post/medibank-cybercrime-update',
+  title: 'Medibank cybercrime update | Medibank Newsroom',
+  publish_date: '2022-11-06',
+  excerpts: [
+    'Medibank will not pay any ransom demand for this data theft. Medibank updates what customer information it believes has been accessed and stolen by the criminal.',
+    'In 2022 Medibank confirmed the criminal had accessed the personal data of 9.7 million customers in the data breach. The exposed personal data of millions of customers included names, dates of birth and contact details.',
+  ],
+}];
+
+describe('parallel primary-source fallback', () => {
+  it('resolves an occurrence Wikipedia has no article for, from primary-source excerpts', async () => {
+    const got = await resolvePublicEvent(
+      'Did the 2022 Medibank data breach expose the personal data of millions of customers?',
+      { fetchImpl: routingMock({ parallelResults: MEDIBANK_PARALLEL }), parallelKey: 'test-key' },
+    );
+    assert.equal(got.answer.outcome, 'yes');
+    assert.equal(got.answer.source, 'parallel');
+    assert.equal(got.answer.evidence.type, 'parallel_primary_source_occurrence');
+    assert.equal(got.answer.evidence.quote_verified, true);
+    assert.equal(got.answer.sources[0], MEDIBANK_PARALLEL[0].url);
+    assert.equal(got.answer.evidence.publish_date, '2022-11-06');
+    assert.equal(got.metadata.settlement_source, 'parallel_public_record');
+  });
+
+  it('still fails closed on the entity collision: Optus evidence never resolves a Medibank proposition', async () => {
+    const optusResults = [{
+      url: 'https://example.com/optus-breach',
+      title: 'Optus data breach update',
+      publish_date: '2022-10-01',
+      excerpts: [
+        'In 2022 Optus confirmed the breach exposed the personal data of millions of customers. Attackers accessed names, dates of birth and identity documents in the data breach.',
+      ],
+    }];
+    const got = await resolvePublicEvent(
+      'Did the 2022 Medibank data breach expose the personal data of millions of customers?',
+      { fetchImpl: routingMock({ parallelResults: optusResults }), parallelKey: 'test-key' },
+    );
+    assert.equal(got.answer, null);
+    assert.equal(got.metadata.error, 'absent_public_record');
+  });
+
+  it('still fails closed on geographic substitution', async () => {
+    const australiaResults = [{
+      url: 'https://example.com/dp-world-australia',
+      title: 'DP World cyberattack halts Australian ports',
+      publish_date: '2023-11-11',
+      excerpts: [
+        'In November 2023 a cyberattack on DP World disrupted port operations across Australia. DP World manages container terminals in Sydney, Melbourne, Brisbane and Fremantle.',
+      ],
+    }];
+    const got = await resolvePublicEvent(
+      'Did the November 2023 DP World cyberattack disrupt port operations in New Zealand?',
+      { fetchImpl: routingMock({ parallelResults: australiaResults }), parallelKey: 'test-key' },
+    );
+    assert.equal(got.answer, null);
+  });
+
+  it('verifies comparative numeric claims arithmetically against the excerpt', async () => {
+    const got = await resolvePublicEvent(
+      'Did the 2022 Medibank data breach expose the personal data of more than 9 million customers?',
+      { fetchImpl: routingMock({ parallelResults: MEDIBANK_PARALLEL }), parallelKey: 'test-key' },
+    );
+    assert.equal(got.answer.outcome, 'yes');
+    const fails = await resolvePublicEvent(
+      'Did the 2022 Medibank data breach expose the personal data of more than 10 million customers?',
+      { fetchImpl: routingMock({ parallelResults: MEDIBANK_PARALLEL }), parallelKey: 'test-key' },
+    );
+    assert.equal(fails.answer, null);
+  });
+
+  it('skips parallel entirely without a key and for contest propositions', async () => {
+    const noKey = await resolvePublicEvent(
+      'Did the 2022 Medibank data breach expose the personal data of millions of customers?',
+      { fetchImpl: routingMock({ parallelResults: MEDIBANK_PARALLEL }), parallelKey: null },
+    );
+    assert.equal(noKey.answer, null);
+    const contest = await resolvePublicEvent(
+      'Did Carlos Alcaraz win the 2024 Wimbledon men singles title?',
+      { fetchImpl: routingMock({ parallelResults: MEDIBANK_PARALLEL }), parallelKey: 'test-key' },
+    );
+    assert.equal(contest.answer, null);
+  });
+
+  it('keeps quotes verbatim within one excerpt, never assembled across boundaries', async () => {
+    const splitResults = [{
+      url: 'https://example.com/split',
+      title: 'Medibank breach report',
+      publish_date: '2022-11-06',
+      excerpts: [
+        'In 2022 the Medibank data breach was a major incident for the health insurer.',
+        'The personal data of millions of customers was exposed, though details emerged slowly.',
+      ],
+    }];
+    // neither excerpt alone carries the full proposition — must not resolve by
+    // stitching token coverage across two disjoint chunks
+    const got = await resolvePublicEvent(
+      'Did the 2022 Medibank data breach expose the personal data of millions of customers?',
+      { fetchImpl: routingMock({ parallelResults: splitResults }), parallelKey: 'test-key' },
+    );
+    assert.equal(got.answer, null);
+  });
+});

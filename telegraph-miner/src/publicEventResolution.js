@@ -682,13 +682,98 @@ export async function resolveFromWikipedia(event, fetchImpl = fetch) {
   return null;
 }
 
+const PARALLEL_API = 'https://api.parallel.ai/v1beta/search';
+
+/**
+ * Objective-driven web retrieval (Parallel). The search backend does its own
+ * query formulation from the proposition itself, which is the recall gap the
+ * Wikipedia path cannot close: incidents documented in primary sources
+ * (company newsroom statements, wire reporting) rather than in encyclopedia
+ * articles. Results arrive with verbatim excerpts and publish dates, so the
+ * same coverage, entity-anchor, quote-window and arithmetic guards apply
+ * unchanged — the retrieval changes, the verification does not.
+ */
+async function parallelSearch(objective, key, fetchImpl = fetch) {
+  if (!key) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 9000);
+  try {
+    const res = await fetchImpl(PARALLEL_API, {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ objective, max_results: 5 }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`parallel http ${res.status}`);
+    const body = await res.json();
+    return Array.isArray(body?.results) ? body.results : null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Resolve an occurrence proposition against Parallel-retrieved primary
+ * sources. Every guard of the Wikipedia path applies: relevance, entity
+ * prominence, exact years, coverage, arithmetic, geographic scoping. Each
+ * excerpt is verified on its own so a quote is always verbatim contiguous
+ * text of one real chunk, never assembled across excerpt boundaries.
+ */
+export async function resolveFromParallel(event, { key = process.env.PARALLEL_API_KEY, fetchImpl = fetch } = {}) {
+  const question = String(event || '').trim();
+  if (question.length < 12) return null;
+  const proposition = occurrenceProposition(question);
+  if (!proposition || claimedSubject(question)) return null;
+
+  const results = await parallelSearch(question, key, fetchImpl);
+  if (!results?.length) return null;
+
+  const anchors = propositionEntities(proposition);
+  for (const result of results) {
+    const title = String(result?.title || '');
+    const url = String(result?.url || '');
+    const excerpts = (Array.isArray(result?.excerpts) ? result.excerpts : [])
+      .map((excerpt) => compactWhitespace(String(excerpt || '')))
+      .filter((excerpt) => excerpt.length > 80);
+    if (!url || !excerpts.length) continue;
+    const joined = excerpts.join(' ');
+    const relevance = pageRelevance(question, title, joined);
+    if (relevance < 0.34) continue;
+    if (!entityProminentIn(title, joined.slice(0, 12000), anchors)) continue;
+    for (const excerpt of excerpts) {
+      const confirmation = occurrenceConfirmation(proposition, excerpt);
+      if (!confirmation) continue;
+      return {
+        outcome: 'yes',
+        resolved: true,
+        resolved_yes: true,
+        winner: null,
+        resolved_at: null,
+        sources: [url],
+        summary: `${confirmation.quote} Source: ${title || url}.`,
+        evidence: {
+          type: 'parallel_primary_source_occurrence',
+          title,
+          url,
+          publish_date: result.publish_date || null,
+          quote: confirmation.quote,
+          quote_verified: excerpt.includes(compactWhitespace(confirmation.quote)),
+          relevance: Number(relevance.toFixed(3)),
+          coverage: Number(confirmation.coverage.toFixed(3)),
+        },
+      };
+    }
+  }
+  return null;
+}
+
 /**
  * Resolve a broad public-event proposition and shape it like the miner's other
  * EVENT_OUTCOME_RESOLUTION answers. This remains evidence, not cryptographic
  * verification: `verified` is always false and the source URL is carried with
  * the answer.
  */
-export async function resolvePublicEvent(question, { fetchImpl = fetch } = {}) {
+export async function resolvePublicEvent(question, { fetchImpl = fetch, parallelKey = process.env.PARALLEL_API_KEY } = {}) {
   let outcome;
   try {
     outcome = await resolveFromWikipedia(question, fetchImpl);
@@ -700,6 +785,23 @@ export async function resolvePublicEvent(question, { fetchImpl = fetch } = {}) {
         message: `Public-record outcome lookup failed closed: ${err.message}`,
       },
     };
+  }
+
+  let source = 'wikipedia';
+  if (!outcome && parallelKey) {
+    // Wikipedia draws blank exactly where its corpus is thin: incidents covered
+    // by primary sources but not yet (or never) encyclopedically. Retrieval
+    // failure here is not an error of the resolution — fall through to the
+    // same fail-closed outcome as before rather than erroring the request.
+    try {
+      const parallelOutcome = await resolveFromParallel(question, { key: parallelKey, fetchImpl });
+      if (parallelOutcome) {
+        outcome = parallelOutcome;
+        source = 'parallel';
+      }
+    } catch {
+      // retrieval backend unreachable — fail closed as before
+    }
   }
 
   if (!outcome) {
@@ -722,7 +824,7 @@ export async function resolvePublicEvent(question, { fetchImpl = fetch } = {}) {
     resolved_yes: outcome.resolved_yes,
     resolved_at: outcome.resolved_at,
     sources: outcome.sources,
-    source: 'wikipedia',
+    source,
     verified: false,
     proof_available: false,
     proof: null,
@@ -742,10 +844,10 @@ export async function resolvePublicEvent(question, { fetchImpl = fetch } = {}) {
   return {
     answer,
     metadata: {
-      source: 'wikipedia',
+      source,
       verification: 'none',
       resolution_status: RECONCILE_STATUS.SETTLED,
-      settlement_source: 'wikipedia_public_record',
+      settlement_source: `${source}_public_record`,
       expectation_source: null,
     },
   };
