@@ -58,6 +58,18 @@ for the miners; `model-economy` for the adapter and eval rows.
   at epoch 285 on 3 served requests (field mostly scores 0). The entry's honest
   "validation inconclusive" caveat replaced with the validated, scored standing.
 
+- **2026-12-27 — MINER 6309 accuracy-corrected (status 200, v3 edit).**
+  Three corrections in one operator-signed edit: (1) "validation approved"
+  removed — the node grades the December requalification 2 of 5, state
+  "rejected" (still active/routable and serving), so the entry now says
+  strictly "active and routable since Season II Part 1"; independent
+  receipted verifications remain the evidence. (2) Test counts 128 -> 131
+  after the quote-selection fix (verbatim quotes never span section headers;
+  tangential padding sentences dropped — regression-tested). (3) The
+  publicSummary recency misframe ("incidents days old") corrected to the
+  accurate framing: primary-source retrieval where encyclopedic coverage
+  does not exist, breaking incidents and the long tail alike. Payload
+  archived in `~/.telegraph/edit-6309.html` (v3).
 - **2026-12-27 — MINER 6309 strengthened again (status 200).** Primary-source
   capability: occurrence resolution now falls back to objective-driven
   retrieval (Parallel) where Wikipedia has no coverage — same verification
