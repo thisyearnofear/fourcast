@@ -98,6 +98,8 @@ exact business-operations consequences the enterprise customer asks about.
 | the breach exposed passport and driving licence numbers | **yes** | `0xc892fa22…` |
 | the breach was caused by a state-sponsored hacking group *(fabricated premise)* | **unresolved** — fail-closed | `0xd27f2758…` |
 
+**Do not combine the Optus records.** The [September 2022 data breach](https://www.oaic.gov.au/news/media-centre/oaic-statement-on-optus-data-breach) and the [8 November 2023 network outage](https://www.infrastructure.gov.au/media-communications/phone/review-optus-outage-8-november-2023) are different events. The historical Cognivern example in [teq-faithful-fixed.json](evidence/cascade-incidents/teq-faithful-fixed.json) repeats a misdated outage prompt. Its 9.8 checks a three-group answer format, not the incident date, the word limit or the truth of the impact claims. Do not use it as an incident source. Local regression tests now check conflicting incident years and strict numeric thresholds in the cited text. They are not new network deliveries.
+
 The ransomware-attack control is the demonstration that matters most: the outage article
 discusses ransomware-adjacent topics in depth, yet the resolver declines to confirm a
 premise the record does not state. Coverage of topical words is not confirmation —

@@ -212,6 +212,32 @@ describe('occurrence-proposition resolution', () => {
     assert.equal(got.outcome, 'no');
   });
 
+  it('does not use the breach year for a later service outage', async () => {
+    const page = { title: 'Optus', extract: 'The Optus data breach in 2022 exposed customer records. In 2023 the Optus network outage interrupted mobile services for customers across Australia.' };
+    const ask = (year) => resolveFromWikipedia(`Did the ${year} Optus network outage interrupt mobile services for customers across Australia?`, wikiMock(page));
+    assert.equal(await ask(2022), null);
+    const ok = await ask(2023);
+    assert.equal(ok.outcome, 'yes');
+    assert.match(ok.evidence.quote, /In 2023/);
+    assert.doesNotMatch(ok.evidence.quote, /2022/);
+  });
+
+  it('requires a strict threshold to be exceeded in the cited incident', async () => {
+    const ask = (op, extract) => resolveFromWikipedia(`Did Harbour Couriers delay ${op} 500 parcels after the 2024 outage?`, wikiMock({ title: 'Harbour Couriers', extract }));
+    const equal = 'In 2024 Harbour Couriers delayed 500 parcels after the outage.';
+    for (const op of ['more than', 'over', 'exceeding']) assert.equal(await ask(op, equal), null);
+    assert.equal((await ask('at least', equal)).outcome, 'yes');
+    assert.equal((await ask('more than', equal.replace('500', '501'))).outcome, 'yes');
+    assert.equal((await ask('more than', equal.replace('500', 'over 500'))).outcome, 'yes');
+    for (const phrase of ['at least 500', 'fewer than 700', 'no more than 700', 'up to 700', 'about 700']) {
+      assert.equal(await ask('more than', equal.replace('500', phrase)), null, phrase);
+    }
+    assert.equal(await ask('more than', 'In 2024 Harbour Couriers delayed 10 parcels after the outage. The unrelated depot held 700 parcels.'), null);
+    assert.equal(await ask('more than', 'In 2024 Harbour Couriers delayed parcels after the outage. The unrelated depot held 700 parcels.'), null);
+    assert.equal(await ask('more than', 'In 2024 Harbour Couriers delayed 10 parcels after the outage. In 2023 Harbour Couriers delayed 700 parcels.'), null);
+    assert.equal(await ask('more than', 'In 2024 Harbour Couriers delayed 10 parcels after the outage. == Other business == The unrelated depot held 700 parcels.'), null);
+  });
+
   it('numeric claim confirmation unit-tests', () => {
     assert.equal(
       __testing.numericClaimsConfirmed(
@@ -430,4 +456,5 @@ describe('parallel primary-source fallback', () => {
     assert.ok(got.quote.includes('2,600') || got.quote.split(/(?<=[.!?])\s+/).length >= 1,
       `distributed evidence may span two sentences: ${got.quote}`);
   });
+
 });

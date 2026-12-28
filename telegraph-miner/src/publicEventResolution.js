@@ -292,23 +292,29 @@ function parseScaledNumber(raw, scale) {
  */
 function numericClaimsConfirmed(proposition, head) {
   const claims = [];
-  const claimRe = /(?:more than|over|at least|exceeding)\s+([\d,]+(?:\.\d+)?)\s*(million|billion|thousand)?\s+([a-z]+)/gi;
+  const claimRe = /\b(more than|over|at least|exceeding)\s+([\d,]+(?:\.\d+)?)\s*(million|billion|thousand)?\s+([a-z]+)/gi;
   let match;
   while ((match = claimRe.exec(proposition))) {
-    claims.push({ threshold: parseScaledNumber(match[1], match[2]), unit: match[3].toLowerCase() });
+    claims.push({ inclusive: match[1].toLowerCase() === 'at least', threshold: parseScaledNumber(match[2], match[3]), unit: match[4].toLowerCase() });
   }
   if (!claims.length) return true;
 
   const numbers = [];
-  const numRe = /([\d,]+(?:\.\d+)?)\s*(million|billion|thousand)?\s+([a-z]+)/gi;
+  const numRe = /\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(million|billion|thousand)?\s+([a-z]+)/gi;
   while ((match = numRe.exec(head))) {
-    const value = parseScaledNumber(match[1], match[2]);
-    if (value != null) numbers.push({ value, unit: match[3].toLowerCase() });
+    const prefix = head.slice(0, match.index).trimEnd();
+    const bounded = /(?:\b(?:under|below|up to|at most|fewer than|less than|no more than|not more than|not over|not exceeding|nearly|almost|about|around|roughly|approximately|estimated|between|from|not|only up to)|[<>~≤≥–-])$/i.test(prefix);
+    const strict = /\b(?:more than|over|exceeding)$/i.test(prefix);
+    numbers.push({ value: parseScaledNumber(match[1], match[2]), unit: match[3].toLowerCase(), strict, bounded });
   }
 
   return claims.every((claim) => {
-    const unitStem = claim.unit.slice(0, 5);
-    return numbers.some((row) => row.unit.slice(0, 5) === unitStem && row.value >= claim.threshold);
+    // Do not pick the biggest same-unit number from an ambiguous passage.
+    const matching = numbers.filter((row) => row.unit.replace(/s$/, '') === claim.unit.replace(/s$/, ''));
+    if (matching.length !== 1 || claim.threshold == null) return false;
+    const [row] = matching;
+    if (row.value == null || row.bounded) return false;
+    return row.value > claim.threshold || (row.value === claim.threshold && (claim.inclusive || row.strict));
   });
 }
 
@@ -348,13 +354,14 @@ function occurrenceConfirmation(proposition, extract) {
   if (propTokens.length < 3) return null;
 
   const years = proposition.match(/\b(?:19|20)\d{2}\b/g) || [];
-  if (years.some((year) => !head.includes(year))) return null;
+  const articleYears = new Set(head.match(/\b(?:19|20)\d{2}\b/g) || []);
+  if (years.some((year) => !articleYears.has(year))) return null;
+  const competingYear = years.length > 0 && [...articleYears].some((year) => !years.includes(year));
 
   const hayTokens = new Set(tokens(head));
   const hits = propTokens.filter((token) => stemMatchAny(token, hayTokens));
   const coverage = hits.length / propTokens.length;
   if (coverage < 0.85) return null;
-  if (!numericClaimsConfirmed(proposition, head)) return null;
 
   // Section headers are hard boundaries: a quote window never spans one, so the
   // quote stays verbatim contiguous text and header markup never bleeds into it.
@@ -396,7 +403,22 @@ function occurrenceConfirmation(proposition, extract) {
   // about the place the claim is scoped to.
   const geoTokens = propTokens.filter((token) => GEOGRAPHIC_ENTITY_TOKENS.has(token));
   const minHits = Math.min(3, propTokens.length);
+  const quantitative = /\b(?:more than|over|at least|exceeding)\s+\d/i.test(proposition);
   const scoreWindow = (i, width) => {
+    // An article can describe several incidents. Neither a date nor a count elsewhere in it supports this quote.
+    const windowText = sentences.slice(i, i + width).join(' ');
+    if (competingYear) {
+      const dates = windowText.match(/\b(?:19|20)\d{2}\b/g) || [];
+      if (dates.some((d) => !years.includes(d)) || years.some((y) => !dates.includes(y))) return null;
+    }
+    if (quantitative) {
+      // The figure needs its own supporting sentence, not just an adjacent reference to the incident.
+      if (!numericClaimsConfirmed(proposition, windowText)) return null;
+      const supports = sentences.slice(i, i + width).some((sentence, offset) =>
+        numericClaimsConfirmed(proposition, sentence)
+        && propTokens.filter((token) => stemMatchAny(token, sentenceTokenSets[i + offset])).length >= minHits);
+      if (!supports) return null;
+    }
     const windowSet = new Set();
     for (let k = i; k < i + width; k += 1) {
       for (const token of sentenceTokenSets[k]) windowSet.add(token);
@@ -409,6 +431,7 @@ function occurrenceConfirmation(proposition, extract) {
       hits += 1;
       score += 1 / df.get(token);
     }
+    if (competingYear && hits < Math.ceil(propTokens.length * 0.85)) return null;
     return { score, hits };
   };
   // A second sentence is evidence distributed across the window, or it is padding.
