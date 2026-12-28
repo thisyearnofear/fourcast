@@ -1923,8 +1923,8 @@ export default function EdgeBoardClient({ initialData = null, initialTheses = []
             <span
               className="fc-kicker inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px]"
               style={{
-                color: 'var(--color-warn, #fbbf24)',
-                background: 'color-mix(in oklab, var(--color-warn, #fbbf24) 12%, transparent)',
+                color: 'var(--color-sealed)',
+                background: 'color-mix(in oklab, var(--color-sealed) 12%, transparent)',
               }}
               title={data.preview ? 'Static snapshot — no live provider key configured' : 'Live fallback provider'}
             >

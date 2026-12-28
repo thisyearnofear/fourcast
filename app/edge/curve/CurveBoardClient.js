@@ -111,7 +111,7 @@ export default function CurveBoardClient({ initialIds = null }) {
                   key={i}
                   points={pts}
                   fill="none"
-                  stroke={i === 0 ? 'var(--color-accent, #7dd3fc)' : 'currentColor'}
+                  stroke={i === 0 ? 'var(--color-accent)' : 'currentColor'}
                   strokeOpacity={i === 0 ? 0.95 : 0.4}
                   strokeWidth={i === 0 ? 2.5 : 1.5}
                   strokeDasharray={i === 1 ? '5 4' : undefined}
@@ -119,7 +119,7 @@ export default function CurveBoardClient({ initialIds = null }) {
               ))}
               {chart.points.map((p, i) => (
                 <g key={p.window}>
-                  <circle cx={chart.x(i)} cy={chart.y(p.podReturnPct ?? 0)} r={3.5} fill="var(--color-accent, #7dd3fc)" />
+                  <circle cx={chart.x(i)} cy={chart.y(p.podReturnPct ?? 0)} r={3.5} fill="var(--color-accent)" />
                   <text x={chart.x(i)} y={chart.H - 8} textAnchor="middle" fontSize={10} fill="currentColor" fillOpacity={0.6}>{p.window}</text>
                   <text x={chart.x(i)} y={chart.y(p.podReturnPct ?? 0) - 8} textAnchor="middle" fontSize={10} fill="currentColor" fillOpacity={0.8}>
                     {fmtPct(p.podReturnPct)}
@@ -171,8 +171,8 @@ export default function CurveBoardClient({ initialIds = null }) {
                       style={{
                         width: `${Math.min(100, Math.abs(t.meanReturnPct ?? 0) * 4)}%`,
                         background: (t.meanReturnPct ?? 0) >= 0
-                          ? 'color-mix(in oklab, #34d399 70%, transparent)'
-                          : 'color-mix(in oklab, #f87171 70%, transparent)',
+                          ? 'color-mix(in oklab, var(--color-accent) 70%, transparent)'
+                          : 'color-mix(in oklab, var(--color-breach) 70%, transparent)',
                       }}
                     />
                   </div>

@@ -1,5 +1,22 @@
 # Cascade assurance layer — receipted walkthrough
 
+## Cascade field check, 28 December 2026
+
+The [community integration](https://github.com/ace-coderr/telegraph-cascade/pull/27)
+ran locally against live Telegraph escrow. Fourcast 6309 returned a matching
+passage about Endeavour Group's affected systems. The article quotes the
+[10 December ASX notice](https://announcements.asx.com.au/asxpdf/20261210/pdf/077phyf9nbjsc8.pdf),
+not an independent source. Trading continued and the company reported no
+material financial impact at that date. Cognivern checked the wording only.
+
+[Redacted trial results and receipts](https://github.com/thisyearnofear/telegraph-cascade/blob/acabcf5cec82ff1b8957d88915f43bc5bd2521ae/docs/cascade-trial-296.json)
+include Fourcast's 0.01 test USDC receipt (epoch 296, prefix `0x1960b9fa`).
+The four calls totalled 0.04 test USDC. Public block inclusion was pending
+at capture. This was a team-run trial, not independent customer usage or a
+production deployment of Cascade.
+
+## MOVEit walkthrough
+
 **Date:** 2026-12-23 · **Network:** Telegraph testnet · **Epoch:** 258
 **Scenario:** the 2023 MOVEit/CL0P supply-chain campaign — the canonical example of a
 cyber incident whose consequences spread across industries, regions and balance sheets.

@@ -24,6 +24,9 @@ assignment). Nothing in this file is a commitment until the lead says so.
 |---|---|---|---|---|---|---|---|
 | `/` | yes | A spine | Hero keeps receipt, NEAR mandate, and Canton private visible. Reading mode and `?lens=` only promote one CTA. Below it, watched receipts are rechecked. Opt-in Web Push is delivered after the tab closes (iPhone: Home Screen first). A receipt can be judged (holds / doesn’t) and that vote is what a share repeats | Promoted lens, both others stay linked | C (audit) / A (if editing) | G1–G6 ? · G7 ? | 2026-11-12 |
 | `/arena` | yes | A spine | The agent's decisions, positions, calibration — three lanes: Ledger \| Mandate \| Memory | *(none — read surface; the Memory lane's two buttons are spend-gated reads, not CTAs)* | **A** | G1 ✓ (CalibrationCurve's 12 raw literals moved to named tokens, 21 Oct) · G2 ✓ · G3 ✓ · G5 ✓ (mechanical — `BUDGET['/arena'] = 0`) · G4 ? · G6 ? · G7 ? | 2026-10-21 mech. |
+| `/edge` | yes | B | Compare trader signals and inspect the evidence for a verdict | *Share verdict* | Unassigned | G1-G6 ? | - |
+| `/edge/curve` | yes | B | Compare a trader basket with the median position and see individual contributions | *Load* | Unassigned | G1-G6 ? | - |
+| `/edge/pod` | yes | B | Choose three to five traders and inspect overlapping positions | *Search* | Unassigned | G1-G6 ? | - |
 | `/signals` | yes | A spine | Publish a signal; the paid premium tier | *Publish signal* | **C** | G1–G6 ? · G7 ? | — |
 | `/signal/[id]` | yes | A | One signal, its receipt, its outcome | *(none)* | **A** | G2 G3 G5 ? | — |
 | `/markets` | yes | A spine | The act — find a market, take a side | *Take side* | C (audit) | G1–G6 ? · G7 ? | — |
@@ -44,8 +47,7 @@ assignment). Nothing in this file is a commitment until the lead says so.
 | `/agent` | **no — redirect** | — | → `/arena?lane=mandate` | — | — | — | — |
 | `/notifications` | **no — redirect** | — | → `/signals?tab=alerts` | — | — | — | — |
 
-**16 routes render. 5 are redirect stubs.** The "21 routes" count in the plan counts files, not
-surfaces — five of those files never reach a user.
+The original plan counted 21 route files. The registry now covers 24: 17 pages and seven redirects, including the two redirects implemented by Canton pages.
 
 ## Findings already banked (21 Oct, first pass)
 

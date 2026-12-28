@@ -162,7 +162,7 @@ export default function PodBoardClient({ initialIds = null }) {
                       key={t.id}
                       onClick={() => removeTrader(t.id)}
                       className="rounded-full px-3 py-1 text-xs"
-                      style={{ background: 'color-mix(in oklab, var(--color-accent, #7dd3fc) 15%, transparent)' }}
+                      style={{ background: 'color-mix(in oklab, var(--color-accent) 15%, transparent)' }}
                       title="Remove"
                     >
                       {t.name} ×
@@ -173,7 +173,7 @@ export default function PodBoardClient({ initialIds = null }) {
                       key={id}
                       onClick={() => removeTrader(id)}
                       className="rounded-full px-3 py-1 text-xs"
-                      style={{ background: 'color-mix(in oklab, var(--color-accent, #7dd3fc) 15%, transparent)' }}
+                      style={{ background: 'color-mix(in oklab, var(--color-accent) 15%, transparent)' }}
                     >
                       #{id} ×
                     </button>

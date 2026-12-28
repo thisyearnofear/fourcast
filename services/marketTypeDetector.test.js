@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, vi } from 'vitest';
 import { MarketTypeDetector } from './marketTypeDetector';
 
 describe('MarketTypeDetector', () => {
@@ -151,6 +152,16 @@ describe('MarketTypeDetector', () => {
   });
 
   describe('Helper Methods', () => {
+    // Keep the championship in the future and the 120-day check on its exact boundary.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-10-01T00:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     test('isFuturesBet quick check', () => {
       const futures = {
         title: 'Super Bowl winner 2027',
