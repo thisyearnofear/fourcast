@@ -98,8 +98,17 @@ separate validation approval.
   - Mission 16 Business & Commerce `#266`: https://github.com/telegraphprotocol/bounties/issues/266#issuecomment-8292305817
   - Mission 14 Web3 Native & DeFi `#202`: https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-8292306021
 - Mission 14 was cross-linked only as the conditional-settlement consumer of
-  outcome resolution, explicitly not as a new Part 2 app claim. Other missions
-  were not cross-posted because the fit would be generic rather than concrete.
+  outcome resolution, explicitly not as a new Part 2 app claim.
+- **Additional exact-intent cross-links moved to review.** After scanning the
+  full Part 2 mission catalogue, cross-posts were limited to missions whose
+  published route or capability map explicitly named the filed capability:
+  - Mission 02 Stablecoin `#190` claim: https://github.com/telegraphprotocol/bounties/issues/190#issuecomment-8292655892; submission: https://github.com/telegraphprotocol/bounties/issues/190#issuecomment-8292669631
+  - Mission 09 Personal Agent `#197` claim: https://github.com/telegraphprotocol/bounties/issues/197#issuecomment-8292656119; submission: https://github.com/telegraphprotocol/bounties/issues/197#issuecomment-8292669834
+  - Mission 11 Autonomous Systems `#199` claim: https://github.com/telegraphprotocol/bounties/issues/199#issuecomment-8292616553; submission: https://github.com/telegraphprotocol/bounties/issues/199#issuecomment-8292634249
+  - Mission 13 Asset Management `#201` claim: https://github.com/telegraphprotocol/bounties/issues/201#issuecomment-8292616356; submission: https://github.com/telegraphprotocol/bounties/issues/201#issuecomment-8292634061
+  - Mission 18 Science & Engineering `#268` claim: https://github.com/telegraphprotocol/bounties/issues/268#issuecomment-8292656315; submission: https://github.com/telegraphprotocol/bounties/issues/268#issuecomment-8292670014
+- Missions without an exact route or explicit capability-family hook were not
+  cross-posted; this avoided generic carpet-posting.
 
 Filed contact identity: contactName `quincybob`, contactEmail `papaandthejimjams@gmail.com`
 (the account email on the Anjoman dashboard), discordUsername `quincybob`.
