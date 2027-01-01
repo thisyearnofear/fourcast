@@ -40,7 +40,7 @@ and the historical entry for 1981 was not edited or withdrawn. Do not count
 
 | track | item | signing wallet | filing status |
 |---|---|---|---|
-| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | **FILED** 2026-12-23, **STRENGTHENED** 2026-12-24 — entry `3b8c1131-f62e-4b70-a394-7577fbc14854` |
+| MINER | 6309 (Fourcast) | `0x55a5…7058` (operator) | **FILED** 2026-12-23, **FINAL EDIT** 2027-01-01 — entry `3b8c1131-f62e-4b70-a394-7577fbc14854` |
 | MINER | 6898 (Cognivern) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `d95ec4fd-1445-4667-bdc4-49542f7d3108` |
 | WASM | 1981 (real3 adapter) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `a60396fb-e823-4b8a-a307-433d86cf566c` |
 | EVAL | 27 eligible row hashes | `0x8a1b…4d2e` (agent) | **FILED** — 23 rows 2026-12-23 + **4 more 2026-12-26** after network review cleared them (16 EVENT_OUTCOME_RESOLUTION + 11 TASK_EXECUTION_QUALITY total), verified server-side; 7 rows remain quarantined |
@@ -119,6 +119,13 @@ adapter and eval rows. Exact-fit mission metadata broadening after the final
 mission-catalogue scan is recorded under "Entry edits after filing".
 ## Entry edits after filing
 
+- **2027-01-01 22:50 UTC — miner 6309 final mission/accuracy edit.** Operator-
+  signed edit returned HTTP 200. Missions are now `model-economy`,
+  `conflict-intelligence`, `web3-defi` and `asset-management`; the added slugs
+  are limited to mission issues whose route/capability map explicitly names
+  `EVENT_OUTCOME_RESOLUTION`. The entry also records 134/134 tests and the
+  final occurrence-year anchoring correction. Endpoint, evidence links,
+  consumption history and fail-closed limitations were otherwise unchanged.
 - **2027-01-01 22:47 UTC — miner 6898 mission metadata broadened.** Signed edit
   returned HTTP 200. Missions are now `model-economy`, `conflict-intelligence`,
   `stablecoin`, `personal-agent`, `autonomous-systems` and `science-engineering`.
