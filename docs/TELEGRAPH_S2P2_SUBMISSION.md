@@ -77,11 +77,20 @@ separate validation approval.
   1981 is deregistered, 2228 was rejected on class mismatch, and 2377 was
   rejected after ordering 10 of 15 public pairs correctly (66.7%, below the
   70% floor).
-- **Final public `/submit` comments posted from `thisyearnofear`:**
-  - Mission 10 Model Economy `#198`: https://github.com/telegraphprotocol/bounties/issues/198#issuecomment-8292098109
-  - Mission 05 Conflict Intelligence `#193`: https://github.com/telegraphprotocol/bounties/issues/193#issuecomment-8292100473
-  - Mission 16 Business & Commerce `#266`: https://github.com/telegraphprotocol/bounties/issues/266#issuecomment-8292100722
-  - Mission 14 Web3 Native & DeFi `#202`: https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-8292123297
+- **Public mission-thread workflow corrected and completed from
+  `thisyearnofear`.** The first `/submit` comments at 22:08 UTC were rejected
+  by the workflow because there was no active claim in those issues (the
+  Mission 16 claim had lapsed). Non-exclusive claims were then posted and
+  bot-recorded:
+  - Mission 10 Model Economy `#198` claim: https://github.com/telegraphprotocol/bounties/issues/198#issuecomment-8292276837
+  - Mission 05 Conflict Intelligence `#193` claim: https://github.com/telegraphprotocol/bounties/issues/193#issuecomment-8292277059
+  - Mission 16 Business & Commerce `#266` claim: https://github.com/telegraphprotocol/bounties/issues/266#issuecomment-8292277231
+  - Mission 14 Web3 Native & DeFi `#202` claim: https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-8292277419
+- **Corrected final `/submit` comments moved to review:**
+  - Mission 10 Model Economy `#198`: https://github.com/telegraphprotocol/bounties/issues/198#issuecomment-8292305424
+  - Mission 05 Conflict Intelligence `#193`: https://github.com/telegraphprotocol/bounties/issues/193#issuecomment-8292305614
+  - Mission 16 Business & Commerce `#266`: https://github.com/telegraphprotocol/bounties/issues/266#issuecomment-8292305817
+  - Mission 14 Web3 Native & DeFi `#202`: https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-8292306021
 - Mission 14 was cross-linked only as the conditional-settlement consumer of
   outcome resolution, explicitly not as a new Part 2 app claim. Other missions
   were not cross-posted because the fit would be generic rather than concrete.
