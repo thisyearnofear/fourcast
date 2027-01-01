@@ -1,10 +1,42 @@
 # Telegraph evaluator adapter — EVENT_OUTCOME_RESOLUTION
 
 Evidence trail for the Season II Part 2 evaluator-adapter track: a trained
-`lora-v2` MiniCheck adapter for the `EVENT_OUTCOME_RESOLUTION` intent family,
-registered on-chain as **registration 1971**.
+`lora-v2` MiniCheck adapter for the `EVENT_OUTCOME_RESOLUTION` intent family.
+The corrected `judgment` package was registered as [2377](https://devnode.telegraphprotocol.com/api/wasm/2377)
+on 29 December 2026 and then **rejected by the network check**: its runnable
+endpoint ordered 10 of 15 public pairs correctly (66.7%), below the 70% floor.
+An on-chain receipt was never validator approval or a hackathon filing; the
+final state is no live accepted adapter.
 
-## Artifact identity
+## Registration correction and final rejection (2026-12-29)
+
+1981 was deregistered after HTTP 504s. The public registry matches the v4 hash
+and release URL to 2228 (rejected: `hybrid` vs required `judgment`), not 2196
+(unrelated `TEXT_GENERATION`).
+
+Local structure check against `telegraph-wasm-baseline` pinned at
+`5a91ed1fcb0937a257f9f0107ea617a7f2ad221a`:
+
+- Released package `v4.safetensors` sha256
+  `9b18f6dfdd9a5e09caab643dd6883d9d85e21abaca0172f0cd4ca9663744317a` declares
+  class `hybrid`, matching the kit's offline catalog; under the node's class
+  mapping it fails Stage 1 with `class_mismatch` — the same rejection as 2228.
+- A header-only repack to class `judgment` (sha256
+  `3a8db0fbb4db7d07a710e6921bc64fcc8e0ce22a3b639440a6b036fdba215d6b`, keccak256
+  `0x9ca856e94d90a681241f93f4edf9df8609173d7ad90db84b30f52e1d280d4409`) passes
+  the kit's Stage 1 structure checks. The initial offline manifest is
+  structure-only. Both checks use `catalog.UseClasses` to supply the
+  `judgment` mapping explicitly, based on the rejection of 2228.
+
+**Isolated foundation smoke test, 29 Dec 2026:** `CheckLoRA` loaded that same
+candidate on foundation `ec915083…b726` with the released engine SHA-256
+`95436331aebd81ba5db9c21aa77fdf338cafbe270d574dd1299ab98a82f369bf`.
+Input `[1, 100, 200, 300, 2]` scored twice with identical F32 bits
+`0xbfcfef35`. This verifies loading and repeatability on one input, not
+accuracy, the live executor, registration, or network acceptance. The deployed
+package and engine were not changed.
+
+## Historical v1 artifact identity (1971)
 
 | field | value |
 | --- | --- |
@@ -22,7 +54,13 @@ keccak256.
 
 ## On-chain registration
 
-Current competitor: **registration 2196** (v4 artifact, registered 2026-12-27).
+- [2377 registration transaction](https://sepolia.etherscan.io/tx/0x97fcbd03f790512c0ba2ac24d4436eafd35413fafecf37835d719796dba4d820),
+  block 12434620, 0.10 test USDC bond from existing allowance. The
+  [judgment package](https://api.cognivern.persidian.com/telegraph-adapter/judgment-9ca856e9/v4-judgment.safetensors)
+  and [POST executor](https://api.cognivern.persidian.com/telegraph-adapter/judgment-9ca856e9/runnable)
+  are distinct from the earlier v4 deployment. The public download matched the
+  local bytes. A 30-input tokenizer-fixture batch returned identical results
+  directly and over HTTPS (70.60 s over HTTPS), not a quality measurement.
 
 - v4 tx: `0x9689756abd45fe6885df3d42ef95e1e27e1e77e696cdbcc605dea23f333336fc` (block 12424557, Ethereum Sepolia)
 - v4 artifact: `v4.safetensors` — keccak256 `0x11ce88c5889b872b18c52caaecc966b4d256cf0f39e8ad33e6aa9d954abd2be0`, sha256 `9b18f6dfdd9a5e09caab643dd6883d9d85e21abaca0172f0cd4ca9663744317a`, 3162936 bytes
@@ -108,7 +146,7 @@ fraction of a logit — the fact-verification foundation prior treats truthful
 non-answers as supported, and overriding that prior is the hardest remaining
 training problem.
 
-## v4 — the deflection-breaking run (registration 2196, 2026-12-27)
+## v4 — the deflection-breaking run (rejection 2228, 2026-12-27)
 
 v4 attacks exactly that documented weakness with a rebuilt 290-pair dataset:
 inversion-by-truth-mutation negatives (wrong answers in the same register and
@@ -133,8 +171,20 @@ alone). Trained on a cloud GPU against the pinned foundation training base.
 
 ## Operational notes
 
-The runnable endpoint is served by the kit's unmodified `adapterexec` binary
-behind nginx TLS on the same host as the cognivern miner API (separate process,
-port-isolated, pm2-managed with resurrection enabled). It loads the exact
-registered package bytes and the verified foundation; scores are returned as raw
-F32 bits per the batch protocol.
+The runnable endpoint is served behind nginx TLS on the same host as the
+cognivern miner API. Since the 2026-12-27 memory-consolidation cutover it is
+one pm2-managed `adapterexec` process on loopback port 9147. The process uses a
+participant-built wrapper around the kit's unmodified scoring runtime and
+foundation engine: only the executor's batch scheduling and lane configuration
+differ. `FOUNDATION_LANES=2` enables two engine lanes over one resident
+foundation weight set, and independent batch items are scored concurrently
+while preserving request order.
+
+The wrapper still loads the exact registered package bytes and the verified
+foundation, and scores are returned as raw F32 bits per the batch protocol.
+Cutover validation used a fixed four-item batch against the original
+single-lane executor and the replacement two-lane executor: all four scores
+were bit-identical, the foundation/adapter/tokenizer identity hashes matched,
+and the measured batch latency improved from 15.14s to 9.33s in that sample.
+The earlier second single-lane executor is stopped rather than deleted as a
+rollback artifact, but it is no longer in the nginx upstream.

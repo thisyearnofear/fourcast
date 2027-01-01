@@ -24,11 +24,17 @@
   (`~/.telegraph/file-6309.html` + temporary localhost relay, since the backend
   allows no browser cross-origin POSTs); confirmed 201 with entry id.
 
-**Package complete: all 26 entries filed 2026-12-23** (2 MINER + 1 WASM + 23 EVAL).
-Note: the dashboard 'My submissions' tab showed empty after filing — either indexing
-lag or the website only listing website-made entries; the signed-API entry list is
-the authoritative record and shows everything.
+Signed inventory confirmed 29 Dec: 30 unique filings = 2 MINER, 1 WASM, 27 EVAL.
+Signed list vs web visibility unresolved, not 30 independently qualified
+entries. WASM 1981 historical only; rejected successor 2228, no new submission
+claimed. 6898 network scoring does not establish validation approval
+(inconclusive, network side); 6309 rejected 2/5, both routable as of 29 Dec.
 - [x] Mission mapping resolved from the dashboard catalog (see table note).
+
+**After the signed snapshot:** [2377](https://devnode.telegraphprotocol.com/api/wasm/2377)
+was registered on Sepolia with the corrected package. No new filing was sent
+and the historical entry for 1981 was not edited or withdrawn. Do not count
+2377 as another filing on the basis of its registration receipt.
 
 ## Inventory of what we file
 
@@ -38,6 +44,47 @@ the authoritative record and shows everything.
 | MINER | 6898 (Cognivern) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `d95ec4fd-1445-4667-bdc4-49542f7d3108` |
 | WASM | 1981 (real3 adapter) | `0x8a1b…4d2e` (agent) | **FILED** 2026-12-23 — entry `a60396fb-e823-4b8a-a307-433d86cf566c` |
 | EVAL | 27 eligible row hashes | `0x8a1b…4d2e` (agent) | **FILED** — 23 rows 2026-12-23 + **4 more 2026-12-26** after network review cleared them (16 EVENT_OUTCOME_RESOLUTION + 11 TASK_EXECUTION_QUALITY total), verified server-side; 7 rows remain quarantined |
+
+### 29 December evidence check
+
+- Signed list from the agent wallet (HTTP 200): 29 unique entries, including
+  MINER 6898 and WASM **1981**, not 2228. All 27 EVAL item keys matched the
+  27 distinct eligible row hashes exactly; no missing, duplicated or held
+  rows among the filings.
+- Operator list (HTTP 200, 02:56 UTC): one MINER 6309 entry matching the
+  original filing ID, with a nonempty MCP field. No entry IDs overlap across
+  the two signed lists. This confirms filing, not MCP quality or eligibility.
+- Read-only pool inventory: 16 event rows eligible, 2 awaiting review; 11 quality rows eligible, 5 awaiting review. All seven held rows say `needs_review`. Eligibility is not a submission receipt or a judging decision.
+- [Signed API](https://github.com/telegraphprotocol/telegraph-docs/blob/main/using/hackathon-submission-api.md): each list covers one signer only; compare both lists with the target account's My submissions before taking any action. An edit cannot change Item. Do not withdraw 1981 merely because the website is empty.
+- [Validation](https://github.com/telegraphprotocol/telegraph-docs/blob/main/miners/miner-validation.md): live updates are graded retrospectively. The outcome of 6309's last grading (2/5) does not remove an already live miner. The 6898 node-side inconclusive result is not a failed answer. `requalifyMiner` is for disqualification, not this grading history.
+- In the [15 archived incident calls](evidence/cascade-incidents/), 12 Fourcast calls across three UTC dates and 3 Cognivern calls on one date matched the public delivery records on epoch, receipt hash, miner, intent and micro-USDC. Total: 0.15 test USDC. Each used a named miner; no ranked routing, independent users or settlement validation inferred. The two Optus task-quality answers differ by a sentence: not a controlled before/after or historical fact check.
+
+### 1 January final correction and public mission-thread submissions
+
+Final devnode check before the deadline: miners 6309 and 6898 both report
+`activation_status: active` with their canonical intents routable. The same
+validation endpoint reports validation mode off network-side (`migration 0051
+not applied`), so the accurate public claim is active/routable only — not
+separate validation approval.
+
+- **MINER 6898 entry edited again (status 200, hot-key).** `accessUrl` corrected
+  from the Fourcast host to the real Cognivern miner endpoint; the earlier
+  “validation cleared” wording was removed; a direct count-constraint smoke URL
+  was added. The entry now says validation mode is off network-side and treats
+  the epoch-285 rank as a three-request small sample, not validation proof.
+- **WASM 1981 entry edited (status 200, hot-key).** The entry now explicitly
+  says it is adapter-training/evaluation evidence, not a live accepted adapter:
+  1981 is deregistered, 2228 was rejected on class mismatch, and 2377 was
+  rejected after ordering 10 of 15 public pairs correctly (66.7%, below the
+  70% floor).
+- **Final public `/submit` comments posted from `thisyearnofear`:**
+  - Mission 10 Model Economy `#198`: https://github.com/telegraphprotocol/bounties/issues/198#issuecomment-8292098109
+  - Mission 05 Conflict Intelligence `#193`: https://github.com/telegraphprotocol/bounties/issues/193#issuecomment-8292100473
+  - Mission 16 Business & Commerce `#266`: https://github.com/telegraphprotocol/bounties/issues/266#issuecomment-8292100722
+  - Mission 14 Web3 Native & DeFi `#202`: https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-8292123297
+- Mission 14 was cross-linked only as the conditional-settlement consumer of
+  outcome resolution, explicitly not as a new Part 2 app claim. Other missions
+  were not cross-posted because the fit would be generic rather than concrete.
 
 Filed contact identity: contactName `quincybob`, contactEmail `papaandthejimjams@gmail.com`
 (the account email on the Anjoman dashboard), discordUsername `quincybob`.
@@ -53,10 +100,10 @@ for the miners; `model-economy` for the adapter and eval rows.
   MINER 6898 + WASM 1981); the operator-signed MINER 6309 entry makes
   **30 entries filed overall**. 7 rows remain quarantined; the watch continues.
 
-- **2026-12-27 — MINER 6898 validation cleared; entry updated (status 200, hot-key).**
-  The miner is now network-scored: rank 4 of 19 on TASK_EXECUTION_QUALITY_GENERAL
-  at epoch 285 on 3 served requests (field mostly scores 0). The entry's honest
-  "validation inconclusive" caveat replaced with the validated, scored standing.
+- **2026-12-27 — MINER 6898 network-scored; entry updated (status 200, hot-key).**
+  Rank 4 of 19 on TASK_EXECUTION_QUALITY_GENERAL at epoch 285 on 3 served
+  requests (field mostly scores 0). Network scoring does not establish
+  validation approval — that remains inconclusive on the network side.
 
 - **2026-12-27 — MINER 6309 accuracy-corrected (status 200, v3 edit).**
   Three corrections in one operator-signed edit: (1) "validation approved"
@@ -80,7 +127,7 @@ for the miners; `model-economy` for the adapter and eval rows.
   judge-testable long-tail query in `howToRun`. Payload archived at
   `~/.telegraph/miner-6309-edit-payload.json` (now the v2 content).
 - **2026-12-24 — MINER 6309 strengthened (status 200).** `details.consumption`
-  now carries the fourth receipted incident scenario: five epoch-261
+  now carries the fourth receipted incident scenario: five epoch-262
   consumptions (Medibank personal-data exposure, dark-web publication, DP World
   Australian port disruption — plus NZ-substitution and fabricated
   European-premise controls correctly unresolved), the entity-collision
@@ -88,9 +135,10 @@ for the miners; `model-economy` for the adapter and eval rows.
   entity-anchoring and geo-scoping), 122/122 tests, and the TxLINE-renewed
   sports pairs. Evidence: `docs/evidence/cascade-incidents/mb*- dpw*-.json`.
   New-answer payload archived at `~/.telegraph/miner-6309-edit-payload.json`.
+  Correction: these five receipts are from epoch 262, not 261 as originally described.
 - **2026-12-24 — Cascade Discord thread update posted** in
   `# Telegraph Cascade — Build Intelligence for Enterprises` answering
-  onchaindc's receipts call: collision-robustness story, epoch-261 receipts,
+  onchaindc's receipts call: collision-robustness story, epoch-262 receipts,
   standing cross-builder verification offer.
 
 `details.mcp` on every entry: the epoch-261 Medibank assurance ask through
@@ -131,6 +179,9 @@ payload is archived at `~/.telegraph/miner-6309-edit-payload.json`.*
 
 ## MINER 6898 — Cognivern execution-quality scoring
 
+*Historical filing payload (2026-12-23), preserved for provenance — not for
+re-filing. The live entry was updated 2026-12-27 (network-scored).*
+
 ```json
 {
   "projectName": "cognivern-execution-quality",
@@ -149,6 +200,10 @@ payload is archived at `~/.telegraph/miner-6309-edit-payload.json`.*
 ```
 
 ## WASM 1981 — exact-evidence outcome-resolution evaluator adapter
+
+*Historical filing payload (2026-12-23), preserved for provenance — not for
+re-filing. Registration 1981 was deregistered; successor 2228 rejected
+(hybrid vs required judgment); see docs/TELEGRAPH_ADAPTER.md.*
 
 ```json
 {
@@ -174,6 +229,8 @@ One submission per admitted row hash. Inventory drafted at filing time from the
 validator (the authoritative source — local upload scripts were ephemeral).
 Content template per row batch:
 
+*Historical content template from filing time — not for re-filing.*
+
 ```json
 {
   "projectName": "fourcast-evalpool-contributions",
@@ -184,11 +241,12 @@ Content template per row batch:
 }
 ```
 
-## Open questions for the operator
+## Resolved operator questions (filing window ends 1 January 2027, 23:59 UTC)
 
-1. Mission mapping — the cyber-assurance work fits no mission exactly. Best
-   candidates: `business-commerce` (enterprise product), `autonomous-systems`
-   (agent-consumable verification), possibly `conflict-intelligence` if its
-   definition covers cyber conflict. Confirm before filing.
-2. Cognivern repo visibility for githubUrl — currently assumes public.
-3. Whether to file 6898 while validation is still queued, or wait.
+1. Mission mapping — resolved from the dashboard catalog before filing:
+   `model-economy` + `conflict-intelligence` for the miners, `model-economy`
+   for the adapter and eval rows.
+2. Cognivern repo visibility — resolved at filing.
+3. Whether to file 6898 while validation was queued — resolved: filed with the
+   queued status stated honestly; still inconclusive on the network side as of
+   29 Dec.
