@@ -112,11 +112,19 @@ separate validation approval.
 
 Filed contact identity: contactName `quincybob`, contactEmail `papaandthejimjams@gmail.com`
 (the account email on the Anjoman dashboard), discordUsername `quincybob`.
-Mission mapping (corrected from the dashboard catalog): `model-economy` (explicitly
-covers cybersecurity) + `conflict-intelligence` (public events / supply-chain risk)
-for the miners; `model-economy` for the adapter and eval rows.
+Mission mapping at the original filing (corrected from the dashboard catalog):
+`model-economy` (explicitly covers cybersecurity) + `conflict-intelligence`
+(public events / supply-chain risk) for the miners; `model-economy` for the
+adapter and eval rows. Exact-fit mission metadata broadening after the final
+mission-catalogue scan is recorded under "Entry edits after filing".
 ## Entry edits after filing
 
+- **2027-01-01 22:47 UTC — miner 6898 mission metadata broadened.** Signed edit
+  returned HTTP 200. Missions are now `model-economy`, `conflict-intelligence`,
+  `stablecoin`, `personal-agent`, `autonomous-systems` and `science-engineering`.
+  The added slugs are limited to mission issues whose route/capability map
+  explicitly names `TASK_EXECUTION_QUALITY`; entry content, endpoint,
+  validation caveats and evidence were otherwise unchanged.
 - **2026-12-26 — 4 additional EVAL rows filed (all 201).** Network review
   completed 2026-12-24 and moved 4 EVENT_OUTCOME_RESOLUTION rows from
   quarantine to eligible; filed as entries `ff892d3b…`, `f1ff9e54…`,
