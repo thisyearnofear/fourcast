@@ -179,6 +179,18 @@ describe('occurrence-proposition resolution', () => {
     assert.equal(got.outcome, 'yes');
   });
 
+  it('uses a year-scoped article title as the year anchor when later sections mention other years', async () => {
+    const page = {
+      ...MOVEIT_2023,
+      extract: `${MOVEIT_2023.extract} In 2024, several affected organizations completed litigation settlements. In 2025, a securities filing discussed the breach's continuing cost.`,
+    };
+    const got = await resolveFromWikipedia(
+      'Did the 2023 MOVEit data breach compromise more than 2,000 organizations?',
+      wikiMock(page),
+    );
+    assert.equal(got.outcome, 'yes');
+  });
+
   it('stays unresolved when the numeric claim contradicts the record', async () => {
     const got = await resolveFromWikipedia(
       'Did the 2023 MOVEit data breach compromise more than 5,000 organizations?',

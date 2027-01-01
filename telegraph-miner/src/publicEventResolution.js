@@ -325,7 +325,7 @@ function numericClaimsConfirmed(proposition, head) {
  * must verify arithmetically, and anything short of that is unresolved rather
  * than "no" — absence of evidence is not evidence of absence.
  */
-function occurrenceConfirmation(proposition, extract) {
+function occurrenceConfirmation(proposition, extract, title = '') {
   // Incidents are often covered in sections deep inside a parent article
   // (the Medibank cyberattack lives inside the Medibank article), so the scan
   // window is wider than the lede-focused contest window. Precision is
@@ -354,9 +354,15 @@ function occurrenceConfirmation(proposition, extract) {
   if (propTokens.length < 3) return null;
 
   const years = proposition.match(/\b(?:19|20)\d{2}\b/g) || [];
-  const articleYears = new Set(head.match(/\b(?:19|20)\d{2}\b/g) || []);
+  const titleYears = new Set(String(title || '').match(/\b(?:19|20)\d{2}\b/g) || []);
+  const articleYears = new Set([...(head.match(/\b(?:19|20)\d{2}\b/g) || []), ...titleYears]);
   if (years.some((year) => !articleYears.has(year))) return null;
-  const competingYear = years.length > 0 && [...articleYears].some((year) => !years.includes(year));
+  // A year-scoped article title is part of the public record. It anchors the
+  // claim even when later timeline/background sections mention other years;
+  // without this, the confirming sentence itself has to restate the year and
+  // exact propositions fail against their own canonical articles.
+  const yearAnchoredByTitle = years.length > 0 && years.every((year) => titleYears.has(year));
+  const competingYear = years.length > 0 && !yearAnchoredByTitle && [...articleYears].some((year) => !years.includes(year));
 
   const hayTokens = new Set(tokens(head));
   const hits = propTokens.filter((token) => stemMatchAny(token, hayTokens));
@@ -670,7 +676,7 @@ export async function resolveFromWikipedia(event, fetchImpl = fetch) {
 
     for (const page of relevant) {
       if (!entityProminentIn(page.title, compactWhitespace(String(page.extract || '')).slice(0, 12000), anchors)) continue;
-      const confirmation = occurrenceConfirmation(proposition, page.extract);
+      const confirmation = occurrenceConfirmation(proposition, page.extract, page.title);
       if (!confirmation) continue;
       return {
         outcome: 'yes',
@@ -810,7 +816,7 @@ export async function resolveFromParallel(event, { key = process.env.PARALLEL_AP
     if (relevance < 0.34) continue;
     if (!entityProminentIn(title, joined.slice(0, 12000), anchors)) continue;
     for (const excerpt of excerpts) {
-      const confirmation = occurrenceConfirmation(proposition, excerpt);
+      const confirmation = occurrenceConfirmation(proposition, excerpt, title);
       if (!confirmation) continue;
       return {
         outcome: 'yes',
