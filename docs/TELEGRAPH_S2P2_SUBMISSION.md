@@ -67,6 +67,12 @@ validation endpoint reports validation mode off network-side (`migration 0051
 not applied`), so the accurate public claim is active/routable only — not
 separate validation approval.
 
+- **MINER 6309 live resolver corrected and deployed (commit `27b51d8`).**
+  Year-scoped articles now anchor the proposition year even when later timeline
+  or background sections mention other years; the confirming quote still has to
+  satisfy the entity, coverage, quote-window and arithmetic guards. Focused
+  public-event tests pass 32/32, and the exact MOVEit smoke query in the
+  official entry now returns `yes` live with verbatim evidence.
 - **MINER 6898 entry edited again (status 200, hot-key).** `accessUrl` corrected
   from the Fourcast host to the real Cognivern miner endpoint; the earlier
   “validation cleared” wording was removed; a direct count-constraint smoke URL
